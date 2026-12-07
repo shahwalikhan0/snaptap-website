@@ -49,7 +49,7 @@ const Clients = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section className="w-full py-16 bg-white border-y border-slate-100 relative">
+    <section className="w-full py-16 bg-white border-y border-surface-line relative">
       <style>{`
         .hide-scrollbar {
           scrollbar-width: none;
@@ -86,10 +86,10 @@ const Clients = () => {
               >
                 <Card
                   hoverable
-                  className="h-full bg-white border border-slate-100 shadow-sm rounded-brand transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+                  className="h-full bg-white border border-surface-line shadow-card rounded-card transition-colors hover:border-surface-line-strong"
                   styles={{ body: { padding: '24px' } }}
                   cover={
-                    <div className="bg-slate-50 border-b border-slate-100 rounded-t-xl flex justify-center items-center h-[160px] p-4 relative">
+                    <div className="bg-surface-inset border-b border-surface-line rounded-t-xl flex justify-center items-center h-[160px] p-4 relative">
                       <Image
                         src={client.logo}
                         alt={client.name}

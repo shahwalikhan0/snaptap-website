@@ -6,7 +6,7 @@ import { workflowSteps } from "../constants/data";
 
 export function SellerWorkflow() {
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-slate-50">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-surface-inset">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-14">
           <span className="inline-block text-snaptap-blue-dark text-sm font-bold uppercase tracking-widest mb-3">
@@ -33,7 +33,7 @@ export function SellerWorkflow() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="relative z-10 bg-white rounded-brand p-5 sm:p-6 border border-slate-100 shadow-sm hover:shadow-md hover:border-snaptap-blue-dark/20 transition-all"
+                className="relative z-10 bg-white rounded-card p-5 sm:p-6 border border-surface-line shadow-card hover:border-snaptap-blue-dark/20 transition-colors"
               >
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center shrink-0">

@@ -36,14 +36,14 @@ export function CustomPlanCard({
         whileHover={{ y: -4 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: 0.4 }}
-        className="relative flex flex-col bg-white text-slate-800 rounded-brand shadow-md px-5 sm:px-7 py-6 sm:py-8 border border-slate-200 hover:border-snaptap-blue-dark/40 hover:shadow-lg transition-all h-full"
+        className="relative flex flex-col bg-white text-slate-800 rounded-card shadow-card px-5 sm:px-7 py-6 sm:py-8 border border-surface-line hover:border-snaptap-blue-dark/40 transition-colors h-full"
       >
         {/* Icon + Name */}
         <div className="flex items-center gap-3 mb-5">
           <div className="w-11 h-11 rounded-brand bg-slate-100 flex items-center justify-center">
             <FaCogs size={22} className="text-snaptap-blue-dark" />
           </div>
-          <h3 className="text-xl font-black text-slate-900">Custom</h3>
+          <h3 className="text-xl font-bold text-slate-900">Custom</h3>
         </div>
 
         {/* Price */}
@@ -57,7 +57,7 @@ export function CustomPlanCard({
             </Badge>
           </div>
           <div className="flex items-end gap-1">
-            <span className="text-3xl sm:text-4xl font-black text-slate-900">
+            <span className="text-3xl sm:text-4xl font-bold text-slate-900">
               {formatPrice(customPrice)}
             </span>
             <span className="text-slate-400 font-medium pb-1">/mo</span>
@@ -68,7 +68,7 @@ export function CustomPlanCard({
         </div>
 
         {/* Slider */}
-        <div className="my-5 bg-slate-50 p-4 rounded-brand border border-slate-100">
+        <div className="my-5 bg-surface-inset p-4 rounded-brand border border-surface-line">
           <div className="flex justify-between items-center mb-3">
             <span className="text-sm font-semibold text-slate-600">
               Inventory Size
@@ -98,7 +98,7 @@ export function CustomPlanCard({
         </div>
 
         {/* Divider */}
-        <div className="border-t border-slate-100 mb-5" />
+        <div className="border-t border-surface-line mb-5" />
 
         {/* Features (uses Enterprise features) */}
         <ul className="space-y-3 mb-8 flex-grow text-left">

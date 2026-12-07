@@ -39,7 +39,7 @@ export function HeroSection() {
           </div>
         </div>
         <div className="w-full md:w-1/2 relative">
-          <div className="relative rounded-brand p-2 bg-white/50 backdrop-blur-sm border border-slate-100 shadow-2xl h-[280px] sm:h-[350px] md:h-[500px] w-full items-center justify-center flex">
+          <div className="relative rounded-brand p-2 bg-white/50 backdrop-blur-sm border border-surface-line shadow-popover h-[280px] sm:h-[350px] md:h-[500px] w-full items-center justify-center flex">
             {/* Using ModelViewer as the Hero Visual */}
             <div className="w-full h-full rounded-brand overflow-hidden relative bg-gray-50">
               <ModelViewer />

@@ -8,7 +8,7 @@ export function PricingCTA() {
   const router = useRouter();
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-slate-50 border-t border-slate-100">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-surface-inset border-t border-surface-line">
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
         {/* Left: Start Free Trial */}
         <div>
@@ -21,7 +21,7 @@ export function PricingCTA() {
           </p>
           <button
             onClick={() => router.push("/app/sign-up")}
-            className="bg-snaptap-blue-dark text-white font-semibold px-10 py-4 rounded-brand hover:bg-snaptap-blue-deep transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+            className="bg-snaptap-blue-dark text-white font-semibold px-10 py-4 rounded-full hover:bg-snaptap-blue-deep transition-colors"
           >
             Get Started as Seller
           </button>
@@ -54,7 +54,7 @@ export function PricingCTA() {
         </div>
 
         {/* Right: Enterprise card */}
-        <div className="bg-white rounded-brand p-6 sm:p-8 border border-slate-200 shadow-md">
+        <div className="bg-white rounded-card p-6 sm:p-8 border border-surface-line shadow-card">
           <div className="w-12 h-12 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-5">
             <Icon
               icon="mdi:office-building-outline"
@@ -71,7 +71,7 @@ export function PricingCTA() {
           </p>
           <button
             onClick={() => router.push("/navigations/contact")}
-            className="inline-flex items-center gap-2 border border-snaptap-blue-dark text-snaptap-blue-dark font-semibold px-8 py-3 rounded-brand hover:bg-snaptap-blue-dark hover:text-white transition-all"
+            className="inline-flex items-center gap-2 border border-snaptap-blue-dark text-snaptap-blue-dark font-semibold px-8 py-3 rounded-full hover:bg-snaptap-blue-dark hover:text-white transition-all"
           >
             Contact Our Team
             <Icon icon="mdi:arrow-right" width={18} />

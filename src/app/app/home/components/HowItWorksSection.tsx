@@ -6,7 +6,7 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 lg:px-24 bg-slate-50"
+      className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 lg:px-24 bg-surface-inset"
     >
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
@@ -54,7 +54,7 @@ export function HowItWorksSection() {
                 key={idx}
                 className="relative z-10 flex flex-col items-center text-center"
               >
-                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-brand bg-white border-4 border-snaptap-blue-dark/10 shadow-lg flex items-center justify-center mb-4 sm:mb-6 text-snaptap-blue-dark group transition-all hover:border-snaptap-blue-dark hover:scale-110">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-brand bg-white border-4 border-snaptap-blue-dark/10 shadow-card flex items-center justify-center mb-4 sm:mb-6 text-snaptap-blue-dark group transition-all hover:border-snaptap-blue-dark hover:scale-110">
                   <Icon icon={item.icon} width={28} className="sm:hidden" />
                   <Icon
                     icon={item.icon}
@@ -77,7 +77,7 @@ export function HowItWorksSection() {
         </div>
 
         {/* Try it yourself card - Now inside the max-w-6xl container */}
-        <div className="mt-20 w-full bg-gradient-to-r from-slate-50 to-slate-200 rounded-brand border border-slate-200 shadow-sm p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="mt-20 w-full bg-gradient-to-r from-slate-50 to-slate-200 rounded-brand border border-surface-line shadow-card p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex-1 md:pr-8 text-center md:text-left">
             <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center justify-center md:justify-start gap-3 mb-4">
               <Icon
@@ -92,7 +92,7 @@ export function HowItWorksSection() {
               3D model right in your own space—no app required!
             </p>
           </div>
-          <div className="flex-shrink-0 bg-white p-4 rounded-brand shadow-lg border border-slate-100 transform hover:scale-105 transition-transform duration-300">
+          <div className="flex-shrink-0 bg-white p-4 rounded-brand shadow-card border border-surface-line transform hover:scale-105 transition-transform duration-300">
             <img
               src="/assets/qr-code.png"
               alt="Scan to try AR"

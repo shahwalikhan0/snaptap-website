@@ -94,7 +94,7 @@ export default function ContactPage() {
             {/* Contact Info Cards */}
             <div className="md:col-span-1 space-y-6">
               {/* Email */}
-              <div className="bg-slate-50 rounded-brand p-6 border border-slate-100">
+              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
                 <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
                   <Icon
                     icon="mdi:email-outline"
@@ -112,7 +112,7 @@ export default function ContactPage() {
               </div>
 
               {/* Phone - Pakistan */}
-              <div className="bg-slate-50 rounded-brand p-6 border border-slate-100">
+              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
                 <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
                   <Icon
                     icon="mdi:phone-outline"
@@ -132,7 +132,7 @@ export default function ContactPage() {
               </div>
 
               {/* Phone - USA */}
-              <div className="bg-slate-50 rounded-brand p-6 border border-slate-100">
+              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
                 <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
                   <Icon
                     icon="mdi:phone-outline"
@@ -152,7 +152,7 @@ export default function ContactPage() {
               </div>
 
               {/* Registered office */}
-              <div className="bg-slate-50 rounded-brand p-6 border border-slate-100">
+              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
                 <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
                   <Icon
                     icon="mdi:map-marker-outline"
@@ -175,7 +175,7 @@ export default function ContactPage() {
               </div>
 
               {/* Social */}
-              <div className="bg-slate-50 rounded-brand p-6 border border-slate-100">
+              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
                 <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
                   <Icon
                     icon="mdi:instagram"

@@ -23,16 +23,16 @@ export default function AboutUsPage() {
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-black text-slate-900 leading-[1.1] tracking-tight mb-8">
+          <h1 className="text-4xl sm:text-6xl font-bold text-slate-900 leading-[1.1] tracking-tight mb-8">
             Solara: <br />
             <span className="text-snaptap-blue-dark">
               Making digital feel real.
             </span>
           </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16 pb-16 border-b border-slate-100">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16 pb-16 border-b border-surface-line">
             <div className="space-y-6">
-              <h2 className="text-2xl font-black text-slate-800">
+              <h2 className="text-2xl font-bold text-slate-800">
                 Hi, We&apos;re Solara.
               </h2>
               <p className="text-slate-600 leading-relaxed font-medium text-lg">
@@ -49,14 +49,14 @@ export default function AboutUsPage() {
             </div>
 
             <div className="flex items-center justify-center">
-              <div className="relative p-1 bg-gradient-to-br from-slate-100 to-slate-200 rounded-[12px] shadow-inner">
-                <div className="bg-white p-8 rounded-[11px] shadow-sm max-w-sm">
+              <div className="relative p-1 bg-gradient-to-br from-slate-100 to-slate-200 rounded-brand shadow-inner">
+                <div className="bg-white p-8 rounded-card shadow-card max-w-sm">
                   <Icon
                     icon="solar:star-fall-bold-duotone"
                     className="text-snaptap-blue mb-4"
                     width={48}
                   />
-                  <h3 className="text-xl font-black text-slate-900 mb-2">
+                  <h3 className="text-xl font-bold text-slate-900 mb-2">
                     The Mission
                   </h3>
                   <p className="text-slate-500 text-sm font-medium leading-relaxed">
@@ -72,7 +72,7 @@ export default function AboutUsPage() {
           <div className="py-16">
             <div className="flex flex-col md:flex-row items-center gap-12">
               <div className="lg:w-1/3">
-                <h2 className="text-2xl font-black text-slate-800 mb-4">
+                <h2 className="text-2xl font-bold text-slate-800 mb-4">
                   Meet SnapTap
                 </h2>
                 <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mb-4">
@@ -90,9 +90,9 @@ export default function AboutUsPage() {
             </div>
           </div>
 
-          <div className="mt-12 p-8 sm:p-12 bg-white rounded-brand border border-slate-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="mt-12 p-8 sm:p-12 bg-white rounded-card border border-surface-line shadow-card flex flex-col md:flex-row items-center justify-between gap-8">
             <div>
-              <h3 className="text-xl font-black text-slate-900 mb-2">
+              <h3 className="text-xl font-bold text-slate-900 mb-2">
                 Official Identity
               </h3>
               <p className="text-slate-500 text-sm font-medium">
@@ -101,10 +101,10 @@ export default function AboutUsPage() {
               </p>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
                 Company Registration
               </span>
-              <div className="bg-slate-900 text-white px-5 py-2.5 rounded-[4px] font-black tracking-tight text-lg shadow-xl shadow-slate-900/10">
+              <div className="bg-slate-900 text-white px-5 py-2.5 rounded-control font-bold tracking-tight text-lg">
                 DUNS: 77-533-1020
               </div>
             </div>

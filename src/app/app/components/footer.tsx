@@ -55,7 +55,7 @@ export default function Footer() {
                   className="object-contain brightness-0 invert opacity-90 group-hover:opacity-100 transition-opacity"
                 />
               </div>
-              <span className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 group-hover:to-snaptap-blue transition-all duration-500 tracking-tight">
+              <span className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 group-hover:to-snaptap-blue transition-all duration-500 tracking-tight">
                 SnapTap
               </span>
             </a>
@@ -70,20 +70,20 @@ export default function Footer() {
                 href="https://www.instagram.com/gosnaptap/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300 hover:-translate-y-1"
+                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300"
               >
                 <InstagramOutlined />
               </a>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300 hover:-translate-y-1"
+                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300"
               >
                 <MailOutlined />
               </a>
               <a
                 href="https://www.linkedin.com/company/gosnaptap"
                 target="_blank"
-                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300 hover:-translate-y-1"
+                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300"
               >
                 <LinkedinOutlined />
               </a>
@@ -184,7 +184,7 @@ export default function Footer() {
             <h3 className="text-[11px] font-bold text-white uppercase tracking-widest">
               Get Started
             </h3>
-            <div className="bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-5 rounded-brand backdrop-blur-md shadow-2xl relative overflow-hidden group">
+            <div className="bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-5 rounded-brand backdrop-blur-md shadow-popover relative overflow-hidden group">
               <div className="absolute inset-0 bg-gradient-to-r from-snaptap-blue/0 via-snaptap-blue/10 to-snaptap-blue/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               <p className="text-xs text-slate-300 mb-4 font-medium italic relative z-10">
                 &quot;Bring your products to life in minutes.&quot;
@@ -193,7 +193,7 @@ export default function Footer() {
                 <a
                   href="https://apps.apple.com/pk/app/snaptap-admin/id6759855355"
                   target="_blank"
-                  className="flex items-center justify-center gap-2 bg-white text-[#0a0f18] py-2.5 rounded-brand text-sm font-bold hover:bg-slate-200 transition-colors shadow-lg"
+                  className="flex items-center justify-center gap-2 bg-white text-[#0a0f18] py-2.5 rounded-brand text-sm font-bold hover:bg-slate-200 transition-colors shadow-card"
                 >
                   <FaApple className="text-lg" />
                   Download on App Store

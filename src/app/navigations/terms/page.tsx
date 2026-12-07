@@ -35,7 +35,7 @@ export default function TermsOfService() {
                       prose because payment-gateway review requires the legal name and the
                       registered address to be findable at a glance on this page.
                     */}
-                    <div className="mb-12 rounded-brand border border-slate-200 bg-slate-50 p-6 sm:p-8">
+                    <div className="mb-12 rounded-brand border border-surface-line bg-surface-inset p-6 sm:p-8">
                         <h2 className="text-lg font-bold text-slate-900 mb-5">Business Information</h2>
                         <dl className="space-y-4 text-sm">
                             <div className="flex flex-col sm:flex-row sm:gap-6">

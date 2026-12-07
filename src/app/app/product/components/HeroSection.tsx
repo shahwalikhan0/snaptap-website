@@ -37,7 +37,7 @@ export function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
         >
-          <span className="inline-flex items-center gap-2 bg-snaptap-blue-dark/20 text-snaptap-blue-dark text-sm font-bold px-4 py-2 rounded-brand mb-6 border border-snaptap-blue-dark/30">
+          <span className="inline-flex items-center gap-2 bg-snaptap-blue-dark/20 text-snaptap-blue-dark text-sm font-bold px-4 py-2 rounded-full mb-6 border border-snaptap-blue-dark/30">
             <Icon icon="mdi:augmented-reality" width={16} />
             Product Overview
           </span>
@@ -55,13 +55,13 @@ export function HeroSection() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button
               onClick={() => router.push("/app/sign-up")}
-              className="bg-snaptap-blue-dark text-white font-bold px-8 py-3.5 rounded-brand hover:bg-snaptap-blue-deep transition-all shadow-lg shadow-snaptap-blue-dark/25 hover:shadow-snaptap-blue-dark/40 transform hover:-translate-y-0.5"
+              className="bg-snaptap-blue-dark text-white font-bold px-8 py-3.5 rounded-full hover:bg-snaptap-blue-deep transition-all hover:shadow-snaptap-blue-dark/40 transform"
             >
               Start as a Seller
             </button>
             <button
               onClick={() => router.push("/app/pricing")}
-              className="border border-white/20 text-white font-semibold px-8 py-3.5 rounded-brand hover:bg-white/10 transition-all"
+              className="border border-white/20 text-white font-semibold px-8 py-3.5 rounded-full hover:bg-white/10 transition-all"
             >
               View Pricing Plans
             </button>

@@ -93,7 +93,7 @@ export function BenefitsSection() {
                 },
               ].map((item, idx) => (
                 <li key={idx} className="flex items-start gap-3 group">
-                  <div className="w-8 h-8 rounded-lg bg-snaptap-blue-dark/20 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-snaptap-blue-dark/30 transition-all">
+                  <div className="w-8 h-8 rounded-brand bg-snaptap-blue-dark/20 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-snaptap-blue-dark/30 transition-all">
                     <Icon
                       icon={item.icon}
                       className="text-snaptap-blue-dark"
@@ -109,7 +109,7 @@ export function BenefitsSection() {
             <div className="mt-8 pt-6 border-t border-white/10">
               <button
                 onClick={() => router.push("/app/sign-up")}
-                className="w-full sm:w-auto bg-snaptap-blue-dark hover:bg-snaptap-blue-deep text-white font-bold py-3 px-8 rounded-brand transition-all shadow-lg shadow-snaptap-blue-dark/20 hover:shadow-snaptap-blue-dark/40 hover:-translate-y-0.5 transform text-sm"
+                className="w-full sm:w-auto bg-snaptap-blue-dark hover:bg-snaptap-blue-deep text-white font-bold py-3 px-8 rounded-full transition-all hover:shadow-snaptap-blue-dark/40 transform text-sm"
               >
                 Start as a Seller
               </button>
@@ -163,7 +163,7 @@ export function BenefitsSection() {
                 },
               ].map((item, idx) => (
                 <li key={idx} className="flex items-start gap-3 group">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-white/15 transition-all">
+                  <div className="w-8 h-8 rounded-brand bg-white/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-white/15 transition-all">
                     <Icon
                       icon={item.icon}
                       className="text-slate-300"
@@ -179,7 +179,7 @@ export function BenefitsSection() {
             <div className="mt-8 pt-6 border-t border-white/10">
               <button
                 onClick={() => router.push("/app/docs")}
-                className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white font-bold py-3 px-8 rounded-brand transition-all border border-white/20 hover:border-white/40 hover:-translate-y-0.5 transform text-sm"
+                className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white font-bold py-3 px-8 rounded-full transition-all border border-white/20 hover:border-white/40 transform text-sm"
               >
                 Explore as a Customer
               </button>

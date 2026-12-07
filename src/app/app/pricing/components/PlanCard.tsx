@@ -35,15 +35,15 @@ export function PlanCard({
         whileHover={{ y: -4 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className={`relative flex flex-col bg-white text-slate-800 rounded-brand shadow-md px-5 sm:px-7 py-6 sm:py-8 border transition-all h-full ${
+        className={`relative flex flex-col bg-white text-slate-800 rounded-card shadow-card px-5 sm:px-7 py-6 sm:py-8 border transition-all h-full ${
           plan.id === 2
-            ? "border-snaptap-blue-dark shadow-[0_8px_30px_rgba(0,124,174,0.18)]"
-            : "border-slate-200 hover:border-snaptap-blue-dark/40 hover:shadow-lg"
+            ? "border-snaptap-blue-dark ring-1 ring-snaptap-blue-dark"
+            : "border-surface-line hover:border-snaptap-blue-dark/40"
         }`}
       >
         {/* Most Popular badge */}
         {plan.id === 2 && (
-          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-snaptap-blue-dark text-white text-xs font-bold px-5 py-1 rounded-brand shadow uppercase tracking-widest whitespace-nowrap">
+          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-snaptap-blue-dark text-white text-xs font-bold px-5 py-1 rounded-full shadow uppercase tracking-widest whitespace-nowrap">
             Most Popular
           </div>
         )}
@@ -57,7 +57,7 @@ export function PlanCard({
           >
             {getIcon(plan.id)}
           </div>
-          <h3 className="text-xl font-black text-slate-900">{plan.name}</h3>
+          <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
         </div>
 
         {/* Price */}
@@ -71,7 +71,7 @@ export function PlanCard({
             </Badge>
           </div>
           <div className="flex items-end gap-1">
-            <span className="text-3xl sm:text-4xl font-black text-slate-900">
+            <span className="text-3xl sm:text-4xl font-bold text-slate-900">
               {formatPrice(plan.monthly_price)}
             </span>
             <span className="text-slate-400 font-medium pb-1">/mo</span>
@@ -79,7 +79,7 @@ export function PlanCard({
         </div>
 
         {/* Divider */}
-        <div className="border-t border-slate-100 mb-6" />
+        <div className="border-t border-surface-line mb-6" />
 
         {/* Features */}
         <ul className="space-y-3 mb-8 flex-grow text-left">

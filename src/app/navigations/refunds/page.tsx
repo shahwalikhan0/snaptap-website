@@ -56,7 +56,7 @@ export default function RefundPolicy() {
                         gateway reviewer) is looking for, above the fold. */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
                         {TURNAROUND.map((t) => (
-                            <div key={t.label} className="rounded-brand border border-slate-200 bg-slate-50 p-5">
+                            <div key={t.label} className="rounded-brand border border-surface-line bg-surface-inset p-5">
                                 <Icon icon={t.icon} className="text-snaptap-blue-dark mb-3" width={22} />
                                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">{t.label}</p>
                                 <p className="text-lg font-bold text-slate-900 mb-2">{t.value}</p>
@@ -119,7 +119,7 @@ export default function RefundPolicy() {
 
                         <section>
                             <h2 className="text-2xl font-bold text-slate-800 mb-4">4. Refunds</h2>
-                            <div className="rounded-brand border border-slate-200 bg-slate-50 p-5 sm:p-6 mb-6">
+                            <div className="rounded-brand border border-surface-line bg-surface-inset p-5 sm:p-6 mb-6">
                                 <p className="text-slate-700 leading-relaxed">
                                     <strong className="text-slate-900">Subscription fees and usage-based AR view charges are non-refundable.</strong> Your plan is provisioned the moment payment is confirmed and is consumed as you use it, so we do not issue refunds for a change of mind, for scan quota you did not use, or for cancelling part-way through a billing period.
                                 </p>

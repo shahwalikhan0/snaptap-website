@@ -7,7 +7,7 @@ export function PricingOverview() {
   const router = useRouter();
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-slate-50">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-surface-inset">
       <div className="max-w-4xl mx-auto text-center">
         <span className="inline-block text-snaptap-blue-dark text-sm font-bold uppercase tracking-widest mb-3">
           Pricing at a Glance
@@ -61,12 +61,12 @@ export function PricingOverview() {
               key={i}
               className={`rounded-brand p-6 border transition-all ${
                 plan.highlight
-                  ? "bg-white border-snaptap-blue-dark shadow-xl shadow-snaptap-blue-dark/15"
-                  : "bg-white border-slate-200 hover:border-snaptap-blue-dark/30 hover:shadow-md"
+                  ? "bg-white border-snaptap-blue-dark"
+                  : "bg-white border-surface-line hover:border-snaptap-blue-dark/30"
               }`}
             >
               {plan.highlight && (
-                <span className="inline-block bg-snaptap-blue-dark text-white text-xs font-bold px-4 py-1 rounded-brand mb-4 uppercase tracking-widest">
+                <span className="inline-block bg-snaptap-blue-dark text-white text-xs font-bold px-4 py-1 rounded-full mb-4 uppercase tracking-widest">
                   Most Popular
                 </span>
               )}
@@ -98,7 +98,7 @@ export function PricingOverview() {
         </p>
         <button
           onClick={() => router.push("/app/pricing")}
-          className="bg-snaptap-blue-dark text-white font-bold px-10 py-3.5 rounded-brand hover:bg-snaptap-blue-deep transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+          className="bg-snaptap-blue-dark text-white font-bold px-10 py-3.5 rounded-full hover:bg-snaptap-blue-deep transition-colors"
         >
           See Full Pricing Details
         </button>

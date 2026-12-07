@@ -54,7 +54,7 @@ export function CustomerExperience() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="text-center p-6 rounded-brand border border-slate-100 shadow-sm hover:shadow-md hover:border-snaptap-blue-dark/20 transition-all bg-slate-50"
+              className="text-center p-6 rounded-brand border border-surface-line shadow-card hover:border-snaptap-blue-dark/20 transition-colors bg-surface-inset"
             >
               <div className="w-14 h-14 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mx-auto mb-4">
                 <Icon
