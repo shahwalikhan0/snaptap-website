@@ -63,9 +63,9 @@ export function GettingStarted() {
         — Products in Inventory. After choosing a plan, your quota is
         immediately applied.
       </p>
-      <div className="overflow-x-auto rounded-brand border border-slate-200 mb-4">
+      <div className="overflow-x-auto rounded-brand border border-surface-line mb-4">
         <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50 border-b border-slate-200">
+          <thead className="bg-surface-inset border-b border-surface-line">
             <tr>
               {["Plan", "Scans / Month", "Best For"].map((h) => (
                 <th
@@ -77,14 +77,14 @@ export function GettingStarted() {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-surface-line">
             {[
               ["Starter", "20", "Testing & small catalogs"],
               ["Growth", "50", "Growing brands"],
               ["Enterprise", "80", "Large product libraries"],
               ["Custom", "> 80 (you choose)", "Agencies & unique requirements"],
             ].map(([plan, scans, best]) => (
-              <tr key={plan} className="hover:bg-slate-50 transition-colors">
+              <tr key={plan} className="hover:bg-surface-card-hover transition-colors">
                 <td className="px-4 py-3 font-semibold text-slate-800">
                   {plan}
                 </td>

@@ -24,7 +24,7 @@ export function QRCodeModal({
       open={visible}
       onCancel={onCancel}
       title={
-        <span className="text-lg font-bold text-slate-900">Product QR Code</span>
+        <span className="text-lg font-bold text-content">Product QR Code</span>
       }
       centered
       footer={[
@@ -51,8 +51,8 @@ export function QRCodeModal({
       
     >
       {qrCodeUrl ? (
-        <div className="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-brand border border-slate-100 mt-4">
-          <div className="bg-white p-5 rounded-brand border border-slate-200 mb-5">
+        <div className="flex flex-col items-center justify-center p-8 bg-surface-inset rounded-brand border border-surface-line mt-4">
+          <div className="bg-surface-card p-5 rounded-brand border border-surface-line mb-5">
             <img
               src={qrCodeUrl}
               alt={`QR code for ${productName}`}
@@ -60,24 +60,24 @@ export function QRCodeModal({
             />
           </div>
 
-          <h3 className="font-semibold text-slate-900 mb-1">{productName}</h3>
-          <p className="text-sm text-slate-500 text-center max-w-xs leading-relaxed">
+          <h3 className="font-semibold text-content mb-1">{productName}</h3>
+          <p className="text-sm text-content-muted text-center max-w-xs leading-relaxed">
             Scan this code to open the AR viewer for this product.
           </p>
         </div>
       ) : (
         <div className="p-12 text-center">
-          <div className="w-14 h-14 bg-slate-50 rounded-brand flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 bg-surface-inset rounded-brand flex items-center justify-center mx-auto mb-4">
             <Icon
               icon="solar:qr-code-linear"
-              className="text-slate-300"
+              className="text-content-disabled"
               width={32}
             />
           </div>
-          <p className="text-sm font-semibold text-slate-500">
+          <p className="text-sm font-semibold text-content-muted">
             No QR code available
           </p>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-content-subtle mt-1">
             It is generated once the 3D model finishes processing.
           </p>
         </div>

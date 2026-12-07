@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState, useRef } from "react";
-import { Spin } from "antd";
 import axios from "axios";
 
 import { fetchProducts as fetchProductsApi } from "./services/inventoryApi";
@@ -13,6 +12,7 @@ import { toast } from "react-toastify";
 import { InventoryHeader } from "./components/InventoryHeader";
 import { EmptyState } from "./components/EmptyState";
 import { ProductCard } from "./components/ProductCard";
+import { Skeleton, SkeletonList, Spinner } from "@/app/app/components/ui";
 
 export default function InventoryPage() {
   const router = useRouter();
@@ -109,15 +109,23 @@ export default function InventoryPage() {
 
   if (loading) {
     return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-white gap-4">
-        <Spin size="large" />
-        <p className="text-slate-400 font-medium animate-pulse">Loading Inventory...</p>
+      <div className="px-4 pt-8 pb-20 sm:px-8 lg:px-12">
+        {/* A skeleton list, not a spinner: the shape of what is coming is
+            already known, so showing it avoids the page jumping when the
+            rows land. SkeletonList's default row height is ProductCard's. */}
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-8 space-y-3">
+            <Skeleton className="h-9 w-48" />
+            <Skeleton className="h-4 w-64" />
+          </div>
+          <SkeletonList count={5} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-surface-page pt-24 sm:pt-28 pb-20 px-3 sm:px-6 md:px-12 lg:px-24">
+    <div className="px-4 pt-8 pb-20 sm:px-8 lg:px-12">
       {/* max-w-5xl, matching the detail page: list rows read badly stretched
           to 1280px, and the header stays aligned with them at this width. */}
       <div className="max-w-5xl mx-auto">
@@ -144,18 +152,18 @@ export default function InventoryPage() {
             {/* Infinite Scroll Trigger */}
             <div id="inventory-load-more" className="h-16 mt-8 flex items-center justify-center">
               {loadingMore && (
-                <div className="flex items-center gap-2 text-slate-400">
-                  <Spin size="small" />
+                <div className="flex items-center gap-2 text-content-subtle">
+                  <Spinner size="sm" label={null} />
                   <span className="text-xs font-semibold">Loading more…</span>
                 </div>
               )}
               {!hasMore && products.length > 0 && (
-                <div className="flex items-center gap-2 text-slate-300">
-                  <div className="h-px w-8 bg-slate-200" />
+                <div className="flex items-center gap-2 text-content-disabled">
+                  <div className="h-px w-8 bg-surface-line" />
                   <p className="text-xs font-semibold uppercase tracking-wider">
                     End of inventory
                   </p>
-                  <div className="h-px w-8 bg-slate-200" />
+                  <div className="h-px w-8 bg-surface-line" />
                 </div>
               )}
             </div>

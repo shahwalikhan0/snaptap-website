@@ -37,17 +37,17 @@ export function EditProductModal({
       okText="Save Changes"
       confirmLoading={updating}
       title={
-        <span className="text-lg font-bold text-slate-900">Edit Product</span>
+        <span className="text-lg font-bold text-content">Edit Product</span>
       }
       centered
       width={600}
       className="[&_.ant-modal-header]:!mb-6"
       okButtonProps={{
         className:
-          "font-bold rounded-brand h-10 px-6",
+          "font-bold rounded-full h-10 px-6",
       }}
       cancelButtonProps={{
-        className: "font-bold rounded-brand h-10 px-6",
+        className: "font-bold rounded-full h-10 px-6",
       }}
     >
       <Form
@@ -59,32 +59,32 @@ export function EditProductModal({
         <Form.Item
           name="name"
           label={
-            <span className="font-semibold text-slate-700">
+            <span className="font-semibold text-content">
               Product Display Name
             </span>
           }
           rules={[{ required: true }]}
         >
-          <Input className="h-11 rounded-brand border-slate-200 focus:border-snaptap-blue-dark" />
+          <Input className="h-11 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark" />
         </Form.Item>
 
         <div className="grid grid-cols-2 gap-4">
           <Form.Item
             name="price"
             label={
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-content">
                 Unit Price (USD)
               </span>
             }
             rules={[{ required: true }]}
           >
-            <InputNumber className="w-full h-11 flex items-center rounded-brand border-slate-200 focus:border-snaptap-blue-dark" />
+            <InputNumber className="w-full h-11 flex items-center rounded-control border-surface-line-strong focus:border-snaptap-blue-dark" />
           </Form.Item>
 
           <Form.Item
             name="category"
             label={
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-content">
                 Market Category
               </span>
             }
@@ -108,33 +108,33 @@ export function EditProductModal({
         <Form.Item
           name="description"
           label={
-            <span className="font-semibold text-slate-700">
+            <span className="font-semibold text-content">
               Detailed Description
             </span>
           }
         >
           <Input.TextArea
             rows={4}
-            className="rounded-brand border-slate-200 focus:border-snaptap-blue-dark"
+            className="rounded-control border-surface-line-strong focus:border-snaptap-blue-dark"
           />
         </Form.Item>
 
-        <div className="flex items-center justify-between p-4 bg-slate-50 rounded-brand border border-slate-100">
+        <div className="flex items-center justify-between p-4 bg-surface-inset rounded-brand border border-surface-line">
           <div>
-            <p className="font-bold text-slate-800 text-sm">Active</p>
-            <p className="text-xs text-slate-500">
+            <p className="font-bold text-content text-sm">Active</p>
+            <p className="text-xs text-content-muted">
               Toggle visibility for AR viewer
             </p>
           </div>
           <Form.Item name="is_active" valuePropName="checked" className="mb-0">
-            <Switch className="bg-slate-300" />
+            <Switch className="bg-content-disabled" />
           </Form.Item>
         </div>
 
         <Form.Item
           name="image"
           label={
-            <span className="font-semibold text-slate-700">
+            <span className="font-semibold text-content">
               Update Visual Asset
             </span>
           }
@@ -142,7 +142,7 @@ export function EditProductModal({
           <Upload beforeUpload={() => false} maxCount={1} listType="picture">
             <Button
               icon={<UploadOutlined />}
-              className="rounded-brand border-dashed border-slate-300 h-11 w-full font-bold"
+              className="rounded-control border-dashed border-surface-line-strong h-11 w-full font-bold"
             >
               Choose New Image
             </Button>

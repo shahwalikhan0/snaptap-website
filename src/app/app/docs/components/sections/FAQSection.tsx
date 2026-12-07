@@ -62,7 +62,7 @@ export function FAQSection() {
         </p>
         <button
           onClick={() => router.push("/navigations/contact")}
-          className="bg-snaptap-blue-dark text-white font-bold px-8 py-3 rounded-brand hover:bg-snaptap-blue-deep transition-all text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+          className="bg-snaptap-blue-dark text-white font-bold px-8 py-3 rounded-full hover:bg-snaptap-blue-deep transition-colors text-sm"
         >
           Contact Support
         </button>

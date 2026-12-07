@@ -29,8 +29,8 @@ interface ProductDetailCardProps {
 function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3">
-      <dt className="text-sm text-slate-500 shrink-0">{label}</dt>
-      <dd className="text-sm font-semibold text-slate-900 text-right min-w-0 truncate">
+      <dt className="text-sm text-content-muted shrink-0">{label}</dt>
+      <dd className="text-sm font-semibold text-content text-right min-w-0 truncate">
         {value}
       </dd>
     </div>
@@ -59,7 +59,7 @@ export function ProductDetailCard({
       {/* Back */}
       <Link
         href="/app/inventory"
-        className="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-snaptap-blue-dark transition-colors"
+        className="group inline-flex items-center gap-1.5 text-sm font-semibold text-content-muted hover:text-brand-text transition-colors"
       >
         <Icon
           icon="solar:alt-arrow-left-linear"
@@ -74,9 +74,9 @@ export function ProductDetailCard({
           column with the ⋯ menu floating beside the title. */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm text-slate-500 mb-1">{product?.category}</p>
+          <p className="text-sm text-content-muted mb-1">{product?.category}</p>
           <div className="flex items-center gap-3 min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 truncate">
+            <h1 className="text-2xl sm:text-3xl font-bold text-content truncate">
               {product?.name}
             </h1>
             <Badge
@@ -125,8 +125,8 @@ export function ProductDetailCard({
             <Button
               type="text"
               aria-label="More actions"
-              icon={<MoreOutlined className="text-xl text-slate-400" />}
-              className="h-10 w-10 flex items-center justify-center rounded-brand border border-slate-200 hover:border-slate-300"
+              icon={<MoreOutlined className="text-xl text-content-subtle" />}
+              className="h-10 w-10 flex items-center justify-center rounded-brand border border-surface-line hover:border-surface-line-strong"
             />
           </Dropdown>
         </div>
@@ -135,7 +135,7 @@ export function ProductDetailCard({
       <Card variant="elevated" padding="none" className="overflow-hidden">
         <div className="flex flex-col lg:flex-row">
           {/* Visual */}
-          <div className="lg:w-[45%] bg-surface-inset border-b lg:border-b-0 lg:border-r border-slate-100 p-8 flex items-center justify-center min-h-[300px]">
+          <div className="lg:w-[45%] bg-surface-inset border-b lg:border-b-0 lg:border-r border-surface-line p-8 flex items-center justify-center min-h-[300px]">
             <img
               src={product?.image_url ?? undefined}
               alt={product?.name}
@@ -145,7 +145,7 @@ export function ProductDetailCard({
 
           {/* Facts + description */}
           <div className="flex-1 p-6 sm:p-8">
-            <dl className="divide-y divide-slate-100 -mt-3">
+            <dl className="divide-y divide-surface-line -mt-3">
               <DetailRow label="Price" value={formatPrice(product?.price)} />
               <DetailRow label="Category" value={product?.category || "—"} />
               <DetailRow
@@ -155,11 +155,11 @@ export function ProductDetailCard({
               <DetailRow label="Added" value={formatDate(product?.created_at)} />
             </dl>
 
-            <div className="mt-6 pt-6 border-t border-slate-100">
-              <h2 className="text-sm font-semibold text-slate-900 mb-2">
+            <div className="mt-6 pt-6 border-t border-surface-line">
+              <h2 className="text-sm font-semibold text-content mb-2">
                 Description
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-content-muted leading-relaxed">
                 {product?.description || "No description provided."}
               </p>
             </div>

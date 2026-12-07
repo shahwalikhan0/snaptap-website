@@ -140,28 +140,28 @@ export function PaymentMethodCard() {
   const hasCard = method?.status === "active";
 
   return (
-    <div className="bg-surface-inset rounded-brand p-6 border border-slate-100">
+    <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center text-snaptap-blue-dark">
+          <div className="w-10 h-10 rounded-brand bg-brand-subtle flex items-center justify-center text-brand-text">
             <Icon icon="mdi:credit-card-outline" width={22} />
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-tight">
+            <p className="text-xs text-content-subtle font-bold uppercase tracking-tight">
               Payment Method
             </p>
             {loading ? (
-              <p className="text-sm text-slate-400 animate-pulse">Loading…</p>
+              <p className="text-sm text-content-subtle animate-pulse">Loading…</p>
             ) : hasCard ? (
-              <p className="text-base font-semibold text-slate-900 capitalize">
+              <p className="text-base font-semibold text-content capitalize">
                 {method?.card_brand || "Card"} •••• {method?.last4 || "····"}
               </p>
             ) : awaitingCard ? (
-              <p className="text-sm font-semibold text-snaptap-blue-dark animate-pulse">
+              <p className="text-sm font-semibold text-brand-text animate-pulse">
                 Waiting for card setup in the Safepay tab…
               </p>
             ) : (
-              <p className="text-sm font-semibold text-amber-600">
+              <p className="text-sm font-semibold text-warning-text">
                 No card on file — invoices cannot be auto-charged
               </p>
             )}
@@ -187,7 +187,7 @@ export function PaymentMethodCard() {
               variant="secondary"
               size="md"
               onClick={() => setConfirmRemove(true)}
-              className="border-red-300 text-red-600 hover:bg-red-50"
+              className="border-danger-line text-danger-text hover:bg-danger-subtle"
             >
               Remove
             </Button>
@@ -195,7 +195,7 @@ export function PaymentMethodCard() {
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-400 mt-3">
+      <p className="text-[11px] text-content-subtle mt-3">
         {awaitingCard
           ? "Complete the card form in the Safepay tab — this page will update automatically. You can close the Safepay tab once it says \"Card saved successfully\"."
           : "Your card is stored securely by Safepay. SnapTap charges it automatically on the 1st of each month for your plan and model views."}

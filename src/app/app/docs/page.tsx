@@ -58,7 +58,7 @@ export default function DocsPage() {
       ?.children?.some((c) => c.id === activeSection);
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-20 sm:pt-24 pb-16">
+    <div className="min-h-screen bg-surface-page pt-20 sm:pt-24 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex gap-8 relative">
           <DocsSidebar
@@ -72,7 +72,7 @@ export default function DocsPage() {
           />
 
           {/* ── Main Content ──────────────────────────────────────────────── */}
-          <main className="flex-1 min-w-0 bg-white rounded-brand shadow-sm border border-slate-200 p-6 sm:p-10 lg:p-14">
+          <main className="flex-1 min-w-0 bg-white rounded-card shadow-card border border-surface-line p-6 sm:p-10 lg:p-14">
             <Introduction />
             <Divider />
             <GettingStarted />

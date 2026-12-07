@@ -106,25 +106,19 @@ export default function SubscriptionPage() {
 
   if (!isInitialized || loading) {
     return (
-      <div className="min-h-screen bg-surface-page pt-20 sm:pt-28">
-        <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-96px)] animate-pulse">
-          <aside className="w-full lg:w-[320px] lg:border-r border-slate-100 bg-surface-card p-6 space-y-3">
-            <div className="h-8 bg-surface-line rounded-brand w-3/4" />
-            <div className="h-12 bg-surface-line rounded-brand" />
-            <div className="h-12 bg-surface-line rounded-brand" />
-            <div className="h-12 bg-surface-line rounded-brand" />
-          </aside>
-          <main className="flex-1 p-4 sm:p-6 md:p-12">
-            <div className="max-w-4xl space-y-6">
-              <div className="h-9 bg-slate-100 rounded-brand w-1/2" />
-              <div className="h-4 bg-slate-100 rounded-brand w-2/3" />
-              <div className="h-48 bg-slate-100 rounded-brand" />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="h-32 bg-slate-100 rounded-brand" />
-                <div className="h-32 bg-slate-100 rounded-brand" />
-              </div>
-            </div>
-          </main>
+      <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-5xl animate-pulse space-y-6">
+          <div className="h-9 w-1/2 rounded-brand bg-surface-inset" />
+          <div className="flex gap-2">
+            <div className="h-9 w-28 rounded-full bg-surface-inset" />
+            <div className="h-9 w-32 rounded-full bg-surface-inset" />
+            <div className="h-9 w-40 rounded-full bg-surface-inset" />
+          </div>
+          <div className="h-48 rounded-card bg-surface-inset" />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="h-32 rounded-card bg-surface-inset" />
+            <div className="h-32 rounded-card bg-surface-inset" />
+          </div>
         </div>
       </div>
     );
@@ -133,25 +127,26 @@ export default function SubscriptionPage() {
   if (!Admin) return null;
 
   return (
-    <div className="min-h-screen bg-surface-page pt-20 sm:pt-28">
+    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-6">
+          <h1 className="text-heading font-bold text-content">
+            Billing &amp; Plan
+          </h1>
+          <p className="mt-1 text-sm text-content-muted">
+            Your subscription, usage and payment history.
+          </p>
+        </div>
 
-      <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-96px)]">
-        {/* Left Nav — Sidebar style */}
-        <aside className="w-full lg:w-[320px] lg:border-r border-slate-100 bg-surface-card flex flex-col">
+        {/* Section tabs, not a second rail — the app rail is the only rail. */}
+        <div className="mb-8">
           <SubscriptionComponent
             selectedPage={selectedPage}
             onSelect={setSelectedPage}
           />
-        </aside>
+        </div>
 
-        {/* Right Content Area */}
-        <main className="flex-1 bg-surface-page p-4 sm:p-6 md:p-12 overflow-y-auto">
-          <div className="max-w-4xl">
-            <MotionContainer key={selectedPage}>
-              {renderRightPanel()}
-            </MotionContainer>
-          </div>
-        </main>
+        <MotionContainer key={selectedPage}>{renderRightPanel()}</MotionContainer>
       </div>
     </div>
   );

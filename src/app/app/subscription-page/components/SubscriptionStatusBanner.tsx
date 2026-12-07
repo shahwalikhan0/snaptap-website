@@ -22,18 +22,18 @@ const TONES: Record<Tone, { wrap: string; icon: string; title: string; body: str
   },
   // Amber is semantic here, not decoration — it is a billing warning.
   warn: {
-    wrap: "bg-amber-50 border-amber-200",
-    icon: "text-amber-600",
-    title: "text-amber-900",
-    body: "text-amber-800",
-    btn: "bg-amber-600 hover:bg-amber-700",
+    wrap: "bg-warning-subtle border-warning-line",
+    icon: "text-warning-text",
+    title: "text-warning-text",
+    body: "text-warning-text",
+    btn: "bg-warning hover:bg-warning",
   },
   danger: {
-    wrap: "bg-red-50 border-red-200",
-    icon: "text-red-600",
-    title: "text-red-900",
-    body: "text-red-800",
-    btn: "bg-red-600 hover:bg-red-700",
+    wrap: "bg-danger-subtle border-danger-line",
+    icon: "text-danger-text",
+    title: "text-danger-text",
+    body: "text-danger-text",
+    btn: "bg-danger hover:bg-danger",
   },
 };
 

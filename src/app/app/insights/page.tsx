@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAdmin } from "../../hooks/useAdminContext";
 import { AdminData, BrandData, BillingRecord, ViewTrendItem, TopProduct } from "./types";
 import { useRouter } from "next/navigation";
-import { BRAND } from "@/app/utils/tokens";
+import { usePalette } from "@/app/hooks/ThemeProvider";
 import {
   fetchBrandDetail,
   fetchBillingCurrent,
@@ -18,6 +18,7 @@ import { ChartsSection } from "./components/ChartsSection";
 import { SkeletonLoader } from "./components/Skeletons";
 
 export default function InsightsPage() {
+  const palette = usePalette();
   const router = useRouter();
   const { isLoggedIn, Admin, isInitialized } = useAdmin();
   const [localAdmin, setLocalAdmin] = useState<AdminData | null>(null);
@@ -138,7 +139,7 @@ export default function InsightsPage() {
 
   // Active = brand blue, inactive = muted slate. Was emerald/slate, which
   // made the donut the only emerald thing on an otherwise blue dashboard.
-  const COLORS = [BRAND.blueDark, "#cbd5e1"];
+  const COLORS = [palette.brand, palette.lineStrong];
 
   const categoryIcons: Record<string, string> = {
     Aerospace: "mdi:rocket-launch-outline",
@@ -160,13 +161,13 @@ export default function InsightsPage() {
       : "mdi:tag-outline";
 
   return (
-    <div className="min-h-screen bg-surface-page pt-28 pb-16 px-6 sm:px-10">
+    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
       <div className="max-w-7xl mx-auto">
         <div className="mb-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold text-content tracking-tight">
             Insights
           </h1>
-          <p className="text-slate-500 mt-1">
+          <p className="text-content-muted mt-1">
             Overview of your brand&apos;s performance metrics.
           </p>
         </div>

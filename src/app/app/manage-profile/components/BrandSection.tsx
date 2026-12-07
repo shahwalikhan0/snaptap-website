@@ -35,26 +35,21 @@ export function BrandSection({
       exit={{ opacity: 0, x: -20 }}
       className="max-w-2xl space-y-10"
     >
-      <div>
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">
-          Edit Brand Details
-        </h1>
-        <p className="text-slate-500">
-          Customize your business presence on SnapTap.
-        </p>
-      </div>
+      <p className="text-content-muted">
+        Customize your business presence on SnapTap.
+      </p>
 
       <Form layout="vertical" form={brandForm} className="space-y-4" onValuesChange={() => setIsBrandModified(true)}>
         <Form.Item
           name="website_url"
           label={
-            <span className="font-bold text-slate-700">Official Website</span>
+            <span className="font-bold text-content">Official Website</span>
           }
         >
           <Input
             size="large"
-            prefix={<GlobalOutlined className="text-slate-300" />}
-            className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+            prefix={<GlobalOutlined className="text-content-disabled" />}
+            className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
             placeholder="https://..."
           />
         </Form.Item>
@@ -62,12 +57,12 @@ export function BrandSection({
         <Form.Item
           name="category"
           label={
-            <span className="font-bold text-slate-700">Business Category</span>
+            <span className="font-bold text-content">Business Category</span>
           }
         >
           <Select
             size="large"
-            className="[&_.ant-select-selector]:!rounded-brand [&_.ant-select-selector]:!h-12 flex items-center border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+            className="[&_.ant-select-selector]:!rounded-control [&_.ant-select-selector]:!h-12 flex items-center border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
           >
             {CATEGORIES.map((cat) => (
               <Option key={cat} value={cat}>
@@ -81,7 +76,7 @@ export function BrandSection({
           <Form.Item
             name="phone"
             label={
-              <span className="font-bold text-slate-700">Contact Number</span>
+              <span className="font-bold text-content">Contact Number</span>
             }
             rules={[
               { required: true, message: "Phone number is required" },
@@ -95,17 +90,17 @@ export function BrandSection({
           >
             <Input
               size="large"
-              prefix={<PhoneOutlined className="text-slate-300" />}
+              prefix={<PhoneOutlined className="text-content-disabled" />}
               placeholder="+1 234 567 8900"
-              className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+              className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
             />
           </Form.Item>
           <Form.Item
             name="country"
-            label={<span className="font-bold text-slate-700">Country</span>}
+            label={<span className="font-bold text-content">Country</span>}
             rules={[{ required: true, message: "Country is required" }]}
             extra={
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-content-subtle">
                 Used for billing and regional pricing.
               </span>
             }
@@ -115,7 +110,7 @@ export function BrandSection({
               showSearch
               optionFilterProp="children"
               placeholder="Select your country"
-              className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-brand [&_.ant-select-selector]:!border-slate-200 [&_.ant-select-selection-item]:!leading-[46px]"
+              className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-control [&_.ant-select-selector]:!border-surface-line-strong [&_.ant-select-selection-item]:!leading-[46px]"
             >
               {COUNTRIES.map((c) => (
                 <Option key={c.code} value={c.code}>
@@ -126,12 +121,12 @@ export function BrandSection({
           </Form.Item>
           <Form.Item
             name="location"
-            label={<span className="font-bold text-slate-700">Headquarters</span>}
+            label={<span className="font-bold text-content">Headquarters</span>}
           >
             <Input
               size="large"
-              prefix={<EnvironmentOutlined className="text-slate-300" />}
-              className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+              prefix={<EnvironmentOutlined className="text-content-disabled" />}
+              className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
               placeholder="City, Country"
             />
           </Form.Item>
@@ -143,43 +138,43 @@ export function BrandSection({
         size="large"
         loading={brandLoading}
         disabled={!isBrandModified}
-        className="h-12 px-10 rounded-brand font-bold !text-white disabled:!bg-slate-300 disabled:!text-slate-500"
+        className="h-12 px-10 rounded-full font-bold !text-content-on-brand disabled:!bg-content-disabled disabled:!text-content-muted"
         onClick={handleBrandUpdate}
       >
         Update Brand Profile
       </Button>
 
-      <div className="pt-10 border-t border-slate-100 mt-10">
-        <h3 className="text-lg font-bold text-red-600 mb-2 flex items-center gap-2">
+      <div className="pt-10 border-t border-surface-line mt-10">
+        <h3 className="text-lg font-bold text-danger-text mb-2 flex items-center gap-2">
           <Icon icon="mdi:alert-octagon-outline" width={22} />
           Account Management
         </h3>
-        <p className="text-slate-500 mb-6 text-sm">
+        <p className="text-content-muted mb-6 text-sm">
           Manage the lifecycle of your account. These actions cannot be easily
           undone.
         </p>
 
         <div className="space-y-4">
-          <div className="p-5 border border-slate-200 rounded-brand bg-surface-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-5 border border-surface-line rounded-card bg-surface-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h4 className="font-bold text-slate-800">Deactivate Account</h4>
-              <p className="text-sm text-slate-500 mt-1">
+              <h4 className="font-bold text-content">Deactivate Account</h4>
+              <p className="text-sm text-content-muted mt-1">
                 Take a break. Your products will be hidden from users.
               </p>
             </div>
             <Button
               size="large"
               onClick={() => setIsDeactivateModalVisible(true)}
-              className="rounded-brand font-bold whitespace-nowrap bg-orange-50 text-orange-600 hover:!bg-orange-100 hover:!text-orange-700 border-none px-6"
+              className="rounded-full font-bold whitespace-nowrap bg-warning-subtle text-warning-text hover:!bg-warning-subtle hover:!text-warning-text border-none px-6"
             >
               Deactivate
             </Button>
           </div>
 
-          <div className="p-5 border border-red-100 rounded-brand bg-red-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-5 border border-danger-line rounded-brand bg-danger-subtle/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h4 className="font-bold text-slate-800">Delete Account</h4>
-              <p className="text-sm text-slate-500 mt-1">
+              <h4 className="font-bold text-content">Delete Account</h4>
+              <p className="text-sm text-content-muted mt-1">
                 Permanently remove your account and all associated data.
               </p>
             </div>
@@ -187,7 +182,7 @@ export function BrandSection({
               danger
               size="large"
               onClick={() => setIsDeleteModalVisible(true)}
-              className="rounded-brand font-bold whitespace-nowrap px-6"
+              className="rounded-full font-bold whitespace-nowrap px-6"
             >
               Delete Account
             </Button>

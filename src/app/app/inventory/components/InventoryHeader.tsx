@@ -1,27 +1,25 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { cn } from "@/app/utils/cn";
 
 import type { AdminDataType } from "@/app/app/types/admin-data";
-import { Input } from "@/app/app/components/ui";
+import { Input, PageHeader, Tabs, type TabItem } from "@/app/app/components/ui";
+
+type StatusFilter = "all" | "active" | "inactive";
 
 interface InventoryHeaderProps {
   search: string;
   setSearch: (val: string) => void;
-  statusFilter: "all" | "active" | "inactive";
-  setStatusFilter: (val: "all" | "active" | "inactive") => void;
+  statusFilter: StatusFilter;
+  setStatusFilter: (val: StatusFilter) => void;
   stats: { total: number; active: number; inactive: number };
   Admin: AdminDataType | null;
 }
 
-const STATUS_TABS: {
-  value: "all" | "active" | "inactive";
-  label: string;
-}[] = [
-  { value: "all", label: "All" },
-  { value: "active", label: "Active" },
-  { value: "inactive", label: "Inactive" },
+const STATUS_TABS: TabItem<StatusFilter>[] = [
+  { id: "all", label: "All" },
+  { id: "active", label: "Active" },
+  { id: "inactive", label: "Inactive" },
 ];
 
 export function InventoryHeader({
@@ -32,72 +30,44 @@ export function InventoryHeader({
   stats,
   Admin,
 }: InventoryHeaderProps) {
-  const countFor = (value: "all" | "active" | "inactive") =>
-    value === "all" ? stats.total : stats[value];
+  // Counts live on the tabs rather than in a separate stat strip — three
+  // numbers do not earn three cards, and on the tab they label the thing
+  // they count.
+  const tabs = STATUS_TABS.map((tab) => ({
+    ...tab,
+    count: tab.id === "all" ? stats.total : stats[tab.id],
+  }));
 
   return (
-    <div className="flex flex-col gap-6 mb-8">
-      {/* Title Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-heading font-bold text-slate-900">
-            Inventory
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            {stats.total} product{stats.total === 1 ? "" : "s"} in your catalog
-          </p>
-        </div>
+    <div className="mb-8">
+      <PageHeader
+        title="Inventory"
+        subtitle={`${stats.total} product${stats.total === 1 ? "" : "s"} in your catalog`}
+        actions={
+          // Stays an <a> with target="_blank": it leaves the app for a public
+          // page, and the rail deliberately does not duplicate it.
+          <a
+            href={`/app/showcase/${Admin?.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-surface-line bg-surface-card px-4 py-2.5 text-sm font-semibold text-content transition-colors hover:border-surface-line-strong hover:bg-surface-card-hover sm:w-auto"
+          >
+            <Icon icon="solar:eye-linear" width={18} />
+            View Public Showcase
+            <Icon icon="mdi:open-in-new" width={14} className="opacity-50" />
+          </a>
+        }
+      />
 
-        <a
-          href={`/app/showcase/${Admin?.id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-surface-card border border-slate-200 hover:border-snaptap-blue-dark/40 text-slate-700 hover:text-snaptap-blue-dark px-4 py-2.5 rounded-brand font-semibold text-sm transition-colors w-full sm:w-auto justify-center"
-        >
-          <Icon icon="solar:eye-linear" width={18} />
-          View Public Showcase
-          <Icon icon="mdi:open-in-new" width={14} className="opacity-50" />
-        </a>
-      </div>
-
-      {/* Control Bar: status tabs (left) + search (right) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div
-          role="tablist"
-          aria-label="Filter products by status"
-          className="inline-flex items-center gap-1 border-b border-slate-200 w-full md:w-auto overflow-x-auto"
-        >
-          {STATUS_TABS.map((tab) => {
-            const isActive = statusFilter === tab.value;
-            return (
-              <button
-                key={tab.value}
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setStatusFilter(tab.value)}
-                className={cn(
-                  "relative flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors",
-                  isActive
-                    ? "text-snaptap-blue-dark"
-                    : "text-slate-500 hover:text-slate-700",
-                )}
-              >
-                {tab.label}
-                <span
-                  className={cn(
-                    "text-xs font-bold",
-                    isActive ? "text-snaptap-blue-dark" : "text-slate-400",
-                  )}
-                >
-                  {countFor(tab.value)}
-                </span>
-                {isActive && (
-                  <span className="absolute left-0 right-0 -bottom-px h-0.5 bg-snaptap-blue-dark rounded-full" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+      {/* Control bar: status tabs (left) + search (right) */}
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <Tabs
+          items={tabs}
+          value={statusFilter}
+          onChange={setStatusFilter}
+          ariaLabel="Filter products by status"
+          className="w-full md:w-auto"
+        />
 
         <div className="w-full md:w-72">
           <Input
@@ -110,7 +80,7 @@ export function InventoryHeader({
                 <button
                   onClick={() => setSearch("")}
                   aria-label="Clear search"
-                  className="pointer-events-auto hover:text-slate-600 transition-colors"
+                  className="pointer-events-auto transition-colors hover:text-content"
                 >
                   <Icon icon="lucide:x" width={14} />
                 </button>

@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { ProfileSection } from "./components/ProfileSection";
 import { BrandSection } from "./components/BrandSection";
+import { Tabs, type TabItem } from "@/app/app/components/ui";
 import {
   fetchBrandDetail,
   updateProfile,
@@ -22,6 +23,11 @@ import {
 } from "./services/profileApi";
 import { AdminDataType } from "@/app/app/types/admin-data";
 import { BrandDataType } from "@/app/app/types/brand-data";
+
+const PROFILE_TABS: TabItem<SectionKey>[] = [
+  { id: "profile", label: "Manage Profile", icon: "mdi:account-box-outline" },
+  { id: "brand", label: "Edit Brand Info", icon: "mdi:store-edit-outline" },
+];
 
 const ManageProfilePage = () => {
   const router = useRouter();
@@ -241,73 +247,26 @@ const ManageProfilePage = () => {
   if (!Admin) return null;
 
   return (
-    <div className="min-h-screen bg-surface-page pt-20 sm:pt-28">
-
-      <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-96px)]">
-        {/* Navigation Sidebar */}
-        <aside className="w-full lg:w-[320px] bg-surface-card p-3 sm:p-6 flex lg:flex-col gap-2 border-b lg:border-b-0 lg:border-r border-slate-100 overflow-x-auto">
-          <div className="mb-8">
-            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest px-4 hidden lg:block">
-              Account Settings
-            </h2>
-          </div>
-
-          <button
-            onClick={() => setActiveSection("profile")}
-            className={`flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3.5 rounded-brand font-semibold transition-all whitespace-nowrap text-sm sm:text-base ${
-              activeSection === "profile"
-                ? "bg-white text-snaptap-blue-dark shadow-sm border border-slate-200 ring-1 ring-snaptap-blue-dark/5"
-                : "text-slate-500 hover:bg-surface-card-hover"
-            }`}
-          >
-            <Icon
-              icon="mdi:account-box-outline"
-              width={22}
-              className={
-                activeSection === "profile"
-                  ? "text-snaptap-blue-dark"
-                  : "text-slate-400"
-              }
-            />
+    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-6">
+          <h1 className="text-heading font-bold text-content">
             Manage Profile
-          </button>
+          </h1>
+        </div>
 
-          <button
-            onClick={() => setActiveSection("brand")}
-            className={`flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3.5 rounded-brand font-semibold transition-all whitespace-nowrap text-sm sm:text-base ${
-              activeSection === "brand"
-                ? "bg-white text-snaptap-blue-dark shadow-sm border border-slate-200 ring-1 ring-snaptap-blue-dark/5"
-                : "text-slate-500 hover:bg-surface-card-hover"
-            }`}
-          >
-            <Icon
-              icon="mdi:store-edit-outline"
-              width={22}
-              className={
-                activeSection === "brand" ? "text-snaptap-blue-dark" : "text-slate-400"
-              }
-            />
-            Edit Brand Info
-          </button>
+        {/* Section tabs, not a second rail — the app rail is the only rail.
+            The showcase link moved to the rail's account block, where every
+            other outbound destination now lives. */}
+        <Tabs
+          items={PROFILE_TABS}
+          value={activeSection}
+          onChange={setActiveSection}
+          ariaLabel="Profile sections"
+          className="mb-8"
+        />
 
-          <a
-            href={`/app/showcase/${Admin?.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3.5 rounded-brand font-semibold transition-all whitespace-nowrap text-sm sm:text-base text-slate-500 hover:bg-surface-card-hover"
-          >
-            <Icon
-              icon="mdi:qrcode"
-              width={22}
-              className="text-slate-400"
-            />
-            Product Showcase
-            <Icon icon="mdi:open-in-new" width={14} className="text-slate-300 ml-auto" />
-          </a>
-        </aside>
-
-        {/* Content Area */}
-        <main className="flex-1 bg-surface-page p-4 sm:p-6 md:p-12 overflow-y-auto">
+        <div>
           <AnimatePresence mode="wait">
             {activeSection === "profile" ? (
               <ProfileSection
@@ -333,7 +292,7 @@ const ManageProfilePage = () => {
               />
             )}
           </AnimatePresence>
-        </main>
+        </div>
       </div>
 
       <Modal
@@ -346,12 +305,12 @@ const ManageProfilePage = () => {
       >
         <div className="p-6 text-center">
           <Upload beforeUpload={handleImageUpload} showUploadList={false} accept="image/*">
-            <div className="w-full py-12 bg-slate-50 border-2 border-dashed border-slate-200 rounded-brand cursor-pointer hover:bg-slate-100 transition">
-              <UploadOutlined className="text-3xl text-snaptap-blue-dark mb-3" />
-              <p className="text-slate-600 font-medium">
+            <div className="w-full py-12 bg-surface-inset border-2 border-dashed border-surface-line rounded-brand cursor-pointer hover:bg-surface-inset transition">
+              <UploadOutlined className="text-3xl text-brand-text mb-3" />
+              <p className="text-content-muted font-medium">
                 Click here to upload your photo
               </p>
-              <p className="text-slate-400 text-xs">
+              <p className="text-content-subtle text-xs">
                 JPG, PNG or WEBP formats only
               </p>
             </div>
@@ -361,7 +320,7 @@ const ManageProfilePage = () => {
 
       {/* Deactivate Modal */}
       <Modal
-        title={<span className="text-lg font-bold text-orange-600">Deactivate Account</span>}
+        title={<span className="text-lg font-bold text-warning-text">Deactivate Account</span>}
         open={isDeactivateModalVisible}
         onCancel={() => setIsDeactivateModalVisible(false)}
         footer={null}
@@ -369,12 +328,12 @@ const ManageProfilePage = () => {
         
       >
         <div className="p-2">
-          <div className="bg-orange-50 border border-orange-100 rounded-brand p-4 mb-6">
-            <h4 className="font-bold text-orange-800 mb-2 flex items-center gap-2">
+          <div className="bg-warning-subtle border border-warning-line rounded-brand p-4 mb-6">
+            <h4 className="font-bold text-warning-text mb-2 flex items-center gap-2">
               <Icon icon="mdi:pause-circle-outline" width={20} />
               What happens when you deactivate?
             </h4>
-            <ul className="text-sm text-orange-700 space-y-2 list-disc pl-5">
+            <ul className="text-sm text-warning-text space-y-2 list-disc pl-5">
               <li>Your profile and products will be hidden from all users.</li>
               <li>Your active subscription will be automatically cancelled and you will not be billed.</li>
               <li>You can reactivate simply by logging back in within <strong className="font-bold">6 months</strong>.</li>
@@ -382,20 +341,20 @@ const ManageProfilePage = () => {
             </ul>
           </div>
           
-          <p className="text-slate-600 mb-6 font-medium">
+          <p className="text-content-muted mb-6 font-medium">
             Are you sure you want to proceed with deactivation?
           </p>
 
           <div className="flex gap-3">
             <Button
-              className="flex-1 h-12 rounded-brand font-bold border-slate-200"
+              className="flex-1 h-12 rounded-full font-bold border-surface-line"
               onClick={() => setIsDeactivateModalVisible(false)}
             >
               Cancel
             </Button>
             <Button
               type="primary"
-              className="flex-1 h-12 rounded-brand font-bold !bg-orange-500 hover:!bg-orange-600 border-none"
+              className="flex-1 h-12 rounded-full font-bold !bg-warning-subtle0 hover:!bg-warning border-none"
               loading={deactivating}
               onClick={handleDeactivateAccount}
             >
@@ -407,7 +366,7 @@ const ManageProfilePage = () => {
 
       {/* Delete Modal */}
       <Modal
-        title={<span className="text-lg font-bold text-red-600">Delete Account</span>}
+        title={<span className="text-lg font-bold text-danger-text">Delete Account</span>}
         open={isDeleteModalVisible}
         onCancel={() => {
           setIsDeleteModalVisible(false);
@@ -418,31 +377,31 @@ const ManageProfilePage = () => {
         
       >
         <div className="p-2">
-          <div className="bg-red-50 border border-red-100 rounded-brand p-4 mb-6">
-            <h4 className="font-bold text-red-800 mb-2 flex items-center gap-2">
+          <div className="bg-danger-subtle border border-danger-line rounded-brand p-4 mb-6">
+            <h4 className="font-bold text-danger-text mb-2 flex items-center gap-2">
               <Icon icon="mdi:delete-alert-outline" width={20} />
               This action represents permanent deletion
             </h4>
-            <p className="text-sm text-red-700 leading-relaxed">
+            <p className="text-sm text-danger-text leading-relaxed">
               Once initiated, your account will be scheduled for deletion in <strong className="font-bold">30 days</strong>. 
               After 30 days, your brand profile, 3D models, active subscriptions, and user engagement metrics will be <strong className="font-bold">deleted forever</strong> without any possibility of recovery.
             </p>
           </div>
 
           <Form layout="vertical">
-            <Form.Item label={<span className="font-bold text-slate-700">Enter Password to Confirm Deletion</span>} required>
+            <Form.Item label={<span className="font-bold text-content">Enter Password to Confirm Deletion</span>} required>
               <Input.Password
                 size="large"
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
-                className="h-12 rounded-brand border-slate-200 focus:border-red-500 hover:border-red-500/50"
+                className="h-12 rounded-control border-surface-line-strong focus:border-danger hover:border-danger/50"
                 placeholder="Your password"
                 autoComplete="new-password"
               />
             </Form.Item>
             <div className="flex gap-3 mt-2">
               <Button
-                className="flex-1 h-12 rounded-brand font-bold border-slate-200"
+                className="flex-1 h-12 rounded-full font-bold border-surface-line"
                 onClick={() => {
                   setIsDeleteModalVisible(false);
                   setDeletePassword("");
@@ -453,7 +412,7 @@ const ManageProfilePage = () => {
               <Button
                 danger
                 type="primary"
-                className="flex-[2] h-12 rounded-brand font-bold"
+                className="flex-[2] h-12 rounded-full font-bold"
                 loading={deleting}
                 disabled={!deletePassword}
                 onClick={handleDeleteAccount}

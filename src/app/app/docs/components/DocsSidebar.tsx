@@ -26,7 +26,7 @@ export function DocsSidebar({
     <>
       <button
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 bg-snaptap-blue-dark text-white p-3.5 rounded-brand shadow-2xl hover:bg-snaptap-blue-deep transition"
+        className="lg:hidden fixed bottom-6 right-6 z-50 bg-snaptap-blue-dark text-white p-3.5 rounded-full shadow-popover hover:bg-snaptap-blue-deep transition"
         aria-label="Open docs navigation"
       >
         <Icon icon={isSidebarOpen ? "mdi:close" : "mdi:menu"} width={22} />
@@ -42,7 +42,7 @@ export function DocsSidebar({
       <aside
         className={`
           fixed lg:sticky top-20 sm:top-24 left-0 h-[calc(100vh-5rem)] overflow-y-auto
-          w-64 bg-white border border-slate-200 rounded-r-2xl lg:rounded-brand shadow-lg p-5 z-40
+          w-64 bg-white border border-surface-line rounded-r-card lg:rounded-card shadow-overlay lg:shadow-card p-5 z-40
           transition-transform duration-300 lg:translate-x-0 shrink-0
           ${isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
@@ -64,7 +64,7 @@ export function DocsSidebar({
                   scrollTo(section.id);
                 }}
                 className={`
-                  w-full text-left px-3 py-2 rounded-lg transition-all flex items-center gap-2.5 text-sm
+                  w-full text-left px-3 py-2 rounded-brand transition-all flex items-center gap-2.5 text-sm
                   ${
                     isActive(section.id) && activeSection === section.id
                       ? "bg-snaptap-blue-dark text-white font-semibold"
@@ -90,13 +90,13 @@ export function DocsSidebar({
               </button>
 
               {section.children && expandedSections.has(section.id) && (
-                <div className="ml-4 mt-1 space-y-0.5 border-l border-slate-100 pl-3">
+                <div className="ml-4 mt-1 space-y-0.5 border-l border-surface-line pl-3">
                   {section.children.map((child) => (
                     <button
                       key={child.id}
                       onClick={() => scrollTo(child.id)}
                       className={`
-                        w-full text-left px-2 py-1.5 rounded-md text-xs transition-all
+                        w-full text-left px-2 py-1.5 rounded-control text-xs transition-all
                         ${
                           activeSection === child.id
                             ? "text-snaptap-blue-dark font-bold"

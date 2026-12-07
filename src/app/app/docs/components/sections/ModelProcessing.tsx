@@ -93,7 +93,7 @@ export function ModelProcessing() {
         QR code is created automatically as part of the processing pipeline —
         you don't need to do anything.
       </p>
-      <div className="bg-slate-50 rounded-brand border border-slate-200 p-5 my-4 font-mono text-xs text-slate-600 break-all">
+      <div className="bg-surface-inset rounded-brand border border-surface-line p-5 my-4 font-mono text-xs text-slate-600 break-all">
         QR Code URL format:{" "}
         <span className="text-snaptap-blue-dark font-bold">
           https://api.gosnaptap.com/model/name/&#123;productId&#125;

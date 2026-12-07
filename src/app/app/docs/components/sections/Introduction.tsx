@@ -39,7 +39,7 @@ export function Introduction() {
           ].map((card, i) => (
             <div
               key={i}
-              className="rounded-brand border border-slate-100 p-5 bg-slate-50 flex gap-4"
+              className="rounded-brand border border-surface-line p-5 bg-surface-inset flex gap-4"
             >
               <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center shrink-0">
                 <Icon icon={card.icon} className="text-snaptap-blue-dark" width={20} />

@@ -42,7 +42,7 @@ export function InventoryDashboard() {
         ].map((card, i) => (
           <div
             key={i}
-            className="flex gap-3 p-4 rounded-brand border border-slate-100 bg-slate-50"
+            className="flex gap-3 p-4 rounded-brand border border-surface-line bg-surface-inset"
           >
             <Icon
               icon={card.icon}

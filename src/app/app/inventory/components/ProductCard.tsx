@@ -30,10 +30,10 @@ export function ProductCard({ product }: ProductCardProps) {
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
       <Link
         href={`/app/inventory/${product?.id}`}
-        className="group flex items-center gap-4 sm:gap-5 p-3 sm:p-4 bg-surface-card rounded-brand border border-slate-200 hover:border-slate-300 hover:bg-surface-card-hover transition-colors"
+        className="group flex items-center gap-4 sm:gap-5 p-3 sm:p-4 bg-surface-card rounded-card border border-surface-line hover:border-surface-line-strong hover:bg-surface-card-hover transition-colors"
       >
         {/* Thumbnail */}
-        <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-brand bg-surface-inset border border-slate-100 overflow-hidden">
+        <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-brand bg-surface-inset border border-surface-line overflow-hidden">
           <img
             src={product?.image_url ?? undefined}
             alt={product?.name}
@@ -44,7 +44,7 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Primary content */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
-            <h3 className="font-semibold text-slate-900 truncate">
+            <h3 className="font-semibold text-content truncate">
               {product?.name}
             </h3>
             <Badge
@@ -55,7 +55,7 @@ export function ProductCard({ product }: ProductCardProps) {
             </Badge>
           </div>
 
-          <p className="text-sm text-slate-500 mt-0.5 truncate">
+          <p className="text-sm text-content-muted mt-0.5 truncate">
             {product?.category}
             {product?.created_at && (
               <> · Added {new Date(product.created_at).toLocaleDateString()}</>
@@ -63,7 +63,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </p>
 
           {product?.description && (
-            <p className="hidden sm:block text-sm text-slate-400 truncate mt-0.5">
+            <p className="hidden sm:block text-sm text-content-subtle truncate mt-0.5">
               {product.description}
             </p>
           )}
@@ -71,16 +71,16 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Price + drill-in */}
         <div className="shrink-0 flex items-center gap-3 sm:gap-5">
-          <span className="font-semibold text-slate-900">
+          <span className="font-semibold text-content">
             {formatPrice(product?.price)}
           </span>
-          <span className="hidden md:inline text-sm font-semibold text-slate-400 group-hover:text-snaptap-blue-dark transition-colors">
+          <span className="hidden md:inline text-sm font-semibold text-content-subtle group-hover:text-brand-text transition-colors">
             Manage
           </span>
           <Icon
             icon="solar:alt-arrow-right-linear"
             width={18}
-            className="text-slate-300 group-hover:text-snaptap-blue-dark group-hover:translate-x-0.5 transition-all"
+            className="text-content-disabled group-hover:text-brand-text group-hover:translate-x-0.5 transition-all"
           />
         </div>
       </Link>

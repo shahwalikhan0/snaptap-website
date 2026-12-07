@@ -122,16 +122,16 @@ export function CheckList({ items }: { items: string[] }) {
 }
 
 export function Divider() {
-  return <hr className="my-10 border-slate-100" />;
+  return <hr className="my-10 border-surface-line" />;
 }
 
 export function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-slate-200 rounded-brand overflow-hidden">
+    <div className="border border-surface-line rounded-brand overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+        className="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-surface-card-hover transition-colors"
       >
         <span className="font-semibold text-slate-800 text-sm">{q}</span>
         <Icon
@@ -141,7 +141,7 @@ export function FAQItem({ q, a }: { q: string; a: string }) {
         />
       </button>
       {open && (
-        <div className="px-5 pb-4 text-slate-600 text-sm leading-relaxed border-t border-slate-100 pt-3">
+        <div className="px-5 pb-4 text-slate-600 text-sm leading-relaxed border-t border-surface-line pt-3">
           {a}
         </div>
       )}

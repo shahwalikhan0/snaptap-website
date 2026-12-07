@@ -21,7 +21,7 @@ import {
   ProductDistribution,
   TooltipPayloadEntry,
 } from "../types";
-import { BRAND } from "@/app/utils/tokens";
+import { usePalette } from "@/app/hooks/ThemeProvider";
 import { Card } from "@/app/app/components/ui";
 
 interface ChartsSectionProps {
@@ -43,8 +43,8 @@ function CardHeading({
 }) {
   return (
     <div className="mb-6">
-      <h2 className="font-semibold text-slate-900">{title}</h2>
-      <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>
+      <h2 className="font-semibold text-content">{title}</h2>
+      <p className="text-sm text-content-muted mt-0.5">{subtitle}</p>
     </div>
   );
 }
@@ -55,6 +55,8 @@ export function ChartsSection({
   colors,
   topProducts = [],
 }: ChartsSectionProps) {
+  const palette = usePalette();
+
   const CustomTooltip = ({
     active,
     payload,
@@ -66,9 +68,9 @@ export function ChartsSection({
   }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white px-3 py-2 rounded-brand shadow-popover border border-slate-200">
-          <p className="text-xs text-slate-500 mb-0.5">{label}</p>
-          <p className="text-sm font-semibold text-slate-900">
+        <div className="bg-surface-card px-3 py-2 rounded-brand shadow-popover border border-surface-line">
+          <p className="text-xs text-content-muted mb-0.5">{label}</p>
+          <p className="text-sm font-semibold text-content">
             {payload[0].name}: {payload[0].value}
           </p>
         </div>
@@ -105,44 +107,44 @@ export function ChartsSection({
                 <linearGradient id="colorModels" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="5%"
-                    stopColor={BRAND.blueDark}
+                    stopColor={palette.brand}
                     stopOpacity={0.25}
                   />
                   <stop
                     offset="95%"
-                    stopColor={BRAND.blueDark}
+                    stopColor={palette.brand}
                     stopOpacity={0}
                   />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#f1f5f9"
+                stroke={palette.line}
                 vertical={false}
               />
               <XAxis
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#94a3b8", fontSize: 12 }}
+                tick={{ fill: palette.contentSubtle, fontSize: 12 }}
                 dy={10}
               />
               <YAxis
                 allowDecimals={false}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#94a3b8", fontSize: 12 }}
+                tick={{ fill: palette.contentSubtle, fontSize: 12 }}
               />
               <RechartsTooltip content={<CustomTooltip />} />
               <Area
                 type="monotone"
                 dataKey="views"
                 name="Views"
-                stroke={BRAND.blueDark}
+                stroke={palette.brand}
                 strokeWidth={2.5}
                 fillOpacity={1}
                 fill="url(#colorModels)"
-                activeDot={{ r: 5, strokeWidth: 0, fill: BRAND.blueDark }}
+                activeDot={{ r: 5, strokeWidth: 0, fill: palette.brand }}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -156,13 +158,13 @@ export function ChartsSection({
         <div className="flex-1 min-h-[250px] w-full flex items-center justify-center">
           {productData.every((d) => d.value === 0) ? (
             <div className="text-center">
-              <div className="w-14 h-14 bg-surface-inset border border-slate-100 rounded-brand flex items-center justify-center mx-auto mb-3 text-slate-300">
+              <div className="w-14 h-14 bg-surface-inset border border-surface-line rounded-brand flex items-center justify-center mx-auto mb-3 text-content-disabled">
                 <Icon icon="solar:box-minimalistic-linear" width={28} />
               </div>
-              <p className="text-sm font-semibold text-slate-500">
+              <p className="text-sm font-semibold text-content-muted">
                 No products yet
               </p>
-              <p className="text-sm text-slate-400 mt-0.5">
+              <p className="text-sm text-content-subtle mt-0.5">
                 Add inventory to see this
               </p>
             </div>
@@ -194,7 +196,7 @@ export function ChartsSection({
                   height={36}
                   iconType="circle"
                   formatter={(value) => (
-                    <span className="text-sm text-slate-600">{value}</span>
+                    <span className="text-sm text-content-muted">{value}</span>
                   )}
                 />
               </PieChart>
@@ -217,21 +219,21 @@ export function ChartsSection({
               const percent = (currViews / maxViews) * 100;
               return (
                 <div key={prod.id} className="flex items-center gap-3">
-                  <span className="w-5 shrink-0 text-sm font-semibold text-slate-400 tabular-nums text-right">
+                  <span className="w-5 shrink-0 text-sm font-semibold text-content-subtle tabular-nums text-right">
                     {index + 1}
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-baseline gap-3 mb-1.5">
-                      <p className="text-sm font-medium text-slate-700 truncate">
+                      <p className="text-sm font-medium text-content truncate">
                         {prod.name}
                       </p>
-                      <span className="text-sm font-semibold text-slate-900 tabular-nums shrink-0">
+                      <span className="text-sm font-semibold text-content tabular-nums shrink-0">
                         {currViews.toLocaleString()}
                       </span>
                     </div>
                     <div className="h-1.5 w-full bg-surface-line rounded-full overflow-hidden">
                       <motion.div
-                        className="h-full bg-snaptap-blue-dark rounded-full"
+                        className="h-full bg-brand rounded-full"
                         initial={{ width: 0 }}
                         animate={{ width: `${percent}%` }}
                         transition={{ delay: index * 0.04, duration: 0.6 }}

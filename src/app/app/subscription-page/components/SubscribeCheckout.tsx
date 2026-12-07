@@ -91,29 +91,29 @@ export default function SubscribeCheckout({
   return (
     <Card variant="elevated" padding="lg" className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-900">Choose your plan</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-xl font-bold text-content">Choose your plan</h2>
+        <p className="text-sm text-content-muted mt-1">
           You&apos;re charged today for the month ahead. Views beyond your
           plan&apos;s included allowance are added to your next charge.
         </p>
       </div>
 
       {/* Billing interval */}
-      <div className="inline-flex rounded-brand border border-slate-200 p-1 bg-slate-50">
+      <div className="inline-flex rounded-full border border-surface-line p-1 bg-surface-inset">
         {(["monthly", "annual"] as const).map((opt) => (
           <button
             key={opt}
             type="button"
             onClick={() => setInterval(opt)}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-brand transition ${
+            className={`px-4 py-1.5 text-sm font-semibold rounded-full transition ${
               interval === opt
-                ? "bg-white text-snaptap-blue-dark shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
+                ? "bg-surface-card text-brand-text shadow-card"
+                : "text-content-muted hover:text-content"
             }`}
           >
             {opt === "monthly" ? "Monthly" : "Annual"}
             {opt === "annual" && annualSaving > 0 && (
-              <span className="ml-2 text-xs text-emerald-600">
+              <span className="ml-2 text-xs text-success-text">
                 save {formatCurrency(annualSaving)}
               </span>
             )}
@@ -132,31 +132,31 @@ export default function SubscribeCheckout({
               onClick={() => setPlanId(p.id)}
               className={`text-left rounded-brand border p-4 transition ${
                 active
-                  ? "border-transparent ring-2 ring-snaptap-blue-dark bg-white"
-                  : "border-slate-200 bg-white hover:border-slate-300"
+                  ? "border-transparent ring-2 ring-snaptap-blue-dark bg-surface-card"
+                  : "border-surface-line bg-surface-card hover:border-surface-line-strong"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-900">{p.name}</span>
+                <span className="font-semibold text-content">{p.name}</span>
                 {active && (
-                  <Icon icon="mdi:check-circle" className="text-snaptap-blue-dark" width={18} />
+                  <Icon icon="mdi:check-circle" className="text-brand-text" width={18} />
                 )}
               </div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="mt-2 text-2xl font-bold text-content">
                 {formatCurrency(
                   interval === "annual" ? Number(p.yearly_price) : Number(p.monthly_price),
                 )}
-                <span className="text-sm font-normal text-slate-500">
+                <span className="text-sm font-normal text-content-muted">
                   /{interval === "annual" ? "yr" : "mo"}
                 </span>
               </div>
-              <ul className="mt-3 space-y-1 text-sm text-slate-600">
+              <ul className="mt-3 space-y-1 text-sm text-content-muted">
                 <li>{p.scans} products</li>
                 {typeof p.included_views === "number" && (
                   <li>{p.included_views.toLocaleString()} views included / month</li>
                 )}
                 {p.per_view_rate != null && (
-                  <li className="text-slate-400">
+                  <li className="text-content-subtle">
                     then {formatCurrency(Number(p.per_view_rate))} per view
                   </li>
                 )}
@@ -167,11 +167,11 @@ export default function SubscribeCheckout({
       </div>
 
       {/* Confirm */}
-      <div className="border-t border-slate-100 pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="border-t border-surface-line pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-sm text-slate-500">Due today</p>
-          <p className="text-2xl font-bold text-slate-900">{formatCurrency(price)}</p>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-sm text-content-muted">Due today</p>
+          <p className="text-2xl font-bold text-content">{formatCurrency(price)}</p>
+          <p className="text-xs text-content-subtle mt-0.5">
             {interval === "annual"
               ? "Covers 12 months. Usage is still billed monthly."
               : "Covers one month, renewing on the same day each month."}
@@ -187,7 +187,7 @@ export default function SubscribeCheckout({
             <Button onClick={addCard} loading={busy}>
               Add a payment method
             </Button>
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-content-subtle mt-2">
               No card is on file yet — we&apos;ll bring you back here after.
             </p>
           </div>

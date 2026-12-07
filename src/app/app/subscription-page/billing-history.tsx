@@ -159,10 +159,10 @@ export default function BillingHistory() {
                 : dayjs(start).format("MMMM YYYY")}
             </span>
             {record.kind === "upgrade_proration" && (
-              <div className="text-xs text-slate-400">Plan upgrade</div>
+              <div className="text-xs text-content-subtle">Plan upgrade</div>
             )}
             {record.kind === "usage" && (
-              <div className="text-xs text-slate-400">Usage only</div>
+              <div className="text-xs text-content-subtle">Usage only</div>
             )}
           </div>
         );
@@ -176,7 +176,7 @@ export default function BillingHistory() {
         <div>
           <span>{Number(views).toLocaleString()}</span>
           {typeof record.included_views === "number" && record.included_views > 0 && (
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-content-subtle">
               {Number(record.billable_views ?? 0) > 0
                 ? `${Number(record.billable_views).toLocaleString()} billed`
                 : "within allowance"}
@@ -202,7 +202,7 @@ export default function BillingHistory() {
       dataIndex: "total_amount",
       key: "total_amount",
       render: (amount: string) => (
-        <span className="font-semibold text-slate-900">
+        <span className="font-semibold text-content">
           {formatCurrency(amount)}
         </span>
       ),
@@ -216,7 +216,7 @@ export default function BillingHistory() {
           <Tooltip title={tag.hint}>
             <Tag
               color={tag.color}
-              className="rounded-brand px-3 m-0 border-none font-bold"
+              className="rounded-full px-3 m-0 border-none font-bold"
             >
               {tag.label}
             </Tag>
@@ -256,10 +256,10 @@ export default function BillingHistory() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+        <h1 className="text-2xl sm:text-3xl font-bold text-content mb-2">
           Billing &amp; Payments
         </h1>
-        <p className="text-slate-500">
+        <p className="text-content-muted">
           Invoices are charged automatically to your saved card on the 1st of
           each month.
         </p>
@@ -268,33 +268,33 @@ export default function BillingHistory() {
       <PaymentMethodCard />
 
       {currentUsage && (
-        <div className="bg-surface-inset rounded-brand border border-slate-100 p-6 flex flex-col md:flex-row gap-6 md:items-center justify-between">
+        <div className="bg-surface-inset rounded-brand border border-surface-line p-6 flex flex-col md:flex-row gap-6 md:items-center justify-between">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Icon
                 icon="mdi:chart-timeline-variant-shimmer"
-                className="text-snaptap-blue-dark"
+                className="text-brand-text"
                 width={20}
               />
-              <h3 className="font-semibold text-slate-900">Current month estimate</h3>
+              <h3 className="font-semibold text-content">Current month estimate</h3>
             </div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-content-muted">
               Usage tracked for {dayjs(currentUsage.month).format("MMMM YYYY")} —
               billed on the 1st
             </p>
           </div>
           <div className="flex gap-8">
             <div>
-              <p className="text-sm text-slate-500 mb-1">Total views</p>
-              <p className="text-2xl font-bold text-slate-900 tabular-nums">
+              <p className="text-sm text-content-muted mb-1">Total views</p>
+              <p className="text-2xl font-bold text-content tabular-nums">
                 {currentUsage.total_views.toLocaleString()}
               </p>
             </div>
             <div>
-              <p className="text-sm text-slate-500 mb-1">
+              <p className="text-sm text-content-muted mb-1">
                 Estimated amount ({CURRENCY_CODE})
               </p>
-              <p className="text-2xl font-bold text-snaptap-blue-dark tabular-nums">
+              <p className="text-2xl font-bold text-brand-text tabular-nums">
                 {formatCurrency(currentUsage.total_amount)}
               </p>
             </div>
@@ -302,14 +302,14 @@ export default function BillingHistory() {
         </div>
       )}
 
-      <div className="bg-surface-card rounded-brand border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-surface-card rounded-card border border-surface-line shadow-card overflow-hidden">
         <Table
           dataSource={invoices}
           columns={columns}
           rowKey="id"
           loading={loading}
           pagination={false}
-          className="[&_.ant-table-thead>tr>th]:!bg-surface-inset [&_.ant-table-thead>tr>th]:!text-slate-500 [&_.ant-table-thead>tr>th]:!font-bold [&_.ant-table-thead>tr>th]:!border-b-slate-100 [&_.ant-table-tbody>tr>td]:!border-b-slate-50"
+          className="[&_.ant-table-thead>tr>th]:!bg-surface-inset [&_.ant-table-thead>tr>th]:!text-content-muted [&_.ant-table-thead>tr>th]:!font-bold [&_.ant-table-thead>tr>th]:!border-b-slate-100 [&_.ant-table-tbody>tr>td]:!border-b-slate-50"
         />
       </div>
     </div>

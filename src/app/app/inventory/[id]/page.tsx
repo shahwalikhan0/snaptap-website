@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Form, Spin } from "antd";
+import { Form } from "antd";
+import { SpinnerBlock } from "@/app/app/components/ui";
 import axios from "axios";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { toast } from "react-toastify";
@@ -186,14 +187,12 @@ export default function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div className="w-full h-[60vh] flex items-center justify-center">
-        <Spin size="large" />
-      </div>
+      <SpinnerBlock label="Loading product…" />
     );
   }
 
   return (
-    <div className="w-full px-3 sm:px-6 md:px-10 lg:px-20 pt-24 sm:pt-28 pb-16 bg-surface-page min-h-screen">
+    <div className="w-full px-4 pt-8 pb-16 sm:px-8 lg:px-12">
       <div className="max-w-5xl mx-auto">
         <DeleteConfirmModal
           visible={showDeleteConfirm}

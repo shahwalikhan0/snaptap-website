@@ -21,8 +21,8 @@ export function BrandProfileCard({
   const router = useRouter();
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="bg-snaptap-blue-dark rounded-brand p-8 flex flex-col justify-center items-center text-center lg:col-span-1">
-        <div className="w-20 h-20 rounded-brand border border-white/20 bg-white/10 mb-4 flex items-center justify-center overflow-hidden">
+      <div className="bg-brand rounded-brand p-8 flex flex-col justify-center items-center text-center lg:col-span-1">
+        <div className="w-20 h-20 rounded-brand border border-white/20 bg-surface-card/10 mb-4 flex items-center justify-center overflow-hidden">
           {admin.image_url ? (
             <img
               src={admin.image_url}
@@ -32,30 +32,30 @@ export function BrandProfileCard({
           ) : (
             <Icon
               icon="solar:user-circle-bold-duotone"
-              className="text-white text-5xl"
+              className="text-content-on-brand text-5xl"
             />
           )}
         </div>
-        <h4 className="text-xl font-bold text-white mb-1 tracking-tight">
+        <h4 className="text-xl font-bold text-content-on-brand mb-1 tracking-tight">
           {admin.name}
         </h4>
-        <p className="text-white/70 text-sm mb-4">@{admin.username}</p>
-        <p className="text-white/70 text-sm truncate max-w-[220px]">
+        <p className="text-content-on-brand/70 text-sm mb-4">@{admin.username}</p>
+        <p className="text-content-on-brand/70 text-sm truncate max-w-[220px]">
           {admin.email}
         </p>
       </div>
 
-      <div className="bg-surface-card border border-slate-200 rounded-brand shadow-sm p-8 lg:col-span-2 flex flex-col justify-between">
+      <div className="bg-surface-card border border-surface-line rounded-card shadow-card p-8 lg:col-span-2 flex flex-col justify-between">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
           {/* Plan Info */}
           <div className="space-y-6">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-slate-500 mb-1">
+                <p className="text-sm text-content-muted mb-1">
                   Current Plan
                 </p>
                 <div className="flex items-center gap-3">
-                  <p className="text-2xl font-bold text-slate-900 tracking-tight">
+                  <p className="text-2xl font-bold text-content tracking-tight">
                     {brand.package_name}
                   </p>
                   <Badge tone={brand.status.toLowerCase() === "active" ? "success" : "danger"}>
@@ -66,14 +66,14 @@ export function BrandProfileCard({
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center text-snaptap-blue-dark">
+              <div className="w-10 h-10 rounded-brand bg-brand-subtle flex items-center justify-center text-brand-text">
                 <Icon icon={categoryIcon} width={22} />
               </div>
               <div>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-content-muted">
                   Industry
                 </p>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-content">
                   {brand.category || "N/A"}
                 </p>
               </div>
@@ -81,12 +81,12 @@ export function BrandProfileCard({
           </div>
 
           {/* Billing Info */}
-          <div className="space-y-6 sm:border-l sm:border-slate-200/60 sm:pl-8">
+          <div className="space-y-6 sm:border-l sm:border-surface-line/60 sm:pl-8">
             <div>
-              <p className="text-sm text-slate-500 mb-1">
+              <p className="text-sm text-content-muted mb-1">
                 Billing Cycle
               </p>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-content">
                 {dayjs()
                   .month(brand.month - 1)
                   .format("MMMM")}{" "}
@@ -96,17 +96,17 @@ export function BrandProfileCard({
 
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500 mb-1">
+                <p className="text-sm text-content-muted mb-1">
                   Due Date
                 </p>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-content">
                   {brand.due_date
                     ? dayjs(brand.due_date).format("MMM D, YYYY")
                     : "N/A"}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-sm text-slate-500 mb-1">
+                <p className="text-sm text-content-muted mb-1">
                   Status
                 </p>
                 <Badge
@@ -126,20 +126,20 @@ export function BrandProfileCard({
         </div>
 
         {/* Total Billing Footer */}
-        <div className="mt-8 pt-6 border-t border-slate-200/60 flex items-end justify-between">
+        <div className="mt-8 pt-6 border-t border-surface-line/60 flex items-end justify-between">
           <div>
-            <p className="text-sm text-slate-500 mb-1">
+            <p className="text-sm text-content-muted mb-1">
               Current Balance
             </p>
-            <p className="text-3xl font-bold text-slate-900 tracking-tight">
-              <span className="text-base font-semibold text-slate-400 mr-1">USD</span>
+            <p className="text-3xl font-bold text-content tracking-tight">
+              <span className="text-base font-semibold text-content-subtle mr-1">USD</span>
               {formatCurrency(brand.totalBilling).replace("$", "")}
             </p>
           </div>
 
           <button
             onClick={() => router.push("/app/subscription-page")}
-            className="group flex items-center gap-1.5 text-sm font-semibold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors rounded-brand px-3 py-2"
+            className="group flex items-center gap-1.5 text-sm font-semibold text-brand-text hover:text-brand-text transition-colors rounded-full px-3 py-2"
           >
             Manage Billing
             <Icon

@@ -36,18 +36,13 @@ export function ProfileSection({
       exit={{ opacity: 0, x: -20 }}
       className="max-w-2xl space-y-10"
     >
-      <div>
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">
-          Manage Profile
-        </h1>
-        <p className="text-slate-500">
-          Update your account identity and login credentials.
-        </p>
-      </div>
+      <p className="text-content-muted">
+        Update your account identity and login credentials.
+      </p>
 
-      <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 p-4 sm:p-6 bg-surface-inset rounded-brand border border-slate-100">
+      <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 p-4 sm:p-6 bg-surface-inset rounded-brand border border-surface-line">
         <div className="relative group">
-          <div className="w-24 h-24 rounded-brand overflow-hidden border-4 border-white shadow-lg">
+          <div className="w-24 h-24 rounded-brand overflow-hidden border-4 border-surface-card shadow-card">
             <img
               src={imageUrl || "/default-profile.png"}
               className="w-full h-full object-cover"
@@ -56,14 +51,14 @@ export function ProfileSection({
           </div>
           <button
             onClick={() => setIsModalVisible(true)}
-            className="absolute -bottom-1 -right-1 bg-snaptap-blue-dark text-white w-8 h-8 rounded-brand flex items-center justify-center hover:scale-110 transition shadow-lg ring-2 ring-white"
+            className="absolute -bottom-1 -right-1 bg-brand text-content-on-brand w-8 h-8 rounded-brand flex items-center justify-center hover:scale-110 transition shadow-card ring-2 ring-surface-card"
           >
             <UploadOutlined />
           </button>
         </div>
         <div className="text-center sm:text-left">
-          <h2 className="text-xl font-bold text-slate-900">{Admin?.name}</h2>
-          <p className="text-snaptap-blue-dark font-semibold text-sm">
+          <h2 className="text-xl font-bold text-content">{Admin?.name}</h2>
+          <p className="text-brand-text font-semibold text-sm">
             @{Admin?.username}
           </p>
         </div>
@@ -74,8 +69,8 @@ export function ProfileSection({
           name="username"
           label={
             <div className="flex flex-col">
-              <span className="font-bold text-slate-700">Username</span>
-              <span className="text-xs text-slate-400 font-normal mt-0.5">
+              <span className="font-bold text-content">Username</span>
+              <span className="text-xs text-content-subtle font-normal mt-0.5">
                 Will be saved as lowercase
               </span>
             </div>
@@ -91,50 +86,50 @@ export function ProfileSection({
         >
           <Input
             size="large"
-            prefix={<UserOutlined className="text-slate-300" />}
-            className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+            prefix={<UserOutlined className="text-content-disabled" />}
+            className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
           />
         </Form.Item>
         <Form.Item
           name="fullName"
-          label={<span className="font-bold text-slate-700">Display Name</span>}
+          label={<span className="font-bold text-content">Display Name</span>}
         >
           <Input
             size="large"
-            prefix={<UserOutlined className="text-slate-300" />}
-            className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+            prefix={<UserOutlined className="text-content-disabled" />}
+            className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
           />
         </Form.Item>
         <Form.Item
           name="email"
           label={
-            <span className="font-bold text-slate-700">Email Address</span>
+            <span className="font-bold text-content">Email Address</span>
           }
         >
           <Input
             size="large"
             disabled
-            prefix={<MailOutlined className="text-slate-300" />}
+            prefix={<MailOutlined className="text-content-disabled" />}
             className="h-12 rounded-brand"
           />
         </Form.Item>
         <Form.Item
           name="description"
           label={
-            <span className="font-bold text-slate-700">Bio / Description</span>
+            <span className="font-bold text-content">Bio / Description</span>
           }
         >
           <Input.TextArea
             rows={4}
-            className="rounded-brand p-4 border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+            className="rounded-control p-4 border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
             placeholder="Briefly describe your business..."
           />
         </Form.Item>
       </Form>
 
-      <div className="pt-6 border-t border-slate-100">
-        <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-          <Icon icon="mdi:lock-outline" width={20} className="text-slate-400" />
+      <div className="pt-6 border-t border-surface-line">
+        <h3 className="text-lg font-bold text-content mb-4 flex items-center gap-2">
+          <Icon icon="mdi:lock-outline" width={20} className="text-content-subtle" />
           Security Settings
         </h3>
         <Form
@@ -146,7 +141,7 @@ export function ProfileSection({
           <Form.Item
             name="oldPassword"
             label={
-              <span className="font-semibold text-slate-500">
+              <span className="font-semibold text-content-muted">
                 Current Password
               </span>
             }
@@ -154,31 +149,31 @@ export function ProfileSection({
           >
             <Input.Password
               size="large"
-              className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+              className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
             />
           </Form.Item>
           <Form.Item
             name="newPassword"
             label={
-              <span className="font-semibold text-slate-500">New Password</span>
+              <span className="font-semibold text-content-muted">New Password</span>
             }
           >
             <Input.Password
               size="large"
-              className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+              className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
             />
           </Form.Item>
           <Form.Item
             name="confirmNewPassword"
             label={
-              <span className="font-semibold text-slate-500">
+              <span className="font-semibold text-content-muted">
                 Confirm Password
               </span>
             }
           >
             <Input.Password
               size="large"
-              className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+              className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
             />
           </Form.Item>
         </Form>
@@ -189,7 +184,7 @@ export function ProfileSection({
         size="large"
         loading={profileLoading}
         disabled={!isProfileModified}
-        className="h-12 px-10 rounded-brand font-bold !text-white disabled:!bg-slate-300 disabled:!text-slate-500"
+        className="h-12 px-10 rounded-full font-bold !text-content-on-brand disabled:!bg-content-disabled disabled:!text-content-muted"
         onClick={handleProfileUpdate}
       >
         Save All Changes

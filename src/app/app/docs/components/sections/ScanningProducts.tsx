@@ -97,9 +97,9 @@ export function ScanningProducts() {
         ].map((tip, i) => (
           <div
             key={i}
-            className="flex gap-4 p-4 bg-slate-50 rounded-brand border border-slate-100"
+            className="flex gap-4 p-4 bg-surface-inset rounded-brand border border-surface-line"
           >
-            <div className="w-9 h-9 rounded-lg bg-snaptap-blue-dark/10 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center shrink-0">
               <Icon icon={tip.icon} className="text-snaptap-blue-dark" width={18} />
             </div>
             <div>
