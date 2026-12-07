@@ -1,25 +1,25 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import Image from "next/image";
+import { RoomVisual } from "@/app/app/components/visuals/CardScenes";
 
 export function CoreValueSection() {
   return (
     <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-white">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-8 sm:gap-12">
         <div className="w-full md:w-1/2 order-2 md:order-1">
-          <div className="relative rounded-brand overflow-hidden shadow-2xl border border-slate-100">
-            <Image
-              src="/assets/furniture_1.jpg"
-              alt="AR Furniture in Living Room"
-              width={800}
-              height={600}
-              className="w-full h-auto object-cover"
+          <div className="relative rounded-brand overflow-hidden shadow-popover border border-surface-line">
+            <RoomVisual
+              title="An armchair placed at true scale on a living-room rug, its height measured against the room"
+              className="block w-full h-auto aspect-[4/3]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-            <div className="absolute bottom-6 left-6 text-white overflow-hidden">
-              <p className="font-semibold text-lg drop-shadow-md">
-                Visualize scale & style instantly
+            {/* The caption used to sit on a full-bleed black 40% gradient,
+                which existed only to make white text readable over a dark
+                photo. Over a light illustration that gradient just greys the
+                whole panel, so the caption carries its own surface instead. */}
+            <div className="absolute bottom-5 left-5 right-5">
+              <p className="inline-block rounded-full bg-surface-card/95 px-4 py-2 text-sm sm:text-base font-semibold text-slate-900 shadow-card backdrop-blur-sm">
+                Visualize scale &amp; style instantly
               </p>
             </div>
           </div>

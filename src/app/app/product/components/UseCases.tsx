@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
-import Image from "next/image";
 import { useCases } from "../constants/data";
 
 export function UseCases() {
@@ -34,15 +33,17 @@ export function UseCases() {
             >
               {/* Image */}
               <div className="w-full lg:w-[45%] shrink-0">
-                <div className="rounded-brand overflow-hidden shadow-2xl border border-slate-100 aspect-[4/3] relative">
-                  <Image
-                    src={uc.image}
-                    alt={uc.title}
-                    fill
-                    className="object-cover"
+                {/* 2:1, matching the scenes' own aspect. At 4:3 `slice` was
+                    cropping ~9% off each side, which cut the phone out of the
+                    marketplace scene. The black gradient went with it: it
+                    existed to float white text over a dark photo, and the tag
+                    below carries its own fill. */}
+                <div className="rounded-brand overflow-hidden shadow-card border border-surface-line aspect-[2/1] relative">
+                  <uc.Visual
+                    title={uc.title}
+                    className="absolute inset-0 h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                  <span className="absolute top-4 left-4 bg-snaptap-blue-dark text-white text-xs font-bold px-3 py-1 rounded-brand uppercase tracking-wider">
+                  <span className="absolute top-4 left-4 bg-snaptap-blue-dark text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                     {uc.tag}
                   </span>
                 </div>
@@ -50,7 +51,7 @@ export function UseCases() {
 
               {/* Text */}
               <div className="flex-1">
-                <div className="inline-flex items-center gap-2 bg-snaptap-blue-dark/10 text-snaptap-blue-dark text-xs font-bold px-3 py-1.5 rounded-brand mb-4 uppercase tracking-wider">
+                <div className="inline-flex items-center gap-2 bg-snaptap-blue-dark/10 text-snaptap-blue-dark text-xs font-bold px-3 py-1.5 rounded-full mb-4 uppercase tracking-wider">
                   <Icon icon={uc.icon} width={14} />
                   Use Case {idx + 1}
                 </div>
@@ -83,7 +84,7 @@ export function UseCases() {
                   </div>
 
                   {/* Customer side */}
-                  <div className="bg-slate-50 border border-slate-200 rounded-brand p-4">
+                  <div className="bg-surface-inset border border-surface-line rounded-brand p-4">
                     <p className="text-slate-500 text-xs font-extrabold uppercase tracking-widest mb-3 flex items-center gap-1.5">
                       <Icon icon="mdi:account-eye-outline" width={14} />
                       Customer Experience

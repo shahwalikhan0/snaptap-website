@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { BRAND } from "@/app/utils/tokens";
+import {
+  ScanVisual,
+  TapVisual,
+  ExperienceVisual,
+} from "@/app/app/components/visuals/SliderScenes";
 
 const slides = [
   {
@@ -10,8 +14,8 @@ const slides = [
     tagline: "Scan Any Product in Seconds",
     description:
       "Point your smartphone camera at any physical product. SnapTap's scanning engine captures depth, texture, and geometry — turning real objects into precise 3D models in minutes.",
-    image: "/assets/snap_slide.jpg",
-    alt: "Phone scanning a chair with blue holographic rays",
+    Visual: ScanVisual,
+    alt: "A phone capturing a lounge chair, the recovered 3D mesh building up on its screen",
     badge: "Step 01",
   },
   {
@@ -19,8 +23,8 @@ const slides = [
     tagline: "Preview Before You Place an Order",
     description:
       "Customers tap a QR code and instantly see the product rendered true-to-scale inside their camera view. No app download. No guessing. Just tap — and it's there.",
-    image: "/assets/tap_slide.jpg",
-    alt: "Smartphone showing AR chair in camera viewfinder",
+    Visual: TapVisual,
+    alt: "A QR code on a product tag, and a phone showing the chair placed in the room it is pointed at",
     badge: "Step 02",
   },
   {
@@ -28,8 +32,8 @@ const slides = [
     tagline: "See It in Your Space Before You Buy",
     description:
       "Walk around it, resize it, reposition it. SnapTap AR is so accurate, customers can decide with full confidence — reducing returns and boosting conversion.",
-    image: "/assets/experience_slide.webp",
-    alt: "Person experiencing AR chair in a beautiful living room",
+    Visual: ExperienceVisual,
+    alt: "The chair standing at true scale in a living room, with its footprint and height measured",
     badge: "Step 03",
   },
 ];
@@ -146,10 +150,10 @@ export const SnapSlider = () => {
                   : "translateY(0)",
               }}
             >
-              <span className="inline-block bg-snaptap-blue-dark/20 text-snaptap-blue-dark text-xs font-bold tracking-widest uppercase px-3 py-1 rounded-brand mb-4 border border-snaptap-blue-dark/30">
+              <span className="inline-block bg-snaptap-blue-dark/20 text-snaptap-blue-dark text-xs font-bold tracking-widest uppercase px-3 py-1 rounded-full mb-4 border border-snaptap-blue-dark/30">
                 {slide.badge}
               </span>
-              <h3 className="text-5xl sm:text-6xl md:text-7xl font-black text-white mb-3 leading-none">
+              <h3 className="text-5xl sm:text-6xl md:text-7xl font-bold text-white mb-3 leading-none">
                 {slide.word}
               </h3>
               <p className="text-snaptap-blue-dark text-lg sm:text-xl font-semibold mb-4">
@@ -166,7 +170,7 @@ export const SnapSlider = () => {
                     key={idx}
                     className={`rounded-brand transition-all duration-300 ${
                       idx === active
-                        ? "w-8 h-3 bg-snaptap-blue-dark shadow-lg shadow-snaptap-blue-dark/40"
+                        ? "w-8 h-3 bg-snaptap-blue-dark"
                         : "w-3 h-3 bg-white/20"
                     }`}
                   />
@@ -216,13 +220,10 @@ export const SnapSlider = () => {
                 className="absolute inset-4 rounded-brand blur-3xl opacity-30"
                 style={{ background: BRAND.blueDark }}
               />
-              <div className="relative rounded-brand overflow-hidden border border-white/10 shadow-2xl aspect-[4/3]">
-                <Image
-                  src={slide.image}
-                  alt={slide.alt}
-                  fill
-                  className="object-cover"
-                  priority
+              <div className="relative rounded-brand overflow-hidden border border-white/10 shadow-popover aspect-[4/3]">
+                <slide.Visual
+                  title={slide.alt}
+                  className="absolute inset-0 h-full w-full"
                 />
                 {/* Bottom gradient */}
                 <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#020d14]/60 to-transparent" />

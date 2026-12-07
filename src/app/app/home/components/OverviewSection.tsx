@@ -1,7 +1,11 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import Image from "next/image";
+import {
+  MarketplaceVisual,
+  MenuVisual,
+  BusinessVisual,
+} from "@/app/app/components/visuals/CardScenes";
 
 export function OverviewSection() {
   return (
@@ -20,13 +24,11 @@ export function OverviewSection() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
           {/* Card 1: Marketplace */}
-          <div className="group bg-white rounded-brand p-6 border border-slate-100 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
-            <div className="h-48 mb-6 rounded-brand overflow-hidden bg-slate-100 relative">
-              <Image
-                src="/assets/marketplace.jpg"
-                alt="Marketplace"
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
+          <div className="group bg-white rounded-card p-6 border border-surface-line shadow-card hover:border-surface-line-strong transition-colors">
+            <div className="h-48 mb-6 rounded-brand overflow-hidden border border-surface-line relative">
+              <MarketplaceVisual
+                title="A catalog of AR listings, and a customer viewing one of them in their own room"
+                className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
               />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
@@ -74,13 +76,11 @@ export function OverviewSection() {
           </div>
 
           {/* Card 2: Restaurant Menu */}
-          <div className="group bg-white rounded-brand p-6 border border-slate-100 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
-            <div className="h-48 mb-6 rounded-brand overflow-hidden bg-slate-100 relative">
-              <Image
-                src="/assets/dining_2.webp"
-                alt="Restaurant Menu"
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
+          <div className="group bg-white rounded-card p-6 border border-surface-line shadow-card hover:border-surface-line-strong transition-colors">
+            <div className="h-48 mb-6 rounded-brand overflow-hidden border border-surface-line relative">
+              <MenuVisual
+                title="A printed menu with a QR code, and the dish it links to rendered above the table"
+                className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
               />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
@@ -130,13 +130,11 @@ export function OverviewSection() {
           </div>
 
           {/* Card 3: Business Product */}
-          <div className="group bg-white rounded-brand p-6 border border-slate-100 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
-            <div className="h-48 mb-6 rounded-brand overflow-hidden bg-slate-100 relative">
-              <Image
-                src="/assets/scan_view_3.jpg"
-                alt="Business Product"
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
+          <div className="group bg-white rounded-card p-6 border border-surface-line shadow-card hover:border-surface-line-strong transition-colors">
+            <div className="h-48 mb-6 rounded-brand overflow-hidden border border-surface-line relative">
+              <BusinessVisual
+                title="A product page with a View in AR button, and the model stepping out of the page"
+                className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
               />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
