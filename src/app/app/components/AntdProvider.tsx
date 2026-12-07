@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { ConfigProvider } from "antd";
-import { BRAND, RADIUS_BRAND, FONT_SANS } from "@/app/utils/tokens";
+import { ConfigProvider, theme as antdTheme } from "antd";
+import { useTheme } from "@/app/hooks/ThemeProvider";
+import { RADIUS_CONTROL, RADIUS_CARD, FONT_SANS } from "@/app/utils/tokens";
 
 /**
  * Themes antd from the design tokens.
@@ -10,37 +11,82 @@ import { BRAND, RADIUS_BRAND, FONT_SANS } from "@/app/utils/tokens";
  * antd is the widget kit for anything the `ui/` primitives don't cover (Form,
  * Modal, Table, Slider, Upload, Dropdown, DatePicker). Before this provider
  * existed antd rendered with its stock blue and 8px radius, so every usage
- * fought it with per-instance `!important` overrides — hardcoded brand hex and
- * radius forced onto every Button and Modal. Setting the theme once here makes
- * antd match the brand natively and makes those overrides redundant.
+ * fought it with per-instance `!important` overrides. Setting the theme once
+ * here makes antd match the brand natively.
  *
- * Deliberately NOT set: controlHeight / sizing tokens. Changing antd's control
- * heights globally would shift existing layouts on every form page, which is a
- * visual regression rather than a token fix.
+ * ── Dark mode ──
+ * antd computes its entire palette from an algorithm plus a seed, so it
+ * cannot read our CSS variables — it has to be handed the resolved values.
+ * That is why this subscribes to the theme rather than importing constants:
+ * 12 Modals, the billing Table and every Form live here, and they would all
+ * stay light otherwise.
+ *
+ * Deliberately NOT set: controlHeight / sizing tokens. Changing antd's
+ * control heights globally would shift existing layouts on every form page,
+ * which is a visual regression rather than a token fix.
  */
 export const AntdProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
-}) => (
-  <ConfigProvider
-    theme={{
-      token: {
-        colorPrimary: BRAND.blueDark,
-        colorInfo: BRAND.blueDark,
-        colorLink: BRAND.blueDark,
-        colorLinkHover: BRAND.blue,
-        colorTextBase: BRAND.grayDark,
-        borderRadius: RADIUS_BRAND,
-        fontFamily: FONT_SANS,
-      },
-      components: {
-        // antd uses borderRadiusLG for these larger surfaces, so they need it
-        // explicitly — `borderRadius` above only covers the base scale.
-        Modal: { borderRadiusLG: RADIUS_BRAND },
-        Card: { borderRadiusLG: RADIUS_BRAND },
-        Button: { primaryShadow: "none" },
-      },
-    }}
-  >
-    {children}
-  </ConfigProvider>
-);
+}) => {
+  const { resolved, palette } = useTheme();
+  const isDark = resolved === "dark";
+
+  return (
+    <ConfigProvider
+      theme={{
+        algorithm: isDark
+          ? antdTheme.darkAlgorithm
+          : antdTheme.defaultAlgorithm,
+        token: {
+          colorPrimary: palette.brand,
+          colorInfo: palette.brand,
+          colorLink: palette.brandText,
+          colorLinkHover: palette.brandHover,
+          colorSuccess: palette.success,
+          colorWarning: palette.warning,
+          colorError: palette.danger,
+
+          colorText: palette.content,
+          colorTextSecondary: palette.contentMuted,
+          colorTextTertiary: palette.contentSubtle,
+          // antd derives this from colorTextQuaternary, which lands too faint
+          // in both themes. Pinning it keeps an antd Select's placeholder the
+          // same weight as our own Input's.
+          colorTextPlaceholder: palette.contentPlaceholder,
+          colorBgBase: palette.card,
+          colorBgContainer: palette.card,
+          colorBgElevated: palette.card,
+          colorBgLayout: palette.canvas,
+          colorBorder: palette.lineStrong,
+          colorBorderSecondary: palette.line,
+
+          borderRadius: RADIUS_CONTROL,
+          fontFamily: FONT_SANS,
+        },
+        components: {
+          // antd uses borderRadiusLG for these larger surfaces, so they need
+          // it explicitly — `borderRadius` above only covers the base scale.
+          Modal: { borderRadiusLG: RADIUS_CARD },
+          Card: { borderRadiusLG: RADIUS_CARD },
+          // Buttons are pills app-wide, matching ui/Button. antd has no token
+          // for "fully round", so it gets a radius larger than any control
+          // height, which rounds to the same thing.
+          Button: {
+            primaryShadow: "none",
+            borderRadius: 999,
+            borderRadiusLG: 999,
+            borderRadiusSM: 999,
+          },
+          Table: {
+            headerBg: palette.inset,
+            headerColor: palette.contentMuted,
+            borderColor: palette.line,
+            rowHoverBg: palette.inset,
+          },
+        },
+      }}
+    >
+      {children}
+    </ConfigProvider>
+  );
+};

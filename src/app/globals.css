@@ -1,74 +1,370 @@
 @import "tailwindcss";
 
 /*
- * ─────────────────────────────────────────────────────────────────────────
- *  DESIGN TOKENS  (Tailwind v4 CSS-first config — there is no
- *  tailwind.config.js; this @theme block IS the config.)
+ * ═════════════════════════════════════════════════════════════════════════
+ *  DESIGN TOKENS — three layers
+ *  (Tailwind v4 CSS-first config. There is no tailwind.config.js; the
+ *  `@theme inline` block at the bottom IS the config.)
  *
- *  Every value here generates real Tailwind utilities, so `rounded-brand`,
- *  `shadow-card`, `text-display` etc. work exactly like built-ins and are
- *  autocompleted by the Tailwind IntelliSense extension.
+ *    1. PRIMITIVES   `--c-*`   raw palette. Never referenced by a component.
+ *    2. SEMANTIC     `--s-*`   roles: canvas, surface, content, brand,
+ *                              status. Redefined wholesale under `.dark`.
+ *    3. UTILITIES    `@theme inline`  maps roles onto Tailwind class names.
  *
- *  See DESIGN_SYSTEM.md for usage and the migration status of legacy
- *  hardcoded values.
- * ─────────────────────────────────────────────────────────────────────────
+ *  Why the middle layer exists: a component that says `bg-surface-card`
+ *  asks for "the card role", not for white. Swapping what that role resolves
+ *  to is then one line here instead of a sweep through 1,000 call sites —
+ *  and it is the only reason dark mode is a block of CSS rather than a
+ *  re-audit of every screen.
+ *
+ *  RULES
+ *  - Components use layer 3 (`bg-surface-card`, `text-content-muted`).
+ *  - Nothing outside this file references a `--c-*` primitive. A primitive
+ *    in a component is frozen across themes — that is the classic dark-mode
+ *    break, and it looks correct in light mode while being wrong.
+ *  - The default Tailwind palette is deliberately NOT reset. 644 `slate-*`
+ *    literals still exist on the marketing pages, which are light-only.
+ *    Removing the palette would blank them. They migrate to roles as those
+ *    pages move into the themed set.
+ *
+ *  See DESIGN_SYSTEM.md for usage and adoption status.
+ * ═════════════════════════════════════════════════════════════════════════
  */
-@theme {
-  /* ── Brand color ──────────────────────────────────────────────────────
-     Prefer these over hex literals. `#007cae` appears ~370 times across the
-     codebase predating these tokens — new code must use snaptap-blue-dark. */
-  --color-snaptap-blue: #00a8de;
-  --color-snaptap-blue-dark: #007cae;
-  --color-snaptap-blue-deep: #006080;
+
+/* ─── LAYER 1: PRIMITIVES ──────────────────────────────────────────────
+   Raw values with no meaning attached. These do not change between themes;
+   what changes is which primitive each role points at. */
+:root {
+  /* Brand ramp, built around #00729f — the current #007cae deepened and
+     slightly desaturated so it carries solid fills and active states. The
+     old value read slightly green at low opacity against cool greys, which
+     is what made tinted surfaces look muddy. */
+  --c-primary-50: #eef8fc;
+  --c-primary-100: #d5eef8;
+  --c-primary-200: #addcf0;
+  --c-primary-300: #76c4e4;
+  --c-primary-400: #36a6d3;
+  --c-primary-500: #0090c4;
+  --c-primary-600: #00729f;
+  --c-primary-700: #005a80;
+  --c-primary-800: #064a69;
+  --c-primary-900: #0b3d57;
+  --c-primary-950: #06293a;
+
+  /* The logo blue, unchanged. It is identity, not interface — it stays on
+     the mark and on marketing accents and never becomes a button fill. */
+  --c-accent-400: #35bce8;
+  --c-accent-500: #00a8de;
+  --c-accent-600: #008cbc;
+
+  /* Cool neutral ramp. 0 and 1000 are the extremes; the mid steps carry
+     text, the low steps carry surfaces in light, the high steps in dark. */
+  --c-neutral-0: #ffffff;
+  --c-neutral-25: #fbfcfe;
+  --c-neutral-50: #f7f9fc;
+  --c-neutral-100: #f1f4f9;
+  --c-neutral-150: #e8ecf3;
+  --c-neutral-200: #dde3ec;
+  --c-neutral-300: #c6cedb;
+  --c-neutral-400: #9aa5b6;
+  --c-neutral-500: #717f92;
+  /* An off-ramp step. It exists for exactly one role (light-theme
+     placeholders): 500 lands at 3.9:1 on the field fill and 600 is the same
+     weight as a field label, which makes an empty field look filled in. */
+  --c-neutral-550: #636f80;
+  --c-neutral-600: #556273;
+  --c-neutral-700: #3e4957;
+  --c-neutral-800: #2a333f;
+  --c-neutral-850: #212934;
+  --c-neutral-900: #19202a;
+  --c-neutral-925: #141a23;
+  --c-neutral-950: #0f141c;
+  --c-neutral-1000: #090d13;
+
+  /* Status ramps. Each needs a light step (subtle fills), a mid step
+     (solid fills, icons) and a dark step (text on a subtle fill), plus the
+     deep steps that become the subtle fills under dark. */
+  --c-success-50: #ecfdf5;
+  --c-success-100: #d1fae5;
+  --c-success-200: #a7f3d0;
+  --c-success-500: #10b981;
+  --c-success-600: #059669;
+  --c-success-700: #047857;
+  --c-success-800: #065f46;
+  --c-success-900: #064e3b;
+  --c-success-950: #052e21;
+
+  --c-warning-50: #fffbeb;
+  --c-warning-100: #fef3c7;
+  --c-warning-200: #fde68a;
+  --c-warning-500: #f59e0b;
+  --c-warning-600: #d97706;
+  --c-warning-700: #b45309;
+  --c-warning-800: #92400e;
+  --c-warning-900: #78350f;
+  --c-warning-950: #42210a;
+
+  --c-danger-50: #fef2f2;
+  --c-danger-100: #fee2e2;
+  --c-danger-200: #fecaca;
+  --c-danger-500: #ef4444;
+  --c-danger-600: #dc2626;
+  --c-danger-700: #b91c1c;
+  --c-danger-800: #991b1b;
+  --c-danger-900: #7f1d1d;
+  --c-danger-950: #450d0d;
+}
+
+/* ─── LAYER 2: SEMANTIC ROLES — LIGHT ──────────────────────────────────
+   Every role answers one question: what is this element FOR? */
+:root {
+  /* Surfaces, outermost inward.
+     canvas  — the page behind everything
+     card    — panels and cards that sit on the canvas
+     inset   — blocks nested inside a card; must contrast with `card`, so
+               in light it goes down and in dark it goes down too (both
+               move away from the card, in opposite directions) */
+  --s-canvas: var(--c-neutral-100);
+  --s-card: var(--c-neutral-0);
+  --s-card-hover: var(--c-neutral-50);
+  --s-inset: var(--c-neutral-50);
+  --s-line: var(--c-neutral-200);
+  --s-line-strong: var(--c-neutral-300);
+
+  /* Text and icons. Three weights carry everything: `content` for anything
+     you must read, `muted` for supporting copy, `subtle` for metadata that
+     should recede. A fourth weight is almost always a contrast bug. */
+  --s-content: var(--c-neutral-900);
+  --s-content-muted: var(--c-neutral-600);
+  --s-content-subtle: var(--c-neutral-400);
+  --s-content-disabled: var(--c-neutral-300);
+  --s-content-on-brand: var(--c-neutral-0);
+  /* Placeholders are the one "receding" text that must still clear AA: they
+     carry format hints ("you@example.com"), so they are real content, not
+     decoration. `subtle` sits at 2.5:1 here, which is fine for a tick label
+     and not fine for this — hence its own role one step darker. */
+  --s-content-placeholder: var(--c-neutral-550);
+
+  /* Brand. `solid` fills a primary button; `subtle` tints an active nav pill
+     or a selected row. They are different roles, not two opacities of one
+     colour — which is what `/10` and `/5` were standing in for. */
+  --s-brand: var(--c-primary-600);
+  --s-brand-hover: var(--c-primary-700);
+  --s-brand-pressed: var(--c-primary-800);
+  --s-brand-subtle: var(--c-primary-50);
+  --s-brand-subtle-hover: var(--c-primary-100);
+  --s-brand-text: var(--c-primary-700);
+  --s-brand-line: var(--c-primary-200);
+
+  /* Status. Each has a subtle fill, the text that must sit ON that fill,
+     a solid fill, and a border. Pairing a subtle fill with the solid
+     colour's text is the contrast trap — these pairs are pre-checked. */
+  --s-success: var(--c-success-600);
+  --s-success-subtle: var(--c-success-50);
+  --s-success-text: var(--c-success-700);
+  --s-success-line: var(--c-success-200);
+
+  --s-warning: var(--c-warning-600);
+  --s-warning-subtle: var(--c-warning-50);
+  --s-warning-text: var(--c-warning-700);
+  --s-warning-line: var(--c-warning-200);
+
+  --s-danger: var(--c-danger-600);
+  --s-danger-subtle: var(--c-danger-50);
+  --s-danger-text: var(--c-danger-700);
+  --s-danger-line: var(--c-danger-200);
+
+  --s-info: var(--c-primary-600);
+  --s-info-subtle: var(--c-primary-50);
+  --s-info-text: var(--c-primary-700);
+  --s-info-line: var(--c-primary-200);
+
+  /* Shadow ink. In light this is near-black at low alpha; in dark a shadow
+     made of black is invisible against a dark surface, so the role moves to
+     a deeper black at higher alpha and elevation is carried by the border. */
+  --s-shadow: 15 23 42;
+  --s-shadow-a1: 0.04;
+  --s-shadow-a2: 0.06;
+  --s-shadow-a3: 0.10;
+  --s-shadow-a4: 0.16;
+}
+
+/* ─── LAYER 2: SEMANTIC ROLES — DARK ───────────────────────────────────
+   Only the pointers move. No component knows this block exists.
+
+   Dark is NOT light inverted: the canvas is darker than the cards (same as
+   light, where the canvas is darker than white cards), so elevation still
+   reads as "lighter means closer". Text weights compress, because pure
+   white on near-black glares — `content` is neutral-50, never #fff. */
+:root[data-theme="dark"] {
+  --s-canvas: var(--c-neutral-950);
+  --s-card: var(--c-neutral-900);
+  --s-card-hover: var(--c-neutral-850);
+  --s-inset: var(--c-neutral-925);
+  --s-line: var(--c-neutral-800);
+  --s-line-strong: var(--c-neutral-700);
+
+  --s-content: var(--c-neutral-50);
+  --s-content-muted: var(--c-neutral-400);
+  --s-content-subtle: var(--c-neutral-500);
+  --s-content-disabled: var(--c-neutral-700);
+  --s-content-on-brand: var(--c-neutral-0);
+  /* See the light block: one step lighter than `subtle`, so a placeholder
+     stays legible against the field's inset fill. */
+  --s-content-placeholder: var(--c-neutral-400);
+
+  /* The brand lightens in dark. A 600-weight fill on a near-black canvas is
+     too low-contrast to read as a primary action. */
+  --s-brand: var(--c-primary-500);
+  --s-brand-hover: var(--c-primary-400);
+  --s-brand-pressed: var(--c-primary-300);
+  --s-brand-subtle: var(--c-primary-950);
+  --s-brand-subtle-hover: var(--c-primary-900);
+  --s-brand-text: var(--c-primary-300);
+  --s-brand-line: var(--c-primary-800);
+
+  /* Status in dark: the subtle fill becomes the deepest step and the text
+     becomes a LIGHT step. Keeping `-text` at the 700 weight (as the light
+     theme has it) over a 950 fill collapses to about 2:1 — that is the
+     single most common dark-mode contrast failure. */
+  --s-success: var(--c-success-500);
+  --s-success-subtle: var(--c-success-950);
+  --s-success-text: var(--c-success-200);
+  --s-success-line: var(--c-success-800);
+
+  --s-warning: var(--c-warning-500);
+  --s-warning-subtle: var(--c-warning-950);
+  --s-warning-text: var(--c-warning-200);
+  --s-warning-line: var(--c-warning-800);
+
+  --s-danger: var(--c-danger-500);
+  --s-danger-subtle: var(--c-danger-950);
+  --s-danger-text: var(--c-danger-200);
+  --s-danger-line: var(--c-danger-800);
+
+  --s-info: var(--c-primary-500);
+  --s-info-subtle: var(--c-primary-950);
+  --s-info-text: var(--c-primary-300);
+  --s-info-line: var(--c-primary-800);
+
+  --s-shadow: 0 0 0;
+  --s-shadow-a1: 0.24;
+  --s-shadow-a2: 0.32;
+  --s-shadow-a3: 0.48;
+  --s-shadow-a4: 0.64;
+}
+
+/* ─── LAYER 3: UTILITIES ───────────────────────────────────────────────
+   `inline` so each utility compiles to `var(--s-…)` rather than to the
+   value resolved at build time. Without it the theme switch would not
+   reach anything, because the colour would be baked into the class. */
+@theme inline {
+  /* ── Brand (identity) ──
+     `snaptap-blue*` are kept as the LOGO colours and for marketing
+     accents. They are deliberately not theme-aware: a logo does not
+     change hue when the UI does. Interface chrome uses `brand` below. */
+  --color-snaptap-blue: var(--c-accent-500);
+  --color-snaptap-blue-dark: var(--s-brand);
+  --color-snaptap-blue-deep: var(--s-brand-hover);
   --color-snaptap-gray-dark: #2e2e2e;
   --color-snaptap-gray-medium: #555555;
   --color-snaptap-gray-light: #888888;
-  --color-snaptap-bg-light: rgb(248, 250, 252); /* slate-50, standardized */
+  --color-snaptap-bg-light: var(--s-inset);
 
-  /* ── Surfaces ─────────────────────────────────────────────────────────
-     Semantic surface tokens. Every app panel/page/card references these
-     rather than a literal `bg-white` / `bg-slate-50`, so the whole scheme
-     can be re-themed from here without touching components.
+  /* ── Surfaces ── */
+  --color-surface-page: var(--s-canvas);
+  --color-surface-card: var(--s-card);
+  --color-surface-card-hover: var(--s-card-hover);
+  --color-surface-inset: var(--s-inset);
+  --color-surface-line: var(--s-line);
+  --color-surface-line-strong: var(--s-line-strong);
 
-     `page`  = the app background behind everything
-     `card`  = panels/cards/navbar that sit on top of the page
-     `inset` = blocks nested *inside* a card (contrasts against `card`, so
-               it moves in the opposite direction)
-     `line`  = fills that must stay visible ON a card (progress-bar trails,
-               skeleton blocks, sidebar hover tints)
+  /* ── Text / icons ──
+     `text-content`, `text-content-muted`, `text-content-subtle`.
+     These replace the 644 `text-slate-*` literals as screens are themed. */
+  --color-content: var(--s-content);
+  --color-content-muted: var(--s-content-muted);
+  --color-content-subtle: var(--s-content-subtle);
+  --color-content-disabled: var(--s-content-disabled);
+  --color-content-on-brand: var(--s-content-on-brand);
+  --color-content-placeholder: var(--s-content-placeholder);
 
-     To try the inverted look again (white page, gray cards):
-         --color-surface-page: #ffffff;
-         --color-surface-card: rgb(241 245 249);
-         --color-surface-card-hover: rgb(226 232 240);
-         --color-surface-inset: #ffffff;
-         --color-surface-line: rgb(203 213 225); */
-  --color-surface-page: rgb(248 250 252); /* slate-50 */
-  --color-surface-card: #ffffff;
-  --color-surface-card-hover: rgb(248 250 252); /* slate-50 */
-  --color-surface-inset: rgb(248 250 252); /* slate-50 */
-  --color-surface-line: rgb(226 232 240); /* slate-200 */
+  /* ── Brand (interface) ── */
+  --color-brand: var(--s-brand);
+  --color-brand-hover: var(--s-brand-hover);
+  --color-brand-pressed: var(--s-brand-pressed);
+  --color-brand-subtle: var(--s-brand-subtle);
+  --color-brand-subtle-hover: var(--s-brand-subtle-hover);
+  --color-brand-text: var(--s-brand-text);
+  --color-brand-line: var(--s-brand-line);
 
-  /* ── Radius ───────────────────────────────────────────────────────────
-     6px is the brand radius, used on every surface, button, input and
-     badge. It was written as the arbitrary value `rounded-[6px]` ~310
-     times before this token existed; `rounded-brand` replaces it. */
-  --radius-brand: 6px;
+  /* ── Status ── */
+  --color-success: var(--s-success);
+  --color-success-subtle: var(--s-success-subtle);
+  --color-success-text: var(--s-success-text);
+  --color-success-line: var(--s-success-line);
 
-  /* ── Elevation ────────────────────────────────────────────────────────
-     Bigger surfaces read as thicker: card < popover < modal. */
-  --shadow-card: 0 1px 3px rgb(15 23 42 / 0.06),
-    0 16px 32px -24px rgb(15 23 42 / 0.25);
-  --shadow-card-hover: 0 1px 3px rgb(15 23 42 / 0.08),
-    0 24px 40px -24px rgb(15 23 42 / 0.3);
-  --shadow-popover: 0 20px 50px rgb(0 0 0 / 0.15);
+  --color-warning: var(--s-warning);
+  --color-warning-subtle: var(--s-warning-subtle);
+  --color-warning-text: var(--s-warning-text);
+  --color-warning-line: var(--s-warning-line);
 
-  /* ── Typography ───────────────────────────────────────────────────────
-     Tracking is size-specific and leading tightens as size grows (Apple's
-     optical-sizing rule): large display text needs NEGATIVE tracking
-     because letters read too far apart as they scale up, while body text
-     sits near 0. clamp() scales fluidly instead of jumping at breakpoints,
-     and rem units mean a user's browser text-size setting still applies. */
+  --color-danger: var(--s-danger);
+  --color-danger-subtle: var(--s-danger-subtle);
+  --color-danger-text: var(--s-danger-text);
+  --color-danger-line: var(--s-danger-line);
+
+  --color-info: var(--s-info);
+  --color-info-subtle: var(--s-info-subtle);
+  --color-info-text: var(--s-info-text);
+  --color-info-line: var(--s-info-line);
+
+  /* ── Radius ──
+     Three steps, picked by what the element IS rather than by how big it
+     looks — mixing radii on nested surfaces is the loudest "dated" tell,
+     so a card and the input inside it must never share a value.
+
+       control (10px) → inputs, selects, textareas, icon buttons, chips
+       brand   (12px) → tiles, thumbnails, alerts, anything nested
+       card    (16px) → cards, panels, modals, popovers, table shells
+
+     Buttons, badges, tabs and nav pills are `rounded-full`, not a step
+     from this scale. */
+  --radius-control: 10px;
+  --radius-brand: 12px;
+  --radius-card: 16px;
+
+  /* ── Elevation ──
+     A shadow signals one thing: this surface FLOATS above the page. A card
+     that merely sits on the canvas is defined by its border. `card` is a
+     whisper that keeps white from looking pasted on; `popover` and
+     `overlay` are the only real shadows.
+
+     The ink and alphas are roles, so shadows deepen under dark where a
+     low-alpha black would otherwise disappear. */
+  --shadow-card: 0 1px 2px rgb(var(--s-shadow) / var(--s-shadow-a1));
+  --shadow-card-hover: 0 2px 8px rgb(var(--s-shadow) / var(--s-shadow-a2));
+  --shadow-popover: 0 8px 24px rgb(var(--s-shadow) / var(--s-shadow-a3)),
+    0 2px 6px rgb(var(--s-shadow) / var(--s-shadow-a1));
+  --shadow-overlay: 0 16px 48px rgb(var(--s-shadow) / var(--s-shadow-a4)),
+    0 4px 12px rgb(var(--s-shadow) / var(--s-shadow-a2));
+
+  /* ── Spacing rhythm ──
+     Tailwind's numeric scale stays the vocabulary; these name the three
+     distances that were being re-decided per screen and drifting.
+       gutter  — page edge to content, the admin shell's own padding
+       section — between major blocks on a page
+       stack   — between related rows inside a block */
+  --spacing-gutter: 2rem;
+  --spacing-section: 2.5rem;
+  --spacing-stack: 0.75rem;
+
+  /* ── Typography ──
+     Tracking is size-specific and leading tightens as size grows (optical
+     sizing): display text needs NEGATIVE tracking because letters read too
+     far apart as they scale up, while body sits near 0. clamp() scales
+     fluidly instead of jumping at breakpoints, and rem means the reader's
+     own browser text-size setting still applies. */
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
 
@@ -85,10 +381,38 @@
   --text-title--letter-spacing: -0.005em;
 }
 
+/*
+ * `background: white` and `color: var(--foreground)` were here before the
+ * roles existed — the second referenced a variable that is defined nowhere,
+ * so body text was falling through to the UA default rather than to a token.
+ * Both now resolve through the semantic layer, which is also what lets the
+ * page behind a themed screen match it instead of staying white.
+ */
 body {
-  background: white;
-  color: var(--foreground);
+  background: var(--s-canvas);
+  color: var(--s-content);
   font-family: var(--font-sans);
+}
+
+/*
+ * Theme switching. Only colour properties transition, and only on the
+ * elements that actually carry a themed colour — a blanket
+ * `transition: all` on `*` makes every layout change animate and turns
+ * scrolling a long list into a slideshow.
+ *
+ * The toggle sets `data-theme` on <html>, not on the admin shell's own
+ * root, because antd portals its modals, dropdowns and toasts to
+ * <body> — outside any subtree the shell owns. A scoped class would
+ * leave every overlay in the opposite theme.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme-ready] body,
+  :root[data-theme-ready] body * {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
 }
 
 /* animation for homepage scroll */

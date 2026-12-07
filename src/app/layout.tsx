@@ -4,6 +4,7 @@ import { AdminProvider } from "./hooks/useAdminContext";
 import { MotionProvider } from "./hooks/MotionProvider";
 import { ToastProvider } from "./hooks/ToastProvider";
 import { AntdProvider } from "./app/components/AntdProvider";
+import { ThemeProvider } from "./hooks/ThemeProvider";
 import { SITE_URL, absoluteUrl } from "./utils/site";
 // import "@google/model-viewer";
 
@@ -63,11 +64,16 @@ export default function RootLayout({
     <AdminProvider>
       <html lang="en">
         <body className="antialiased">
-          <AntdProvider>
-            <MotionProvider>
-              <ToastProvider>{children}</ToastProvider>
-            </MotionProvider>
-          </AntdProvider>
+          {/* ThemeProvider wraps AntdProvider: antd's palette is computed
+              from a seed at render time, so it has to re-render when the
+              theme changes rather than reading a CSS variable. */}
+          <ThemeProvider>
+            <AntdProvider>
+              <MotionProvider>
+                <ToastProvider>{children}</ToastProvider>
+              </MotionProvider>
+            </AntdProvider>
+          </ThemeProvider>
         </body>
       </html>
     </AdminProvider>
