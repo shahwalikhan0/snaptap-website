@@ -20,6 +20,8 @@ Companion docs: `IMPLEMENT_FEATURE.md` (feature/folder conventions),
 | `src/app/utils/motion.ts` | Shared spring/transition presets for `framer-motion` |
 | `src/app/hooks/MotionProvider.tsx` | App-wide `MotionConfig reducedMotion="user"` |
 | `src/app/app/components/AntdProvider.tsx` | Themes antd from the same tokens |
+| `src/app/app/components/visuals/` | SVG marketing illustrations (home + product) |
+| `src/app/app/components/admin/` | The signed-in app shell: rail, drawer, nav model |
 
 `src/app/app/components/` holds cross-feature *feature* components (navbar,
 footer, ModelViewer, the two providers). `ui/` is strictly presentational
@@ -68,39 +70,127 @@ Tailwind v4 is CSS-first: every custom property in the `@theme` block of
 `globals.css` generates real utilities, autocompleted by the Tailwind
 IntelliSense extension exactly like built-ins.
 
-### Color
+### Color — three layers
 
-| Token | Utility | Value |
+Colour is the one token family that is **not** a flat list, because it has to
+answer two different questions at once: *what shade is this* and *what is this
+for*. Keeping those in one list is what makes a theme impossible to add later.
+
+```
+LAYER 1  --c-*   primitives   raw palette, theme-INVARIANT  (--c-primary-600: #00729f)
+LAYER 2  --s-*   roles        what it is FOR, redefined per theme  (--s-brand: var(--c-primary-600))
+LAYER 3  @theme inline        maps roles onto utilities  (--color-brand: var(--s-brand))
+```
+
+**Nothing outside `globals.css` may reference a `--c-*` primitive.** A component
+that reaches past the role layer to a raw shade is a component that will be the
+wrong colour in the other theme, and you will not find out until someone flips
+the switch. Components use layer 3 only: `bg-surface-card`, `text-content-muted`,
+`border-surface-line`.
+
+**`@theme inline` — the `inline` keyword is load-bearing.** Without it Tailwind
+resolves each `--color-*` to a literal at build time and bakes it into the
+compiled CSS; the `.dark` redefinition of `--s-*` then has nothing left to
+reach, and the theme switch silently does nothing. With `inline`, the generated
+utility keeps the `var()` chain intact, so re-pointing a role at runtime
+re-paints everything that uses it. This is the single easiest thing to break
+here.
+
+#### The roles
+
+| Group | Roles | Use for |
 |---|---|---|
-| `--color-snaptap-blue` | `text-/bg-/border-snaptap-blue` | `#00a8de` |
-| `--color-snaptap-blue-dark` | `…-snaptap-blue-dark` | `#007cae` — primary action |
-| `--color-snaptap-blue-deep` | `…-snaptap-blue-deep` | `#006080` — hover/pressed |
-| `--color-snaptap-gray-dark` | `…-snaptap-gray-dark` | `#2e2e2e` — body text |
-| `--color-snaptap-gray-medium` | `…-snaptap-gray-medium` | `#555555` |
-| `--color-snaptap-gray-light` | `…-snaptap-gray-light` | `#888888` — muted |
-| `--color-snaptap-bg-light` | `…-snaptap-bg-light` | `slate-50` equivalent |
+| Surface | `surface-page`, `surface-card`, `surface-card-hover`, `surface-inset` | page canvas, cards, hover fill, recessed fills (fields, wells) |
+| Line | `surface-line`, `surface-line-strong` | hairline; the same line where it carries weight |
+| Text | `content`, `content-muted`, `content-subtle`, `content-disabled`, `content-placeholder`, `content-on-brand` | read it / supporting / metadata / disabled / field hints / text on a brand fill |
+| Brand | `brand`, `brand-hover`, `brand-pressed`, `brand-subtle`, `brand-subtle-hover`, `brand-text`, `brand-line` | primary fill + its states; `-subtle` tints an active nav pill; `-text` is brand-coloured *text* |
+| Status | `success` / `warning` / `danger` / `info`, each with `-subtle`, `-text`, `-line` | solid dot or fill / tinted background / text on that tint / its border |
 
-**There are zero hardcoded brand hex literals left in `src/`.** Keep it that way:
-`bg-snaptap-blue-dark`, never `bg-[#007cae]`. Opacity modifiers work as usual
-(`bg-snaptap-blue-dark/20`).
+`brand` and `brand-text` are different roles, not two uses of one colour: a
+solid fill needs enough weight to carry white text, brand-coloured text needs
+enough contrast against a pale tint. One value cannot do both.
+
+#### UI blue vs. logo blue
+
+The logo and marketing accents stay `#00a8de`. The **interface** primary is one
+step deeper, `--c-primary-600: #00729f`, because `#00a8de` on white is 2.3:1 —
+below AA for a button label, so every primary button was already being painted
+a darker blue inline. Deepening the UI ramp made that official rather than
+ad hoc. The accent ramp (`--c-accent-*`) keeps the logo value for marketing
+surfaces, where it is a large fill rather than a text background.
+
+#### The legacy `snaptap-*` utilities
+
+`bg-snaptap-blue-dark` and friends still exist and still work; they are the
+marketing pages' vocabulary and are **theme-invariant on purpose** — the public
+site is light-only. Admin screens use the role tokens. Do not use
+`snaptap-*` in a new signed-in screen and do not use role tokens to re-theme a
+marketing page until that migration is scheduled.
+
+**No hex literals in `src/`.** `bg-brand`, never `bg-[#00729f]`. Opacity
+modifiers work as usual (`bg-brand/20`).
 
 ### Radius
 
-`--radius-brand: 6px` → **`rounded-brand`**. Zero `rounded-[6px]` remain.
+Three steps, picked by **what the element is**, not by how big it looks.
 
-Deliberate exceptions: the showcase modals use `rounded-[12px]`/`[16px]` — those
-are intentionally *not* the brand radius, so they stay arbitrary.
+| Token | Utility | Value | Use for |
+|---|---|---|---|
+| `--radius-control` | `rounded-control` | 10px | inputs, selects, textareas, dashed dropzones |
+| `--radius-brand` | `rounded-brand` | 12px | the default; tiles, thumbnails, icon chips, alerts |
+| `--radius-card` | `rounded-card` | 16px | cards, panels, modals, popovers, table shells |
+| — | `rounded-full` | ∞ | **buttons, badges, tabs, nav pills, thin bars** |
+
+Two rules that matter more than the numbers:
+
+- **Anything pressable is a pill.** Every button, tab, segmented-control thumb
+  and nav row is `rounded-full` at every size. A capsule is the clearest signal
+  that an element is pressable rather than a container, and it is what separates
+  a current UI from a 2018 one. A segmented control's track takes the same shape
+  as its thumb, or the gutter reads as a rendering bug at the corners.
+- **A nested surface never shares its parent's radius.** A `rounded-control`
+  input inside a `rounded-card` panel is correct; the same value on both is the
+  single loudest "dated" tell.
+
+A bar shorter than twice the radius (`h-2` and friends) cannot render the corner
+it asks for — thin bars are always `rounded-full`.
+
+`--radius-brand` was 6px, written inline as `rounded-[6px]` ~310 times before
+the token existed. Because every one of those was migrated, the whole app
+re-shapes when that single number moves — which is the entire point of the
+token, and how the 6px → 12px change shipped as one line instead of 285 edits.
 
 ### Elevation
 
+A shadow now means exactly one thing: **this surface is floating above the
+page.** A card that merely sits on the page is defined by its border.
+
 | Utility | Use for |
 |---|---|
-| `shadow-sm` | Small/flat cards (Tailwind built-in) |
-| `shadow-lg` → `shadow-xl` on hover | Feature/marketing cards (built-ins) |
-| `shadow-card` / `shadow-card-hover` | The layered dashboard card shadow |
-| `shadow-popover` | Dropdowns and popovers |
+| `shadow-card` | a whisper, so a white card isn't pasted flat onto the page |
+| `shadow-card-hover` | the hover partner for `shadow-card` |
+| `shadow-popover` | dropdowns, menus, the floating navbar |
+| `shadow-overlay` | modals and drawers — the only genuinely heavy shadow |
 
-Bigger surfaces read as thicker: card → popover → modal.
+The previous scale was five rungs of generic Tailwind drop shadow
+(`shadow-sm` … `shadow-2xl`, 87 uses) plus *tinted* glows under buttons
+(`shadow-lg shadow-snaptap-blue-dark/20`). That is what made every surface look
+like it was hovering a centimetre off the page. **Do not reintroduce
+`shadow-sm`/`md`/`lg`/`xl`/`2xl`** — reach for a border first and one of the
+four tokens above only if the thing genuinely floats.
+
+Buttons carry no shadow at all. Separation comes from the fill, feedback from
+the color transition.
+
+### Borders
+
+`border-surface-line` is the hairline; `border-surface-line-strong` is the same
+line where it has to carry more weight (form fields, the primary panel on a
+screen, hover states). Both are neutral greys rather than slate — with the brand
+blue in play, a blue-tinted border reads as a faint tint rather than a rule.
+
+Since shadows no longer separate surfaces, **the border is doing that job**, so
+`bg-surface-card` without a border is almost always a mistake.
 
 ### Typography
 
@@ -125,27 +215,105 @@ platform font already ships optical sizing and legibility tuning.
 
 ### The JS mirror — `src/app/utils/tokens.ts`
 
-Some consumers can't take a CSS class: recharts (`stroke`, `fill`, `stopColor`),
-antd `Slider`/`Progress` style props, `framer-motion` animatable values, and the
-antd theme itself. For those, and **only** those, import the constants:
+Some consumers cannot take a CSS class: recharts (`stroke`, `fill`,
+`stopColor`), antd's theme algorithm, `framer-motion` animatable values. For
+those, and **only** those, read the palette.
+
+Because the values now differ per theme, a JS consumer must read the palette as
+a **hook**, not as an imported constant — a constant captures one theme forever:
 
 ```tsx
-import { BRAND } from "@/app/utils/tokens";
+import { usePalette } from "@/app/hooks/ThemeProvider";
 
-<Line stroke={BRAND.blue} />
-<Slider trackStyle={{ backgroundColor: BRAND.blueDark }} />
+const palette = usePalette();
+<Area stroke={palette.brand} fill="url(#grad)" />
+<CartesianGrid stroke={palette.line} />
 ```
 
-Exports `BRAND`, `RADIUS_BRAND`, `FONT_SANS`. In JSX, always prefer the Tailwind
-class. Keep this file in sync with `globals.css` — both lists are short and
-change rarely, so a comment beats a codegen step here.
+`tokens.ts` exports the `Palette` type and the `LIGHT` / `DARK` objects that
+back the hook. The old `BRAND` / `SURFACE` constants are still exported and
+marked `@deprecated`: they hold the light values, so they are correct on
+marketing pages and wrong anywhere a theme can change.
+
+Keep `tokens.ts` in sync with `globals.css` by hand — both lists are short and
+change rarely, so a comment beats a codegen step. The hex literals in
+`tokens.ts` are the one place in `src/` where raw colour values are allowed.
+
+---
+
+## 3b. Dark mode
+
+Dark mode is a **second set of role values**, not a filter. `data-theme="dark"`
+on `<html>` re-points every `--s-*`; nothing else in the app knows it happened.
+
+### Why `<html>` and not a React wrapper
+
+antd portals modals, dropdowns, tooltips and toasts to `<body>` — outside any
+React subtree. A `.dark` class on a provider `<div>` reaches the page and
+misses every overlay, which is how you end up with a white modal on a dark app.
+The attribute goes on the document element, which is an ancestor of `<body>`
+and therefore of the portals too.
+
+### Using it
+
+```tsx
+const { preference, resolved, setPreference } = useTheme();  // light | dark | system
+const palette = usePalette();                                 // resolved values, for JS consumers
+useApplyTheme();                                              // once, in AdminShell — writes the attribute
+```
+
+`preference` is three-way (`light` / `dark` / `system`), not a boolean. A binary
+toggle makes "follow the OS" unreachable the moment the user touches it once;
+with three states, `system` stays a destination and keeps tracking the OS after
+it is chosen.
+
+### What dark is not
+
+- **Not light inverted.** The canvas is *darker* than the cards
+  (`neutral-950` page, `neutral-900` card), so "lighter means closer to you"
+  still holds — in light, the card is the lighter one too. Inverting the ramp
+  instead puts the page in front of the cards.
+- **`content` is `neutral-50`, never `#fff`.** Pure white on a near-black
+  surface glares and haloes at body sizes.
+- **Shadows change colour, not just alpha.** In light the shadow is a slate
+  tint at 4–16%; in dark it is pure black at 24–64%, because a tinted shadow on
+  a dark surface reads as a smudge. Both are `--s-shadow` + four alpha steps.
+- **Status `-text` flips to a light step.** This is the trap. Keeping
+  `success-text` at a 700 weight over a `success-subtle` that became a 950 fill
+  gives ~2:1 — the fill went dark but the text did not follow. In dark, every
+  `-text` role is a 200/300 step. Checked values:
+
+  | Pair | Light | Dark |
+  |---|---|---|
+  | `danger-text` on `danger-subtle` | 5.9:1 | 11.0:1 |
+  | `success-text` on `success-subtle` | 5.2:1 | 11.5:1 |
+  | `warning-text` on `warning-subtle` | 4.8:1 | 11.6:1 |
+  | `brand-text` on `brand-subtle` | 7.0:1 | 7.8:1 |
+  | `content-muted` on `surface-card` | 6.2:1 | 6.6:1 |
+
+- **`color-scheme` is set alongside the attribute.** It is what themes the
+  scrollbars, the date-picker chrome and Chrome's autofill yellow — none of
+  which any amount of CSS on your own elements can reach.
+
+### Adding a colour
+
+If a new screen needs a colour that is not a role, the answer is almost never a
+new primitive. In order: use an existing role; if none fits, add a **role** and
+give it a value in *both* theme blocks; only add a `--c-*` primitive if no step
+on an existing ramp works. A role added to one block and forgotten in the other
+falls back to the light value and looks like a rendering bug.
 
 ---
 
 ## 4. Primitives
 
 ```tsx
-import { Button, Input, Textarea, Select, Card, Badge } from "@/app/app/components/ui";
+import {
+  Button, Input, Textarea, Select, Tabs,      // controls
+  Card, PageHeader,                            // surfaces
+  Badge, Alert, EmptyState, Spinner, Skeleton, // feedback & status
+  Avatar,                                      // media
+} from "@/app/app/components/ui";
 ```
 
 ### `cn()` — why `className` is safe to pass
@@ -218,20 +386,23 @@ ever wanted.
 <Card variant="raised" padding="none" className="p-5 sm:p-8">…</Card>
 ```
 
-| `variant` | Shadow | Matches existing usage in |
+| `variant` | Treatment | Use for |
 |---|---|---|
-| `flat` | `shadow-sm` | solara, SellerWorkflow, billing-history |
-| `raised` | `shadow-lg` | OverviewSection, contact form shell |
-| `elevated` | `shadow-card` | insights StatsCards / ChartsSection |
-| `interactive` | `raised` + hover lift | clickable feature cards |
+| `flat` | hairline border only | the default |
+| `raised` | border + `shadow-card` | lifting a card off a busy area |
+| `elevated` | stronger border + `shadow-card` | the primary panel on a screen |
+| `interactive` | border and fill respond on hover | clickable cards |
+
+`interactive` deliberately does **not** translate on hover any more. A card that
+jumps 4px under the cursor makes a grid of them feel unsteady and costs a frame
+of layout work; tinting the surface reads as responsive and stays still.
 
 `padding`: `none` \| `sm` (`p-4`) \| `md` (`p-6`) \| `lg` (`p-8`). Use
 `padding="none"` + `className` for responsive padding.
 
-Variants deliberately mirror the surface treatments **already** in the codebase,
-so adopting `Card` in an existing view is a visually neutral refactor rather than
-a silent restyle. `CardHeader`, `CardTitle`, `CardFooter` are exported for
-structured cards.
+Variants are three degrees of **emphasis on a flat surface**, not three rungs of
+drop shadow — which is what they used to be. `CardHeader`, `CardTitle`,
+`CardFooter` are exported for structured cards.
 
 ### Badge
 
@@ -242,12 +413,169 @@ structured cards.
 
 `tone`: `neutral` \| `info` \| `success` \| `warning` \| `danger` — mapping to
 the four kinds of feedback the app expresses (status, success, warning, error),
-so a billing state always uses the same color language. `pill` for promo labels;
-default is the brand radius.
+so a billing state always uses the same color language.
+
+Badges are **pills by default** and carry a tinted fill with saturated text and
+**no border**. At 12px a border plus a fill plus text gives a chip three
+competing edges; the fill alone separates it. Pass `pill={false}` only where a
+label has to sit flush in a rounded-rect slot.
 
 **`Card` and `Badge` are hook-free and carry no `"use client"`**, so they render
 from server components too. The form primitives and `Button` are client
 components.
+
+### Tabs
+
+```tsx
+const TABS: TabItem<StatusFilter>[] = [
+  { id: "all", label: "All" },
+  { id: "active", label: "Active" },
+];
+<Tabs items={tabs} value={filter} onChange={setFilter} ariaLabel="Filter by status" />
+```
+
+Generic over the id type, so `onChange` hands back your union and not `string`.
+`items` take an optional `icon` and `count`; the count renders **on the tab**,
+which is where a number belongs — it labels the thing it counts. Inventory's
+three-card stat strip was deleted for this: three numbers do not earn three
+cards.
+
+This replaced three separately hand-rolled pill rows that had drifted apart in
+padding, active fill and keyboard behaviour. It renders a `role="tablist"` with
+roving focus, so arrow keys work.
+
+### PageHeader
+
+```tsx
+<PageHeader title="Inventory" subtitle="12 products in your catalog" actions={<Button …/>} />
+```
+
+Title, one optional muted line, optional right-hand actions that stack full
+width below `sm`. Before this existed the four admin screens used
+`text-heading`, `text-3xl` and `text-2xl sm:text-3xl` for the same thing, so
+the title changed size as you moved between them.
+
+Because the header renders the page's only `<h1>`, a screen adopting it must
+drop its own — two elements saying the same words is a duplicate heading to a
+screen reader even when it looks fine.
+
+### Skeleton / SkeletonList
+
+```tsx
+<Skeleton className="h-9 w-48" />
+<SkeletonList count={5} />
+```
+
+Prefer a skeleton to a spinner **whenever the shape of the result is already
+known** — a list of rows, a form, a card grid. It reserves the space the
+content will take, so nothing jumps when the data lands. `SkeletonList`'s
+default row height is `ProductCard`'s on purpose.
+
+A spinner is for the case where you genuinely cannot say what is coming.
+
+### Spinner / SpinnerBlock
+
+```tsx
+<Spinner size="sm" label={null} />        // inline, next to your own text
+<SpinnerBlock label="Loading product…" /> // centred, fills its container
+```
+
+`label` is announced to assistive tech; pass `null` only when adjacent visible
+text already says it. Honours `motion-reduce`.
+
+### Alert
+
+```tsx
+<Alert tone="danger" title="Payment failed">Your card was declined.</Alert>
+```
+
+Tones reuse the status `-subtle` / `-text` / `-line` role triples, so an alert
+cannot land on an unchecked colour pair. It renders `role="status"`, not
+`role="alert"` — `alert` interrupts a screen reader mid-sentence and is for
+something that needs attention *right now*, not for the result of the action
+the user just took.
+
+### EmptyState
+
+```tsx
+<EmptyState icon="solar:box-minimalistic-linear" title="No products yet"
+            description="…" action={<Button>Add one</Button>} />
+```
+
+`variant="card"` (default) draws its own panel; `variant="bare"` is for when it
+already sits inside one. An empty state always says **what to do next**, not
+just that there is nothing — "No products yet" alone is a dead end.
+
+### Avatar
+
+```tsx
+<Avatar src={brand.logo} name={brand.name} size="lg" />
+```
+
+Falls back to initials, and `onError` demotes to initials too — a dead image
+URL otherwise leaves a broken-image glyph, which looks like an app bug rather
+than missing data. Rings use `ring-surface-card`, never `ring-white`: on a dark
+card a white ring is a bright halo.
+
+---
+
+### The two shells
+
+The app renders under one of two chromes, chosen in `src/app/app/layout.tsx`:
+
+| | Marketing chrome | Admin shell |
+|---|---|---|
+| Where | everything else | `/app/inventory`, `/app/insights`, `/app/subscription-page`, `/app/manage-profile` — the list is `ADMIN_ROUTE_PREFIXES` in `components/admin/adminNav.ts` |
+| Nav | floating top `Navbar` + `Footer` | fixed 260px left rail (`AdminShell`), drawer below `lg` |
+| Page owns | its own top padding to clear the fixed navbar | nothing — the shell owns background and height |
+
+Adding an admin screen means adding its prefix to `ADMIN_ROUTE_PREFIXES` and
+writing the page with **no** `min-h-screen`, **no** `bg-surface-page` and **no**
+`pt-24`-style navbar offset. The shell supplies all three; repeating them
+double-pads the page and double-paints the background.
+
+Three things the shell settled that are easy to get wrong again:
+
+- **One rail only.** Billing and Manage Profile each used to have their own
+  320px rail. Two rails side by side and neither reads as primary, so both
+  became horizontal pill rows under the page title. A *section's* tabs are
+  tabs; the app's destinations are the rail.
+- **The rail is white and the content is tinted** — the inverse of the
+  reference app, which floats a white panel on a tinted page. Our admin screens
+  are grids of white cards, and a white panel behind them erases the card
+  edges. Tinting the content area keeps every existing card readable without
+  redrawing it.
+- **The shell waits for `isInitialized`, not just `isLoggedIn`.** The session
+  is read from a cookie in an effect, so on first paint a signed-in user looks
+  signed out. Deciding then renders the marketing navbar and swaps it a tick
+  later — a visible flash on every admin page load.
+
+- **`/app/docs` opens in a new tab.** It is a public route with its own
+  section sidebar, so following it in place left the shell and brought the
+  marketing navbar back; nesting it inside the shell would have put two rails
+  on screen again. Rail items carry an `external: true` flag in `adminNav.ts`,
+  which renders them as `<a target="_blank" rel="noopener noreferrer">` with a
+  trailing `mdi:open-in-new` glyph — so the shell is never lost, and the link
+  looks like what it does before you click it.
+
+---
+
+### Illustrations
+
+The marketing pages draw themselves with SVG scenes in
+`src/app/app/components/visuals/`, not photographs — `primitives.tsx` holds
+the shared parts (`Scene`, `Phone`, `Chair`, `QrCode`, `ArCorners`,
+`ContactShadow`, and the `C` palette), `SliderScenes.tsx` the dark 4:3 scenes
+for the home slider, `CardScenes.tsx` the light 2:1 and 4:3 card scenes.
+
+They are part of the design system because they use its colours and because
+they follow one rule that overrides visual preference: **never put text inside
+a picture.** Copy in an SVG can't be translated, selected, searched or read
+aloud, and it ignores the type ramp. Depicted UI chrome (a tab pill, a browser
+bar) is the exception — that's an interface being drawn, not prose.
+
+Full rules, including the aspect-ratio and hydration traps, are in
+`IMPLEMENT_FEATURE.md` §Marketing Illustrations.
 
 ---
 
@@ -285,7 +613,8 @@ color changes that aid comprehension.
 
 ## 6. Adoption status
 
-**Tokens: complete.**
+**Tokens: complete.** The three-layer colour architecture and both themes are
+in place; shape, elevation and type were already migrated.
 
 | | Before | Now |
 |---|---|---|
@@ -293,28 +622,56 @@ color changes that aid comprehension.
 | Hardcoded brand hex | 421 | **0** |
 | antd `!important` brand overrides | 41 | **0** |
 | `[&_.ant-modal-content]:!rounded-[6px]` | 7 | **0** |
+| Generic box-shadows (`shadow-sm` … `shadow-2xl`) | 87 | **0** |
+| Arbitrary `shadow-[…]` literals | 4 | **0** |
+| `border-slate-100/200/300` | 153 | **0** |
+| `font-black` | 31 | **0** |
+| Ad-hoc radii (`rounded-lg/md/[8px]/[11px]/…`) | 18 | **0** |
+| Themes | 1 | **2 + system** |
 
-**Primitives: in use in 10 files** — HeroSection, contact, PlanCard,
-CustomPlanCard, ProductCard, ProductDetailCard, QRCodeModal, PaymentMethodCard,
-billing-history, reactivate.
+**Primitives: imported in 23 files.** Every admin screen
+(`inventory`, `inventory/[id]`, `insights`, `subscription-page`,
+`manage-profile`, `showcase/[brandId]`, `reactivate`) renders through them.
+
+**Dark mode is shipped for the signed-in app.** The role layer is global, so
+the marketing pages inherit the machinery but not the migration — they still
+read `slate-*` and `snaptap-*` literals and are light-only by design, which is
+why the theme toggle lives in the admin rail and not the public navbar.
+
+**Hover never moves a shadow.** An `elevated` card keeps the same `shadow-card`
+at rest and on hover; what changes is the border. 13 `hover:shadow-card-hover`
+lifts were removed for this — it is the thing that most reliably dates a card
+grid, and the elevation ramp exists to separate *layers*, not to animate. Solid
+pill buttons carry no resting shadow at all.
 
 **Remaining antd `Button`s are all in `Form.Item` or `Dropdown` files** and stay
-there by the rules in §2. They now inherit brand color from `AntdProvider` via
-`type="primary"` instead of forced classes.
+there by the rules in §2. They inherit brand colour from `AntdProvider`, which
+now subscribes to the theme and swaps in `darkAlgorithm` — antd computes its
+palette from a seed and cannot read CSS variables, so it has to be handed
+resolved values.
 
 ### Known follow-ups
 
-1. **`Card` is adopted in one place** (the contact form shell). OverviewSection,
-   insights, solara, SellerWorkflow and billing-history still hand-roll their
-   card shells — pick the variant matching each file's current shadow (§4) for a
-   visually neutral swap.
-2. **~25 ad-hoc `<button>` elements** remain in dashboard views. Replacing them
-   with `Button` is what makes press feedback and focus rings consistent.
+1. **392 `slate-*` literals remain**, 239 of them under `app/app/`. These are
+   the reason the Tailwind palette is deliberately **not** reset
+   (`--color-*: initial`) — doing that today would blank every one of them.
+   Reset it only once the count reaches zero.
+2. **~25 ad-hoc `<button>` elements** remain in dashboard views (53 `<button>`
+   total, most inside primitives). They are pills now, but replacing them with
+   `Button` is what makes press feedback and focus rings consistent.
 3. **`forwardRef` on the form primitives** would unlock antd `Form.Item` usage
    and let the auth/profile forms move off antd `Input`. Do it with the
    validation behaviour tested — these are login and payment paths.
-4. **`sign-up/page.tsx` uses `rounded-[8px]`** on its submit button, inconsistent
-   with the brand 6px. Left alone because changing it is a visual decision.
+4. **Marketing pages are not themed yet** and are intentionally out of scope
+   until the admin side is signed off. When they move, they need the same
+   role-token sweep plus a decision about whether the public site gets a theme
+   switch at all.
+5. **Marketing eyebrow labels** still use `uppercase tracking-wide*`. That is a
+   legitimate section-label pattern and is deliberately kept; what was removed
+   was uppercase tracking on *form field labels and whole sentences*.
+6. ~~Hand-rolled cards sit at `rounded-brand` while `Card` is `rounded-card`.~~
+   **Done** — every outer-most panel is `rounded-card`; `rounded-brand` is left
+   only on things *inside* a panel, which is the nesting rule.
 
 ### Adding a primitive
 

@@ -156,8 +156,13 @@ SnapTap bills in **USD worldwide**. Regional discounts are applied server-side, 
 
 Full reference: **`DESIGN_SYSTEM.md`**. The short version:
 
-- **Use the `ui/` primitives** (`Button`, `Input`, `Textarea`, `Select`, `Card`, `Badge`) from `@/app/app/components/ui` instead of hand-rolling a `<button>` or a bordered `<div>`. Every field style lives in one place so controls can't drift apart.
-- **Never write a brand hex literal or `rounded-[6px]`.** Use the `@theme` tokens: `bg-snaptap-blue-dark`, `rounded-brand`, `shadow-card`, `text-display`. There are currently **zero** of either left in `src/`; a new one is a regression. For a value that genuinely must be a JS string (recharts `stroke`, antd `Slider` style props, framer-motion values), import `BRAND` from `src/app/utils/tokens.ts`.
+- **Use the `ui/` primitives** — `Button`, `Input`, `Textarea`, `Select`, `Tabs`, `Card`, `PageHeader`, `Badge`, `Alert`, `EmptyState`, `Spinner`/`SpinnerBlock`, `Skeleton`/`SkeletonList`, `Avatar` — from `@/app/app/components/ui` instead of hand-rolling a `<button>`, a pill row, a page title or a bordered `<div>`. Every field style lives in one place so controls can't drift apart. Check this list before you write a loading state or an empty state; both already exist.
+- **Never write a brand hex literal, an arbitrary radius, or a generic Tailwind shadow.** Use the tokens: `rounded-control`/`rounded-brand`/`rounded-card`, `shadow-card`/`shadow-popover`/`shadow-overlay`, `text-display`. There are currently **zero** hex literals, `rounded-[…]` literals, `border-slate-*` and `shadow-sm/md/lg/xl/2xl` left in `src/`; a new one is a regression.
+- **Colour is three layers — use the third.** Components write role utilities only: `bg-surface-page`, `bg-surface-card`, `bg-surface-inset`, `border-surface-line(-strong)`, `text-content`/`-muted`/`-subtle`/`-placeholder`, `bg-brand`/`text-brand-text`/`bg-brand-subtle`, and the `success`/`warning`/`danger`/`info` triples. **Never reference a `--c-*` primitive outside `globals.css`** — that is the layer that does not change between themes, so anything reaching it will be the wrong colour in dark. The legacy `snaptap-*` and `slate-*` utilities are the marketing pages' vocabulary; do not use them in a new signed-in screen.
+- **For a colour that must be a JS string** (recharts `stroke`/`fill`, antd style props, framer-motion values), call `usePalette()` from `@/app/hooks/ThemeProvider`. Do **not** import the `BRAND`/`SURFACE` constants — they are `@deprecated` and hold the light values, so a chart built on them stays light-blue on a dark page.
+- **Every new screen must be checked in both themes** before it is done. The traps are hardcoded `white`/`black` (use `surface-card` / `content`), `ring-white` on an avatar, and a status fill whose text colour did not move with it.
+- **Shape:** anything pressable is `rounded-full` — buttons, badges, tabs, segmented thumbs, nav rows, thin progress bars. Surfaces take `rounded-card` (panels, modals) and the things inside them take `rounded-brand` or `rounded-control`; a nested surface must never share its parent's radius.
+- **Elevation:** a shadow means "this floats". Cards are separated by `border-surface-line`, not by a drop shadow, and buttons carry no shadow at all. Only menus (`shadow-popover`) and modals/drawers (`shadow-overlay`) get a real one.
 - **antd vs our primitives** — two rules decide it:
   1. A control inside an antd `<Form.Item>` **stays antd** — `Form.Item` clones its child to inject `value`/`onChange`/`ref` and owns the label and validation message.
   2. An antd `<Dropdown>`/`<Tooltip>` trigger **stays antd** — it injects a `ref`, and our `Button` is a `motion.button` without `forwardRef`.
@@ -165,6 +170,104 @@ Full reference: **`DESIGN_SYSTEM.md`**. The short version:
 - **Don't add `!important` overrides to antd.** It's themed from the tokens by `AntdProvider`; `type="primary"` gets you brand color. If a token is wrong, fix the theme, not the instance.
 - **Merge classes with `cn()`** (`src/app/utils/cn.ts`) in any component accepting a `className` — plain `clsx` can't resolve conflicting Tailwind utilities, so the caller's override would win only by accident of stylesheet order.
 - **Motion:** use the `SPRING_DEFAULT` / `SPRING_MOMENTUM` presets from `src/app/utils/motion.ts`. `MotionProvider` already makes all `motion.*` components honour `prefers-reduced-motion`; don't add per-component media queries.
+
+### Adding a Signed-In Screen
+
+Signed-in screens render inside the admin shell (`components/admin/AdminShell`),
+not under the marketing navbar. To add one:
+
+1. Add its route prefix to `ADMIN_ROUTE_PREFIXES` in
+   `src/app/app/components/admin/adminNav.ts`.
+2. Add it to `ADMIN_NAV_GROUPS` in the same file if it is a destination the
+   user should be able to reach directly. The desktop rail and the mobile
+   drawer both render that list, so a destination cannot exist in one and not
+   the other.
+3. Write the page with **no** `min-h-screen`, **no** `bg-surface-page` and
+   **no** `pt-24`/`pt-28` navbar offset — the shell owns all three. A gutter of
+   `px-4 pt-8 pb-16 sm:px-8 lg:px-12` matches the existing screens.
+
+4. Render the title with `<PageHeader>` and **do not add your own `<h1>`** —
+   it renders the page's only one, and a section heading repeating the same
+   words is a duplicate heading to a screen reader.
+5. If the destination is a public route with its own chrome (like `/app/docs`),
+   mark it `external: true` in `ADMIN_NAV_GROUPS`. It then opens in a new tab
+   rather than navigating in place and dropping the shell.
+
+Sub-navigation inside a screen is a **horizontal pill row under the page
+title** — use `<Tabs>` — never a second left rail; see
+`subscription-component.tsx`. Active state is matched with `startsWith`, so a
+detail route keeps its parent lit.
+
+**Loading and empty states are primitives, not improvisations.** Reach for
+`<SkeletonList>` whenever the shape of the result is already known (a row list,
+a form, a card grid) so the page does not jump when data lands; `<Spinner>` is
+only for the case where you genuinely cannot say what is coming. `<EmptyState>`
+must say what to do next, not just that there is nothing.
+
+The shell calls `useApplyTheme()` once, so a screen inside it needs no theme
+setup at all — it only has to use role tokens.
+
+### Static 3D Assets
+
+`public/assets/models/shoe-model.glb` is the only 3D asset the website ships
+itself (the hero on `/` and the panel on `/app/login` and `/app/sign-up` all
+render it through `components/ModelViewer.tsx`). Customer models are never
+served from here — they come from object storage via the API proxy.
+
+**A GLB committed to this repo must go through the same optimizer a customer's
+upload does.** It does not happen automatically: nothing in this repo runs the
+pipeline, so a file dropped into `public/` ships exactly as exported. The shoe
+sat at 7.47 MB for that reason until 2026-11-30; it is now 0.86 MB.
+
+```bash
+cd ../snaptap-model-service
+npm run optimize:glb -- ../snaptap-website/public/assets/models/<file>.glb \
+  --out=../snaptap-website/public/assets/models/<file>.glb
+```
+
+Add `--drop-variants` when the model carries `KHR_materials_variants` and the
+viewer has no switcher — `<model-viewer>` without a `variant-name` attribute
+downloads every variant's textures and renders one. See
+`../snaptap-model-service/CLAUDE.md`.
+
+Output is Draco-compressed, so any consumer needs a Draco-capable loader.
+`<model-viewer>` loads its own decoder; nothing else here reads GLBs.
+
+### Marketing Illustrations
+
+The home and product pages illustrate themselves with **SVG scenes built in
+this repo**, not photographs. They live in
+`src/app/app/components/visuals/` — shared, because both `home/` and
+`product/` consume them:
+
+| File | Exports | Aspect |
+|---|---|---|
+| `primitives.tsx` | `C` (palette), `Scene`, `Phone`, `ArCorners`, `ContactShadow`, `QrCode`, `Chair` | — |
+| `SliderScenes.tsx` | `ScanVisual`, `TapVisual`, `ExperienceVisual` | 4:3, dark (`#020d14`) |
+| `CardScenes.tsx` | `MarketplaceVisual`, `MenuVisual`, `BusinessVisual` (2:1), `RoomVisual` (4:3) | light |
+
+Rules, each one learned from a defect:
+
+- **Draw the same object the copy names, in the same geometry everywhere.** A
+  phone screen showing different shapes from the scene around it reads as an
+  unrelated object. `Chair` takes `variant="wire"` for exactly this.
+- **No text inside a picture.** It cannot be translated, selected, searched or
+  read aloud, and it does not scale with the type ramp. Labels belong in the
+  DOM beside the scene. (Chrome-bar pills like `MARKETPLACE` are the one
+  exception — they are UI being depicted, not prose.)
+- **Match the slot's aspect to the scene's `viewBox`.** `Scene` uses
+  `preserveAspectRatio="xMidYMid slice"`, which crops like `object-cover`; a
+  2:1 scene in a 4:3 slot loses ~9% off each side. The product-page use-case
+  slot is `aspect-[2/1]` for this reason.
+- **Never call `Math.random()`.** These render on the server; a different value
+  on the client is a hydration mismatch. `QrCode` and the depth lattices use
+  fixed hashes.
+- **No dark gradient scrim over an illustration.** That pattern exists to float
+  white text over a photo. Over a light SVG it only muddies it — give the
+  caption its own pill fill instead.
+
+A photograph is still allowed where a real product has to be shown, but it is
+no longer the default for a conceptual panel.
 
 ### Readability & Structure
 
@@ -202,6 +305,8 @@ Before outputting any block of code for the requested feature, verify your plan 
 9. Are sub-components in `components/` purely presentational (no API calls)?
 10. Is my component layout correctly partitioned between Server data-handling and Client interaction?
 11. Am I using the `ui/` primitives rather than a hand-rolled button/field/card, and `cn()` for any `className` merge?
-12. Are there zero brand hex literals and zero `rounded-[6px]` in my diff (tokens only), and zero new `!important` overrides on antd?
+12. Are there zero brand hex literals, zero `rounded-[…]`/`rounded-lg`-style radii, zero `border-slate-*` and zero `shadow-sm/md/lg/xl/2xl` in my diff (tokens only), and zero new `!important` overrides on antd?
+13. Is every pressable thing in my diff a pill, and is every card separated by a border rather than a shadow?
+14. If my diff adds a GLB to `public/`, has it been through `npm run optimize:glb` in the model-service repo?
 
 _Proceed to generate the feature code following this structural guideline._
