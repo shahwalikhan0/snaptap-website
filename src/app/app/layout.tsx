@@ -5,6 +5,8 @@ import Footer from "./components/footer";
 import { usePathname, useRouter } from "next/navigation";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { useEffect } from "react";
+import { AdminShell } from "./components/admin/AdminShell";
+import { isAdminRoute } from "./components/admin/adminNav";
 
 // Pages that should render normally even when deactivated
 const DEACTIVATED_ALLOWED_PATHS = [
@@ -56,6 +58,24 @@ export default function AppLayout({
   // If deactivated but on reactivate page, render without navbar/footer
   if (isDeactivated && pathname?.startsWith("/app/reactivate")) {
     return <>{children}</>;
+  }
+
+  // Signed-in admin screens get the rail shell instead of the marketing navbar
+  // and footer.
+  //
+  // `isInitialized` gates this, not just `isLoggedIn`: the session is read from
+  // a cookie in an effect, so on the first paint `isLoggedIn` is false even for
+  // a signed-in user. Deciding then would render the marketing navbar and swap
+  // it for the rail a tick later — a visible flash on every admin page load.
+  // Holding one frame is the cheaper trade; the page's own loading state takes
+  // over immediately after.
+  //
+  // Once initialized and still signed out, this falls through to the marketing
+  // chrome while the page redirects to /app/login — wrapping a signed-out
+  // visitor in a rail with an empty account block would be worse.
+  if (isAdminRoute(pathname)) {
+    if (!isInitialized) return null;
+    if (isLoggedIn) return <AdminShell>{children}</AdminShell>;
   }
 
   return (
