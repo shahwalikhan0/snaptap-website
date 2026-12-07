@@ -1,107 +1,93 @@
 "use client";
 
-import { Icon } from "@iconify/react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 
+import { PlanCard } from "@/app/app/components/plans/PlanCard";
+import { Badge, Skeleton } from "@/app/app/components/ui";
+import type { PlanType } from "@/app/app/types/plan";
+import { fetchPlans } from "@/app/app/pricing/services/pricingApi";
+import { CUSTOM_MIN_PRODUCTS } from "@/app/app/pricing/components/CustomPlanSizer";
+
+/** Kept in step with the pricing page, which marks the same plan. */
+const POPULAR_PLAN_ID = 2;
+
+/**
+ * The pricing teaser on the product page: the real plans, from the API, on
+ * the same card the pricing page and checkout use.
+ *
+ * This used to be a hardcoded list — "Starter / Growth / Enterprise" with
+ * perks of its own — that matched neither the plans' real names nor what
+ * they include (it promised "Unlimited AR products" on an 80-product plan).
+ * Prices and limits are data on the server; a page that types them in goes
+ * stale the first time a row changes.
+ *
+ * If the plans can't be loaded the cards are left out and the link to the
+ * full pricing page stays: a teaser is not worth an error message.
+ */
 export function PricingOverview() {
-  const router = useRouter();
+  const [plans, setPlans] = useState<PlanType[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPlans()
+      .then((p) => !cancelled && setPlans(p))
+      .catch((err: unknown) => {
+        console.error("Failed to load plans for the pricing overview:", err);
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-surface-inset">
-      <div className="max-w-4xl mx-auto text-center">
-        <span className="inline-block text-snaptap-blue-dark text-sm font-bold uppercase tracking-widest mb-3">
-          Pricing at a Glance
+    <section className="bg-surface-inset px-4 py-16 sm:px-6 sm:py-24 md:px-12">
+      <div className="mx-auto max-w-5xl text-center">
+        <span className="mb-3 inline-block text-sm font-bold uppercase tracking-widest text-brand-text">
+          Pricing at a glance
         </span>
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">
-          Plans That Grow with You
+        <h2 className="mb-4 text-heading font-extrabold text-content">
+          Plans that grow with you
         </h2>
-        <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-12">
-          Each plan includes a monthly scan quota for adding new AR products.
-          Billing is based on your subscription plus AR view volume — the more
-          customers experience your products, the more value you get.
+        <p className="mx-auto mb-12 max-w-2xl text-base text-content-muted sm:text-lg">
+          Each plan sets how many products you can list and includes a monthly
+          allowance of AR views. Views beyond it are billed per view, so you
+          pay for what your customers actually use.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-          {[
-            {
-              name: "Starter",
-              scans: "20 products",
-              highlight: false,
-              perks: [
-                "Perfect for testing",
-                "QR codes included",
-                "Web-embeddable AR viewer",
-                "Basic dashboard",
-              ],
-            },
-            {
-              name: "Growth",
-              scans: "50 products",
-              highlight: true,
-              perks: [
-                "Most Popular",
-                "Analytics & billing insights",
-                "Priority support",
-                "API access",
-              ],
-            },
-            {
-              name: "Enterprise",
-              scans: "80 products",
-              highlight: false,
-              perks: [
-                "Unlimited AR products",
-                "Dedicated account manager",
-                "Custom integrations",
-                "SLA-backed support",
-              ],
-            },
-          ].map((plan, i) => (
-            <div
-              key={i}
-              className={`rounded-brand p-6 border transition-all ${
-                plan.highlight
-                  ? "bg-white border-snaptap-blue-dark"
-                  : "bg-white border-surface-line hover:border-snaptap-blue-dark/30"
-              }`}
-            >
-              {plan.highlight && (
-                <span className="inline-block bg-snaptap-blue-dark text-white text-xs font-bold px-4 py-1 rounded-full mb-4 uppercase tracking-widest">
-                  Most Popular
-                </span>
-              )}
-              <h3 className="text-xl font-extrabold text-slate-900 mb-1">
-                {plan.name}
-              </h3>
-              <p className="text-snaptap-blue-dark font-bold text-sm mb-4">
-                {plan.scans}
-              </p>
-              <ul className="space-y-2 text-left mb-6">
-                {plan.perks.map((perk, j) => (
-                  <li key={j} className="flex items-start gap-2">
-                    <Icon
-                      icon="mdi:check-circle"
-                      className="text-snaptap-blue-dark mt-0.5 shrink-0"
-                      width={15}
-                    />
-                    <span className="text-slate-600 text-sm">{perk}</span>
-                  </li>
+        {!failed && (
+          <div className="mb-10 grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
+            {plans === null
+              ? Array.from({ length: 3 }, (_, i) => (
+                  <Skeleton key={i} className="h-44 rounded-brand" />
+                ))
+              : plans.map((plan) => (
+                  <PlanCard
+                    key={plan.id}
+                    plan={plan}
+                    badge={
+                      plan.id === POPULAR_PLAN_ID ? (
+                        <Badge tone="info">Most popular</Badge>
+                      ) : undefined
+                    }
+                    className={plan.id === POPULAR_PLAN_ID ? "border-brand" : undefined}
+                  />
                 ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+          </div>
+        )}
 
-        <p className="text-slate-500 text-sm mb-6">
-          Need more? We also offer a fully <strong>Custom plan</strong> — set
-          your own product limit (81+) and pay per product.
+        <p className="mb-6 text-sm text-content-muted">
+          Need more? The <strong>Custom plan</strong> lets you set your own
+          product limit ({CUSTOM_MIN_PRODUCTS}+).
         </p>
-        <button
-          onClick={() => router.push("/app/pricing")}
-          className="bg-snaptap-blue-dark text-white font-bold px-10 py-3.5 rounded-full hover:bg-snaptap-blue-deep transition-colors"
+        <Link
+          href="/app/pricing"
+          className="inline-flex rounded-full bg-brand px-10 py-3.5 font-bold text-content-on-brand transition-colors hover:bg-brand-hover"
         >
-          See Full Pricing Details
-        </button>
+          See full pricing details
+        </Link>
       </div>
     </section>
   );
