@@ -130,6 +130,11 @@
   --s-inset: var(--c-neutral-50);
   --s-line: var(--c-neutral-200);
   --s-line-strong: var(--c-neutral-300);
+  /* The admin rail: recessed behind a white work area, so it sits one
+     step off `card` rather than at the full `canvas` grey. Its own hover,
+     because `card-hover` is the same step as the rail and would vanish. */
+  --s-rail: var(--c-neutral-50);
+  --s-rail-hover: var(--c-neutral-100);
 
   /* Text and icons. Three weights carry everything: `content` for anything
      you must read, `muted` for supporting copy, `subtle` for metadata that
@@ -203,6 +208,9 @@
   --s-inset: var(--c-neutral-925);
   --s-line: var(--c-neutral-800);
   --s-line-strong: var(--c-neutral-700);
+  /* Darker than the work area, as in light: the rail recedes either way. */
+  --s-rail: var(--c-neutral-925);
+  --s-rail-hover: var(--c-neutral-850);
 
   --s-content: var(--c-neutral-50);
   --s-content-muted: var(--c-neutral-400);
@@ -278,6 +286,8 @@
   --color-surface-inset: var(--s-inset);
   --color-surface-line: var(--s-line);
   --color-surface-line-strong: var(--s-line-strong);
+  --color-surface-rail: var(--s-rail);
+  --color-surface-rail-hover: var(--s-rail-hover);
 
   /* ── Text / icons ──
      `text-content`, `text-content-muted`, `text-content-subtle`.
@@ -392,6 +402,18 @@ body {
   background: var(--s-canvas);
   color: var(--s-content);
   font-family: var(--font-sans);
+}
+
+/*
+ * The admin work area is white (the card surface), not the grey canvas.
+ * Redefining the role on the shell — rather than swapping `bg-surface-page`
+ * for `bg-surface-card` in every screen — means a screen that paints the
+ * canvas itself (a full-page skeleton, say) follows automatically, and the
+ * marketing pages keep their grey. Cards inside stay distinct because they
+ * are drawn by their border, which is the design system's rule anyway.
+ */
+.admin-canvas {
+  --s-canvas: var(--s-card);
 }
 
 /*

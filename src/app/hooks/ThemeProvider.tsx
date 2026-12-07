@@ -19,7 +19,17 @@ const STORAGE_KEY = "snaptap-theme";
 
 interface ThemeContextValue {
   preference: ThemePreference;
+  /**
+   * What is actually on screen. `light` wherever no themed shell is mounted
+   * (marketing, auth, the public showcase), whatever the preference says —
+   * antd and `usePalette()` read this, so their overlays and charts match the
+   * page they sit on rather than a preference that page never applied.
+   */
   resolved: ResolvedTheme;
+  /** The preference resolved against the OS; what a themed shell applies. */
+  preferred: ResolvedTheme;
+  /** Internal: lets `useApplyTheme()` report that it is mounted. */
+  registerApplier: () => () => void;
   setPreference: (next: ThemePreference) => void;
   /** Colours for the resolved theme, for JS-only consumers (recharts, antd). */
   palette: Palette;
@@ -62,6 +72,9 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const [preference, setPreferenceState] = useState<ThemePreference>("system");
   const [system, setSystem] = useState<ResolvedTheme>("light");
   const [isReady, setIsReady] = useState(false);
+  // A count, not a boolean: during a route change the outgoing shell's
+  // cleanup and the incoming one's mount can interleave.
+  const [appliers, setAppliers] = useState(0);
 
   useEffect(() => {
     setPreferenceState(readStored());
@@ -90,18 +103,26 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
-  const resolved: ResolvedTheme =
+  const registerApplier = useCallback(() => {
+    setAppliers((n) => n + 1);
+    return () => setAppliers((n) => n - 1);
+  }, []);
+
+  const preferred: ResolvedTheme =
     preference === "system" ? system : preference;
+  const resolved: ResolvedTheme = appliers > 0 ? preferred : "light";
 
   const value = useMemo(
     () => ({
       preference,
       resolved,
+      preferred,
+      registerApplier,
       setPreference,
       palette: PALETTES[resolved],
       isReady,
     }),
-    [preference, resolved, setPreference, isReady],
+    [preference, resolved, preferred, registerApplier, setPreference, isReady],
   );
 
   return (
@@ -132,7 +153,9 @@ export const usePalette = (): Palette => useTheme().palette;
  * animating into it from white.
  */
 export const useApplyTheme = () => {
-  const { resolved } = useTheme();
+  const { preferred: resolved, registerApplier } = useTheme();
+
+  useEffect(() => registerApplier(), [registerApplier]);
 
   useEffect(() => {
     const root = document.documentElement;

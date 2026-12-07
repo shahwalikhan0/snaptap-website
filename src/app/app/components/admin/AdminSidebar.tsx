@@ -30,7 +30,7 @@ export function AdminSidebar({ onNavigate, onSignOut }: AdminSidebarProps) {
   };
 
   return (
-    <div className="flex h-full flex-col bg-surface-card">
+    <div className="flex h-full flex-col bg-surface-rail">
       {/* Brand */}
       <button
         onClick={() => go("/")}
@@ -69,7 +69,7 @@ export function AdminSidebar({ onNavigate, onSignOut }: AdminSidebarProps) {
                   "flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors",
                   isActive
                     ? "bg-brand-subtle text-brand-text"
-                    : "text-content-muted hover:bg-surface-card-hover hover:text-content",
+                    : "text-content-muted hover:bg-surface-rail-hover hover:text-content",
                 );
                 const iconClass = cn(
                   "shrink-0",

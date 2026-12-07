@@ -68,7 +68,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-surface-page">
+    <div className="admin-canvas min-h-screen bg-surface-page">
       {/* Desktop rail */}
       <aside
         className="fixed inset-y-0 left-0 z-40 hidden w-[260px] border-r border-surface-line lg:block"
