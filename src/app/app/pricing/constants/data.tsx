@@ -1,5 +1,3 @@
-import { FaRocket, FaCogs, FaBuilding } from "react-icons/fa";
-
 export interface Plan {
   id: number;
   name: string;
@@ -10,7 +8,7 @@ export interface Plan {
 
 // The per-model-view rate is deliberately NOT listed here — it comes from the
 // plan's live `per_view_rate` (already regionally adjusted by the API) and is
-// rendered by PlanCard, so the price shown can never drift from the price billed.
+// rendered by the shared PlanCard, so the price shown can never drift from the price billed.
 export const featuresMap: Record<number, string[]> = {
   1: [
     "Up to 20 products in inventory",
@@ -42,17 +40,4 @@ export const featuresMap: Record<number, string[]> = {
     "Product Analytics",
     "Email support",
   ],
-};
-
-export const getIcon = (id: number) => {
-  switch (id) {
-    case 1:
-      return <FaRocket size={28} className="text-snaptap-blue" />;
-    case 2:
-      return <FaCogs size={28} className="text-snaptap-blue" />;
-    case 3:
-      return <FaBuilding size={28} className="text-snaptap-blue" />;
-    default:
-      return <FaRocket size={28} className="text-snaptap-blue" />;
-  }
 };

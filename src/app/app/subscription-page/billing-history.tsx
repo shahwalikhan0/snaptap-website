@@ -254,14 +254,18 @@ export default function BillingHistory() {
   if (!Brand) return null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-content mb-2">
+        <h2 className="text-title font-semibold text-content">
           Billing &amp; Payments
-        </h1>
-        <p className="text-content-muted">
-          Invoices are charged automatically to your saved card on the 1st of
-          each month.
+        </h2>
+        <p className="mt-1 text-sm text-content-muted">
+          Invoices are charged automatically to your saved card each time your
+          plan renews
+          {Brand.period_end
+            ? ` — next on ${dayjs(Brand.period_end).format("MMM D, YYYY")}`
+            : ""}
+          .
         </p>
       </div>
 
@@ -280,7 +284,7 @@ export default function BillingHistory() {
             </div>
             <p className="text-sm text-content-muted">
               Usage tracked for {dayjs(currentUsage.month).format("MMMM YYYY")} —
-              billed on the 1st
+              views over your allowance are billed when your plan renews
             </p>
           </div>
           <div className="flex gap-8">

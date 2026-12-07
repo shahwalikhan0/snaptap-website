@@ -16,6 +16,8 @@ import { BrandProfileCard } from "./components/BrandProfileCard";
 import { StatsCards } from "./components/StatsCards";
 import { ChartsSection } from "./components/ChartsSection";
 import { SkeletonLoader } from "./components/Skeletons";
+import { AdminPage } from "@/app/app/components/admin/AdminPage";
+import { PageHeader } from "@/app/app/components/ui";
 
 export default function InsightsPage() {
   const palette = usePalette();
@@ -161,16 +163,12 @@ export default function InsightsPage() {
       : "mdi:tag-outline";
 
   return (
-    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-content tracking-tight">
-            Insights
-          </h1>
-          <p className="text-content-muted mt-1">
-            Overview of your brand&apos;s performance metrics.
-          </p>
-        </div>
+    <AdminPage>
+        <PageHeader
+          title="Insights"
+          subtitle="Overview of your brand's performance metrics."
+          className="mb-8"
+        />
 
         <BrandProfileCard
           admin={admin}
@@ -190,7 +188,6 @@ export default function InsightsPage() {
           colors={COLORS}
           topProducts={topProducts}
         />
-      </div>
-    </div>
+    </AdminPage>
   );
 }

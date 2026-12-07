@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { Button, Card } from "@/app/app/components/ui";
+import { Button, Card, SegmentedControl } from "@/app/app/components/ui";
 import { formatCurrency } from "@/app/utils/currency";
 import { PlanType } from "../../types/plan";
+import { PlanCard } from "@/app/app/components/plans/PlanCard";
 import { subscribe } from "../services/subscriptionApi";
 import { createSetupSession } from "../services/paymentApi";
 import type { SubscriptionState } from "../services/subscriptionApi";
@@ -99,71 +99,37 @@ export default function SubscribeCheckout({
       </div>
 
       {/* Billing interval */}
-      <div className="inline-flex rounded-full border border-surface-line p-1 bg-surface-inset">
-        {(["monthly", "annual"] as const).map((opt) => (
-          <button
-            key={opt}
-            type="button"
-            onClick={() => setInterval(opt)}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-full transition ${
-              interval === opt
-                ? "bg-surface-card text-brand-text shadow-card"
-                : "text-content-muted hover:text-content"
-            }`}
-          >
-            {opt === "monthly" ? "Monthly" : "Annual"}
-            {opt === "annual" && annualSaving > 0 && (
-              <span className="ml-2 text-xs text-success-text">
-                save {formatCurrency(annualSaving)}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        kind="options"
+        ariaLabel="Billing interval"
+        value={interval}
+        onChange={setInterval}
+        items={[
+          { id: "monthly", label: "Monthly" },
+          {
+            id: "annual",
+            label: "Annual",
+            suffix:
+              annualSaving > 0 ? (
+                <span className="text-xs text-success-text">
+                  save {formatCurrency(annualSaving)}
+                </span>
+              ) : undefined,
+          },
+        ]}
+      />
 
       {/* Plans */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {plans.map((p) => {
-          const active = p.id === planId;
-          return (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPlanId(p.id)}
-              className={`text-left rounded-brand border p-4 transition ${
-                active
-                  ? "border-transparent ring-2 ring-snaptap-blue-dark bg-surface-card"
-                  : "border-surface-line bg-surface-card hover:border-surface-line-strong"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-content">{p.name}</span>
-                {active && (
-                  <Icon icon="mdi:check-circle" className="text-brand-text" width={18} />
-                )}
-              </div>
-              <div className="mt-2 text-2xl font-bold text-content">
-                {formatCurrency(
-                  interval === "annual" ? Number(p.yearly_price) : Number(p.monthly_price),
-                )}
-                <span className="text-sm font-normal text-content-muted">
-                  /{interval === "annual" ? "yr" : "mo"}
-                </span>
-              </div>
-              <ul className="mt-3 space-y-1 text-sm text-content-muted">
-                <li>{p.scans} products</li>
-                {typeof p.included_views === "number" && (
-                  <li>{p.included_views.toLocaleString()} views included / month</li>
-                )}
-                {p.per_view_rate != null && (
-                  <li className="text-content-subtle">
-                    then {formatCurrency(Number(p.per_view_rate))} per view
-                  </li>
-                )}
-              </ul>
-            </button>
-          );
-        })}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {plans.map((p) => (
+          <PlanCard
+            key={p.id}
+            plan={p}
+            interval={interval}
+            selected={p.id === planId}
+            onSelect={() => setPlanId(p.id)}
+          />
+        ))}
       </div>
 
       {/* Confirm */}

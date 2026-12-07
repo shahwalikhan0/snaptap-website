@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { fetchAllPlans } from "../pricing/services/pricingApi";
 import { completeSetupSession } from "./services/paymentApi";
+import { AdminPage } from "@/app/app/components/admin/AdminPage";
+import { PageHeader } from "@/app/app/components/ui";
 
 export default function SubscriptionPage() {
   const router = useRouter();
@@ -106,8 +108,7 @@ export default function SubscriptionPage() {
 
   if (!isInitialized || loading) {
     return (
-      <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-5xl animate-pulse space-y-6">
+      <AdminPage className="animate-pulse space-y-6">
           <div className="h-9 w-1/2 rounded-brand bg-surface-inset" />
           <div className="flex gap-2">
             <div className="h-9 w-28 rounded-full bg-surface-inset" />
@@ -119,24 +120,18 @@ export default function SubscriptionPage() {
             <div className="h-32 rounded-card bg-surface-inset" />
             <div className="h-32 rounded-card bg-surface-inset" />
           </div>
-        </div>
-      </div>
+      </AdminPage>
     );
   }
 
   if (!Admin) return null;
 
   return (
-    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-6">
-          <h1 className="text-heading font-bold text-content">
-            Billing &amp; Plan
-          </h1>
-          <p className="mt-1 text-sm text-content-muted">
-            Your subscription, usage and payment history.
-          </p>
-        </div>
+    <AdminPage>
+        <PageHeader
+          title="Billing & Plan"
+          subtitle="Your subscription, usage and payment history."
+        />
 
         {/* Section tabs, not a second rail — the app rail is the only rail. */}
         <div className="mb-8">
@@ -147,8 +142,7 @@ export default function SubscriptionPage() {
         </div>
 
         <MotionContainer key={selectedPage}>{renderRightPanel()}</MotionContainer>
-      </div>
-    </div>
+    </AdminPage>
   );
 }
 

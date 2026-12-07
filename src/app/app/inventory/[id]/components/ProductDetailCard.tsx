@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Button, Dropdown } from "antd";
 import { Button as UiButton, Badge, Card } from "@/app/app/components/ui";
 import {
@@ -54,6 +54,8 @@ export function ProductDetailCard({
   onDelete,
   deleting,
 }: ProductDetailCardProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
     <div className="space-y-6">
       {/* Back */}
@@ -136,11 +138,19 @@ export function ProductDetailCard({
         <div className="flex flex-col lg:flex-row">
           {/* Visual */}
           <div className="lg:w-[45%] bg-surface-inset border-b lg:border-b-0 lg:border-r border-surface-line p-8 flex items-center justify-center min-h-[300px]">
-            <img
-              src={product?.image_url ?? undefined}
-              alt={product?.name}
-              className="max-h-[320px] w-full object-contain"
-            />
+            {product?.image_url && !imgFailed ? (
+              // eslint-disable-next-line @next/next/no-img-element -- CDN URLs, no loader configured
+              <img
+                src={product.image_url}
+                alt={product?.name}
+                onError={() => setImgFailed(true)}
+                className="max-h-[320px] w-full object-contain"
+              />
+            ) : (
+              // Same fallback as the inventory tile: a missing or dead image
+              // used to show the browser's broken glyph and the alt text.
+              <Icon icon="solar:gallery-linear" width={48} className="text-content-disabled" />
+            )}
           </div>
 
           {/* Facts + description */}

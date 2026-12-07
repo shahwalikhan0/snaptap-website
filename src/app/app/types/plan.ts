@@ -14,6 +14,12 @@ export type PlanType = {
   yearly_price: number;
   description: string;
   scans: number;
+  /**
+   * The product limit as `GET /package` actually sends it. `scans` above is
+   * only set client-side (the custom plan's slider); read the limit through
+   * `planProductLimit()`, which takes whichever is present.
+   */
+  total_scans?: number;
   /** USD per model view. Decimal from the API, so it may arrive as a string. */
   per_view_rate?: number | string;
   /**
@@ -24,4 +30,10 @@ export type PlanType = {
   included_views?: number;
   /** Custom plans are sized by the customer and priced by formula. */
   is_custom?: boolean;
+};
+
+/** How many products a plan holds, whichever field carried it. */
+export const planProductLimit = (p: PlanType): number | undefined => {
+  const n = p.scans ?? p.total_scans;
+  return typeof n === "number" && Number.isFinite(n) ? n : undefined;
 };

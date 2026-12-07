@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { Tabs, type TabItem } from "@/app/app/components/ui";
+import { SegmentedControl, type SegmentedItem } from "@/app/app/components/ui";
 
 interface Props {
   selectedPage: string;
   onSelect: (page: string) => void;
 }
 
-const MENU_ITEMS: TabItem[] = [
+const MENU_ITEMS: SegmentedItem[] = [
   { id: "my-plan", label: "My Plan", icon: "mdi:file-certificate-outline" },
   { id: "change-plan", label: "Change Plan", icon: "mdi:rocket-launch-outline" },
   {
@@ -24,12 +24,12 @@ const MENU_ITEMS: TabItem[] = [
  * This was a 320px left rail. Once the app grew its own rail in `AdminShell`
  * two rails sat side by side and neither read as primary, so it became a
  * horizontal pill row under the page title — which is where a *section's*
- * tabs belong. It is now the shared `Tabs` primitive rather than a third
+ * tabs belong. It is now the shared `SegmentedControl` primitive rather than a third
  * copy of the same markup.
  */
 export default function SubscriptionComponent({ selectedPage, onSelect }: Props) {
   return (
-    <Tabs
+    <SegmentedControl
       items={MENU_ITEMS}
       value={selectedPage}
       onChange={onSelect}

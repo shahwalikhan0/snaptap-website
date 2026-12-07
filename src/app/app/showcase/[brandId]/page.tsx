@@ -1,435 +1,224 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { Icon } from "@iconify/react";
-import { Modal } from "antd";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Input,
-  Spinner,
-} from "@/app/app/components/ui";
-import { publicApi } from "@/app/utils/api";
-import { ENDPOINTS } from "@/app/utils/endpoints";
+import { Button, EmptyState, Spinner } from "@/app/app/components/ui";
+import { absoluteUrl } from "@/app/utils/site";
+import { cn } from "@/app/utils/cn";
+import { useShowcaseProducts } from "../hooks/useShowcaseProducts";
+import { ShowcaseHeader } from "../components/ShowcaseHeader";
+import { ShowcaseHero } from "../components/ShowcaseHero";
+import { CategoryChips } from "../components/CategoryChips";
+import { ShowcaseProductCard } from "../components/ShowcaseProductCard";
+import { ShowcaseGridSkeleton } from "../components/ShowcaseGridSkeleton";
+import { ShowcaseStatus } from "../components/ShowcaseStatus";
+import { ShowcaseFooter } from "../components/ShowcaseFooter";
+import { ShareShowcaseModal } from "../components/ShareShowcaseModal";
+import { ProductQRModal } from "../components/ProductQRModal";
+import { SHOWCASE_GRID } from "../components/grid";
+import type { ShowcaseProduct } from "../types";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_BASE_URL ?? "").replace(/\/$/, "");
-
-type ShowcaseProduct = {
-  id: number;
-  name: string;
-  description: string | null;
-  image_url: string | null;
-  qr_code_url: string | null;
-  model_url: string | null;
-  category: string | null;
-  rating: number | null;
-  rating_count: number | null;
-};
+const SEARCH_DEBOUNCE_MS = 350;
 
 export default function ShowcasePage() {
-  const params = useParams();
+  const params = useParams<{ brandId: string }>();
   const brandId = params?.brandId;
-  const [brandName, setBrandName] = useState<string>("");
-  const [products, setProducts] = useState<ShowcaseProduct[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [hasMore, setHasMore] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedQR, setSelectedQR] = useState<string | null>(null);
-  const [isGeneratingBrandQR, setIsGeneratingBrandQR] = useState(false);
-  const [brandQRDataUrl, setBrandQRDataUrl] = useState<string | null>(null);
 
-  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [qrProduct, setQrProduct] = useState<ShowcaseProduct | null>(null);
 
-  const handleGenerateBrandQR = async () => {
-    try {
-      setIsGeneratingBrandQR(true);
-      const base =
-        SITE_URL ||
-        (typeof window !== "undefined" ? window.location.origin : "");
-      const url = `${base}/app/showcase/${brandId}`;
-      const { generateBrandQRCode } =
-        await import("@/app/utils/generateQRCode");
-      const dataUrl = await generateBrandQRCode(url);
-      setBrandQRDataUrl(dataUrl);
-    } catch (error) {
-      console.error("Failed to generate brand QR:", error);
-    } finally {
-      setIsGeneratingBrandQR(false);
-    }
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  // The server's search matches name *or* category, so a chip is sent as the
+  // query and the server does the filtering across every page. Typed text
+  // wins when both are set; the exact-category match below then narrows it.
+  const query = debouncedSearch || category || "";
+  const showcase = useShowcaseProducts(brandId, query);
+
+  // Chips come from what has loaded, and only ever grow. Filtering by a
+  // category returns only that category, so deriving the row from the
+  // current products would collapse it to one chip the moment you tap one.
+  const [categories, setCategories] = useState<string[]>([]);
+  useEffect(() => {
+    setCategories((prev) => {
+      const next = new Set(prev);
+      for (const p of showcase.products) if (p.category) next.add(p.category);
+      return next.size === prev.length ? prev : [...next].sort((a, b) => a.localeCompare(b));
+    });
+  }, [showcase.products]);
+
+  // The catalogue size for the hero, captured only from an unfiltered load.
+  const [catalogueSize, setCatalogueSize] = useState<number | null>(null);
+  useEffect(() => {
+    if (query === "" && !showcase.loading && !showcase.error) setCatalogueSize(showcase.total);
+  }, [query, showcase.loading, showcase.error, showcase.total]);
+
+  // Server search is a substring match ("Chair" also finds "Armchair" and a
+  // product *named* "Chair cover"), so the chip filter is made exact here.
+  const visible = useMemo(
+    () =>
+      category ? showcase.products.filter((p) => p.category === category) : showcase.products,
+    [showcase.products, category],
+  );
+
+  // Infinite scroll. Re-observing whenever the list changes means a sentinel
+  // that is *still* on screen after a page lands fires again, which is what
+  // keeps loading when an exact-category filter hides most of a page.
+  const sentinel = useRef<HTMLDivElement>(null);
+  const { loadMore, hasMore, loadingMore } = showcase;
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore) return;
+    const io = new IntersectionObserver(
+      (entries) => entries[0]?.isIntersecting && loadMore(),
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [loadMore, hasMore, loadingMore, visible.length]);
+
+  const firstLoad = showcase.loading && showcase.products.length === 0;
+  const shareUrl = absoluteUrl(`/app/showcase/${brandId ?? ""}`);
+  const filtering = Boolean(debouncedSearch || category);
+
+  const clearFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setCategory(null);
   };
 
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-    }, 500);
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
-
-  const fetchProducts = (pageNum: number, search: string) => {
-    if (!brandId) return;
-    if (pageNum === 1) setLoading(true);
-    else setLoadingMore(true);
-
-    publicApi
-      .get(ENDPOINTS.PRODUCT_SHOWCASE(brandId as string), {
-        params: { page: pageNum, limit: 10, search },
-      })
-      .then((res) => {
-        const data = res.data;
-        setBrandName(data.brand_name || "");
-        const newProducts: ShowcaseProduct[] = data.products || [];
-        setProducts((prev) =>
-          pageNum === 1 ? newProducts : [...prev, ...newProducts],
-        );
-        setHasMore(data.hasMore ?? newProducts.length === 10);
-      })
-      .catch((err: unknown) => {
-        const message =
-          err instanceof Error ? err.message : "Failed to load products";
-        setError(message);
-      })
-      .finally(() => {
-        setLoading(false);
-        setLoadingMore(false);
-      });
-  };
-
-  useEffect(() => {
-    setPage(1);
-    fetchProducts(1, debouncedSearch);
-  }, [brandId, debouncedSearch]);
-
-  useEffect(() => {
-    if (page > 1) {
-      fetchProducts(page, debouncedSearch);
-    }
-  }, [page]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading && !loadingMore) {
-          setPage((prev) => prev + 1);
-        }
-      },
-      { threshold: 0.1 },
-    );
-
-    const target = document.querySelector("#showcase-load-more");
-    if (target) observer.observe(target);
-
-    return () => {
-      if (target) observer.unobserve(target);
-    };
-  }, [hasMore, loading, loadingMore]);
-
-  if (loading) {
+  if (showcase.error && showcase.products.length === 0) {
     return (
-      <div className="min-h-screen bg-surface-page flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" />
-          <p className="text-content-muted font-medium">Loading showcase…</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-surface-page flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto px-6">
-          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-danger-subtle flex items-center justify-center">
-            <Icon
-              icon="mdi:alert-circle-outline"
-              className="text-danger"
-              width={40}
-            />
-          </div>
-          <h2 className="text-xl font-bold text-content mb-2">
-            Something went wrong
-          </h2>
-          <p className="text-content-muted">{error}</p>
-        </div>
+      <div className="flex min-h-screen flex-col bg-surface-page">
+        <ShowcaseStatus kind={showcase.error} onRetry={showcase.retry} />
+        <ShowcaseFooter />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-surface-page flex flex-col">
-      {/* Header */}
-      <header className="bg-surface-card border-b border-surface-line sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 shrink-0 bg-brand rounded-brand flex items-center justify-center text-content-on-brand">
-              <Icon icon="mdi:store" width={20} />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xl font-bold text-content truncate">
-                {brandName}
-              </h1>
-              <p className="text-sm text-content-muted">Product showcase</p>
-            </div>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-            <div className="w-full sm:w-72">
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search products…"
-                leading={<Icon icon="solar:magnifer-linear" width={17} />}
-                trailing={
-                  searchQuery ? (
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
-                      className="pointer-events-auto hover:text-content-muted transition-colors"
-                    >
-                      <Icon icon="lucide:x" width={14} />
-                    </button>
-                  ) : undefined
-                }
-              />
-            </div>
-            <Button
-              size="md"
-              onClick={handleGenerateBrandQR}
-              loading={isGeneratingBrandQR}
-              className="w-full sm:w-auto"
-            >
-              {!isGeneratingBrandQR && (
-                <Icon icon="mdi:qrcode-scan" width={18} />
-              )}
-              <span className="whitespace-nowrap">
-                {isGeneratingBrandQR ? "Generating…" : "Share Showcase"}
-              </span>
-            </Button>
-          </div>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-surface-page">
+      <ShowcaseHeader
+        brandName={showcase.brandName}
+        loading={firstLoad && !showcase.brandName}
+        search={search}
+        onSearchChange={setSearch}
+        onShare={() => setShareOpen(true)}
+      />
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-        {products.length === 0 ? (
+      <ShowcaseHero
+        brandName={showcase.brandName}
+        productCount={catalogueSize}
+        loading={firstLoad && !showcase.brandName}
+      />
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+        {categories.length > 1 && (
+          <div className="mb-8">
+            <CategoryChips categories={categories} active={category} onChange={setCategory} />
+          </div>
+        )}
+
+        {filtering && !firstLoad && (
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <p className="text-sm text-content-muted" aria-live="polite">
+              {showcase.loading ? (
+                "Searching…"
+              ) : (
+                <>
+                  <span className="font-semibold text-content">{visible.length}</span>
+                  {showcase.hasMore ? "+" : ""} {visible.length === 1 ? "result" : "results"}
+                  {debouncedSearch && (
+                    <>
+                      {" "}for <span className="font-semibold text-content">“{debouncedSearch}”</span>
+                    </>
+                  )}
+                  {category && (
+                    <>
+                      {" "}in <span className="font-semibold text-content">{category}</span>
+                    </>
+                  )}
+                </>
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="shrink-0 text-sm font-semibold text-content underline underline-offset-4 hover:text-content-muted"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
+
+        {firstLoad ? (
+          <ShowcaseGridSkeleton />
+        ) : visible.length === 0 && !showcase.hasMore && !showcase.loading ? (
           <EmptyState
             variant="bare"
-            icon="solar:box-minimalistic-linear"
-            title="No products found"
+            icon={filtering ? "solar:magnifer-linear" : "solar:box-minimalistic-linear"}
+            title={filtering ? "No matching products" : "Nothing here yet"}
             description={
-              searchQuery
-                ? `No matches for "${searchQuery}"`
-                : "This brand hasn't published any products yet."
+              filtering
+                ? "Try a different word, or browse everything this brand has."
+                : `${showcase.brandName || "This brand"} hasn't published any products yet. Check back soon.`
+            }
+            action={
+              filtering ? (
+                <Button variant="secondary" size="md" onClick={clearFilters}>
+                  Show all products
+                </Button>
+              ) : undefined
             }
           />
         ) : (
-          <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {products.map((product) => (
-                <div
-                  key={product.id}
-                  className="group flex flex-col overflow-hidden rounded-card border border-surface-line bg-surface-card transition-colors hover:border-surface-line-strong"
-                >
-                  {/* Image */}
-                  <div className="relative aspect-square bg-surface-inset overflow-hidden">
-                    {product.image_url ? (
-                      <img
-                        src={product.image_url}
-                        alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center h-full text-content-disabled">
-                        <Icon icon="mdi:image-outline" width={36} />
-                      </div>
-                    )}
-                    {product.category && (
-                      <div className="absolute top-2 left-2">
-                        <Badge tone="neutral" className="bg-surface-card/90 backdrop-blur-sm">
-                          {product.category}
-                        </Badge>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Details */}
-                  <div className="p-3 sm:p-4 flex flex-col flex-1">
-                    <h3 className="text-sm sm:text-base font-semibold text-content line-clamp-1">
-                      {product.name}
-                    </h3>
-                    <div className="flex-1">
-                      {product.description && (
-                        <p className="text-sm text-content-muted line-clamp-2 leading-relaxed mt-1">
-                          {product.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-2 pt-3 mt-3 border-t border-surface-line">
-                      {product.model_url ? (
-                        <a
-                          href={product.model_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 flex items-center justify-center gap-1.5 h-10 bg-brand hover:bg-brand-hover text-sm font-semibold text-content-on-brand rounded-full transition-colors"
-                        >
-                          <Icon icon="mdi:cube-scan" width={16} />
-                          View in AR
-                        </a>
-                      ) : (
-                        <div className="flex-1 h-10 flex items-center justify-center bg-surface-inset border border-surface-line text-content-subtle font-semibold text-sm rounded-full">
-                          Processing
-                        </div>
-                      )}
-
-                      {product.qr_code_url && (
-                        <button
-                          onClick={() => setSelectedQR(product.qr_code_url)}
-                          aria-label={`Show QR code for ${product.name}`}
-                          title="Show QR code"
-                          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-surface-line text-content-muted transition-colors hover:border-brand hover:text-brand-text"
-                        >
-                          <Icon icon="mdi:qrcode-scan" width={18} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Infinite Scroll Trigger */}
-            <div
-              id="showcase-load-more"
-              className="h-16 mt-8 flex items-center justify-center"
-            >
-              {loadingMore && (
-                <div className="flex items-center gap-2 text-content-subtle">
-                  <Spinner size="sm" label={null} />
-                  <span className="text-xs font-semibold">Loading more…</span>
-                </div>
-              )}
-              {!hasMore && products.length > 0 && searchQuery === "" && (
-                <div className="flex items-center gap-2 text-content-disabled">
-                  <div className="h-px w-8 bg-surface-line" />
-                  <p className="text-xs font-semibold uppercase tracking-wider">
-                    End of showcase
-                  </p>
-                  <div className="h-px w-8 bg-surface-line" />
-                </div>
-              )}
-            </div>
-          </>
+          // Dim, don't blank, while a new query loads: the old results hold
+          // the layout and the visitor keeps their place.
+          <div
+            className={cn(
+              SHOWCASE_GRID,
+              "transition-opacity duration-150",
+              showcase.loading && "opacity-50",
+            )}
+          >
+            {visible.map((product) => (
+              <ShowcaseProductCard key={product.id} product={product} onShowQR={setQrProduct} />
+            ))}
+          </div>
         )}
+
+        <div ref={sentinel} className="mt-10 flex h-10 items-center justify-center">
+          {showcase.loadingMore && (
+            <span className="flex items-center gap-2 text-sm text-content-subtle">
+              <Spinner size="sm" label={null} />
+              Loading more…
+            </span>
+          )}
+          {!showcase.hasMore && !firstLoad && visible.length > 0 && !filtering && (
+            <span className="flex items-center gap-2 text-sm text-content-subtle">
+              <Icon icon="solar:check-circle-linear" width={16} />
+              You&apos;ve seen everything
+            </span>
+          )}
+        </div>
       </main>
 
-      {/* Minimal Footer */}
-      <footer className="bg-slate-900 text-content-subtle py-8 mt-auto border-t border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 relative">
-              <img
-                src="/assets/icon.png"
-                alt="SnapTap"
-                className="w-full h-full object-contain brightness-0 invert opacity-90"
-              />
-            </div>
-            <div>
-              <span className="text-lg font-bold text-white tracking-tight">
-                SnapTap
-              </span>
-              <p className="text-xs text-content-muted">Experience before you buy</p>
-            </div>
-          </div>
+      <ShowcaseFooter />
 
-          <div className="flex items-center gap-4">
-            <a
-              href="https://www.instagram.com/gosnaptap/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors p-2"
-            >
-              <Icon icon="mdi:instagram" width={20} />
-            </a>
-            <a
-              href="https://www.linkedin.com/company/gosnaptap"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors p-2"
-            >
-              <Icon icon="mdi:linkedin" width={20} />
-            </a>
-            <a
-              href="https://gosnaptap.com"
-              className="ml-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-full transition-colors flex items-center gap-2"
-            >
-              Visit Website <Icon icon="mdi:arrow-right" />
-            </a>
-          </div>
-        </div>
-      </footer>
-
-      {/* QR Code Modal */}
-      <Modal
-        open={!!selectedQR}
-        onCancel={() => setSelectedQR(null)}
-        footer={null}
-        centered
-        width={300}
-        className="[&_.ant-modal-content]:!p-8"
-      >
-        <div className="flex flex-col items-center text-center mt-4">
-          <div className="bg-surface-inset p-4 rounded-brand shadow-card border border-surface-line mb-6">
-            <img
-              src={selectedQR || ""}
-              alt="Scan to View AR"
-              className="w-48 h-48 object-contain mix-blend-multiply"
-            />
-          </div>
-          <h3 className="text-lg font-bold text-content mb-1">Scan to view in AR</h3>
-          <p className="text-sm text-content-muted">
-            Point your phone&apos;s camera at the code
-          </p>
-        </div>
-      </Modal>
-
-      {/* Brand QR Modal */}
-      <Modal
-        open={!!brandQRDataUrl}
-        onCancel={() => setBrandQRDataUrl(null)}
-        footer={null}
-        centered
-        width={340}
-        className="[&_.ant-modal-content]:!p-6 sm:[&_.ant-modal-content]:!p-8"
-      >
-        <div className="flex flex-col items-center text-center mt-2">
-          <div className="bg-white p-2 rounded-brand shadow-card border border-surface-line mb-6 w-full max-w-[240px] aspect-square flex items-center justify-center">
-            {brandQRDataUrl && (
-              <img
-                src={brandQRDataUrl}
-                alt={`${brandName} QR Code`}
-                className="w-full h-full object-contain"
-              />
-            )}
-          </div>
-          <h3 className="text-lg font-bold text-content mb-1">Share showcase</h3>
-          <p className="text-sm text-content-muted mb-6">
-            Scan to browse every product in this showcase
-          </p>
-          <a
-            href={brandQRDataUrl || "#"}
-            download={`${brandName || "Brand"}_Showcase_QR.png`}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3 text-sm font-semibold text-content-on-brand transition-colors hover:bg-brand-hover"
-          >
-            <Icon icon="mdi:download" width={20} />
-            Download QR Code
-          </a>
-        </div>
-      </Modal>
+      <ShareShowcaseModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        url={shareUrl}
+        brandName={showcase.brandName}
+      />
+      <ProductQRModal product={qrProduct} onClose={() => setQrProduct(null)} />
     </div>
   );
 }

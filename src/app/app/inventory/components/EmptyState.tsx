@@ -1,5 +1,12 @@
 import { EmptyState as UIEmptyState } from "@/app/app/components/ui";
 
+interface EmptyStateProps {
+  /** The tab in effect. Anything but "all" means the catalog may not be empty. */
+  status?: "all" | "active" | "inactive";
+  /** The search in effect, if any. */
+  search?: string;
+}
+
 /**
  * The inventory's own copy, wrapping the shared primitive.
  *
@@ -7,8 +14,34 @@ import { EmptyState as UIEmptyState } from "@/app/app/components/ui";
  * wording lives next to the feature it describes — a seller reading this has
  * not opened the iOS app yet, and the sentence is the only place that says
  * scanning is how products get here.
+ *
+ * A filtered view that comes back empty says so instead of "No products yet":
+ * telling a seller with forty products that they have none, because the
+ * Inactive tab happens to be empty, reads as data loss.
  */
-export function EmptyState() {
+export function EmptyState({ status = "all", search = "" }: EmptyStateProps) {
+  if (search) {
+    return (
+      <UIEmptyState
+        icon="solar:magnifer-linear"
+        title="No matching products"
+        description={`Nothing matches “${search}”${status === "all" ? "" : ` in ${status} products`}. Try a different name or category.`}
+      />
+    );
+  }
+  if (status !== "all") {
+    return (
+      <UIEmptyState
+        icon="solar:box-minimalistic-linear"
+        title={`No ${status} products`}
+        description={
+          status === "active"
+            ? "Products you switch on appear here. Customers can only see active products."
+            : "Products you switch off appear here, hidden from customers until you turn them back on."
+        }
+      />
+    );
+  }
   return (
     <UIEmptyState
       icon="solar:box-minimalistic-linear"

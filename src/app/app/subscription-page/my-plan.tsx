@@ -81,12 +81,12 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
   const overAllowance = sub.views_billable > 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-content mb-2">
+        <h2 className="text-title font-semibold text-content">
           Current Subscription
-        </h1>
-        <p className="text-content-muted">
+        </h2>
+        <p className="mt-1 text-sm text-content-muted">
           Overview of your plan, usage, and what you&apos;ll be charged next.
         </p>
       </div>
@@ -236,7 +236,9 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
             <p className="text-sm text-content-subtle">
               {overAllowance
                 ? `${sub.views_billable.toLocaleString()} over — billed on your next charge`
-                : "Resets on the 1st of each month"}
+                : sub.period_end
+                  ? `Resets on ${dayjs(sub.period_end).format("MMM D")}, when your plan renews`
+                  : "Resets when your plan renews"}
             </p>
           </Card>
 

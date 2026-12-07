@@ -198,7 +198,7 @@ export function PaymentMethodCard() {
       <p className="text-[11px] text-content-subtle mt-3">
         {awaitingCard
           ? "Complete the card form in the Safepay tab — this page will update automatically. You can close the Safepay tab once it says \"Card saved successfully\"."
-          : "Your card is stored securely by Safepay. SnapTap charges it automatically on the 1st of each month for your plan and model views."}
+          : "Your card is stored securely by Safepay. SnapTap charges it automatically each time your plan renews: the period ahead, plus any views over last period's allowance."}
       </p>
 
       <Modal

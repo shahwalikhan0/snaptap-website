@@ -262,6 +262,15 @@ const palette = usePalette();                                 // resolved values
 useApplyTheme();                                              // once, in AdminShell — writes the attribute
 ```
 
+`resolved` is what is **on screen**, not what the user prefers: it is `light`
+on every page that does not mount `useApplyTheme()` (marketing, auth, the public
+showcase), and the preference only while a themed shell is mounted. antd and
+`usePalette()` both read it. Before this split they read the preference, so a
+visitor whose OS was dark got dark antd modals and inputs on light public pages
+— a white page with a black share dialog whose heading had vanished.
+`preferred` is the preference resolved against the OS; only `useApplyTheme()`
+uses it.
+
 `preference` is three-way (`light` / `dark` / `system`), not a boolean. A binary
 toggle makes "follow the OS" unreachable the moment the user touches it once;
 with three states, `system` stays a destination and keeps tracking the OS after
@@ -309,8 +318,8 @@ falls back to the light value and looks like a rendering bug.
 
 ```tsx
 import {
-  Button, Input, Textarea, Select, Tabs,      // controls
-  Card, PageHeader,                            // surfaces
+  Button, Input, Textarea, Select, SegmentedControl, // controls
+  Card, PageHeader, tileClasses,               // surfaces
   Badge, Alert, EmptyState, Spinner, Skeleton, // feedback & status
   Avatar,                                      // media
 } from "@/app/app/components/ui";
@@ -424,25 +433,44 @@ label has to sit flush in a rounded-rect slot.
 from server components too. The form primitives and `Button` are client
 components.
 
-### Tabs
+### SegmentedControl
 
 ```tsx
-const TABS: TabItem<StatusFilter>[] = [
-  { id: "all", label: "All" },
-  { id: "active", label: "Active" },
+const TABS: SegmentedItem<StatusFilter>[] = [
+  { id: "all", label: "All", count: 12 },
+  { id: "active", label: "Active", count: 9 },
 ];
-<Tabs items={tabs} value={filter} onChange={setFilter} ariaLabel="Filter by status" />
+<SegmentedControl items={TABS} value={filter} onChange={setFilter} ariaLabel="Filter by status" />
+
+<SegmentedControl kind="options" ariaLabel="Billing interval" value={interval} onChange={setInterval}
+  items={[{ id: "monthly", label: "Monthly" }, { id: "annual", label: "Annual", suffix: <Saving /> }]} />
 ```
 
-Generic over the id type, so `onChange` hands back your union and not `string`.
-`items` take an optional `icon` and `count`; the count renders **on the tab**,
-which is where a number belongs — it labels the thing it counts. Inventory's
-three-card stat strip was deleted for this: three numbers do not earn three
-cards.
+**The one control for picking one of a few options in a row** — section tabs
+(Billing, Manage Profile, Inventory's status filter), the billing interval, the
+rail's theme switch. These were three hand-rolled copies with three different
+track colours, paddings and selected styles; do not write a fourth.
 
-This replaced three separately hand-rolled pill rows that had drifted apart in
-padding, active fill and keyboard behaviour. It renders a `role="tablist"` with
-roving focus, so arrow keys work.
+The look: a `bg-surface-inset` track with a hairline border, and the selected
+segment raised out of it as a `bg-surface-card` thumb with `shadow-card` and
+`text-brand-text`. The thumb slides between segments on a per-instance
+`layoutId`.
+
+| Prop | Values | Default |
+|---|---|---|
+| `kind` | `tabs` (switches a section: `tablist`/`tab`) \| `options` (sets a value: `radiogroup`/`radio`) | `tabs` |
+| `size` | `sm` \| `md` | `md` |
+| `fullWidth` | segments share the container width | `false` |
+| `ready` | `false` draws nothing selected, for a value not yet known (the stored theme) | `true` |
+
+Items take an optional `icon`, `count` (a small pill — the number labels the
+thing it counts, which is why Inventory's three-card stat strip was deleted),
+and `suffix` (any node, e.g. "save $40"). An icon-only item needs `ariaLabel`,
+which also becomes its tooltip. Each segment is a button in the normal tab
+order; there is no arrow-key roving focus yet.
+
+Not for a row of filter chips that scrolls past a handful of options — the
+showcase's categories are `CategoryChips`, a different control.
 
 ### PageHeader
 
@@ -458,6 +486,41 @@ the title changed size as you moved between them.
 Because the header renders the page's only `<h1>`, a screen adopting it must
 drop its own — two elements saying the same words is a duplicate heading to a
 screen reader even when it looks fine.
+
+### Tiles — `tileClasses`, `ProductTile`, `PlanCard`
+
+```tsx
+<button className={cn(tileClasses({ selected, interactive: true }), "p-4")}>…</button>
+```
+
+A tile is a choosable or linkable block in a grid: hairline border, card
+background, `rounded-brand`; selected draws a 2px brand ring instead of the
+border, interactive adds the hover border and the focus ring. `tileClasses`
+is a class builder (like `controlClasses`), not a component, so the element
+stays whatever it semantically is — a `<button>`, a `<Link>`, an `<a>`.
+
+Two components are built on it, and every list of products or plans uses one
+of them rather than its own card:
+
+- **`components/products/ProductTile.tsx`** — image well on top
+  (`aspect-[4/3]`, `object-contain` on `surface-inset`, so cut-out product
+  shots are never cropped; a gallery icon when the image is missing or dead),
+  then name, price in `text-lg font-bold`, and muted meta lines. Slots:
+  `badge` (top-left over the image), `action` (top-right, rendered as a
+  sibling of the link because a button can't nest in an `<a>`),
+  `nameTrailing`, `meta`. The inventory passes everything the brand manages
+  (Live/Inactive, date added, description); the public showcase passes only
+  what a shopper needs (View in AR, price, category, rating). Grids: two
+  columns on a phone in both — `INVENTORY_GRID` and `SHOWCASE_GRID` —
+  rising to four (inventory, beside the rail) and five (showcase).
+  `ProductTileSkeleton` is its loading shape.
+- **`components/plans/PlanCard.tsx`** — name, price per month, and three key
+  facts (product limit, included views, per-view rate). Display mode (the
+  pricing page) shows a "See everything included" link that opens
+  `PlanDetailsModal` instead of growing the card; selectable mode
+  (checkout's "Choose your plan") renders a `<button>` with the selected ring.
+  Read the product limit with `planProductLimit(p)` — the API sends
+  `total_scans`, not `scans`.
 
 ### Skeleton / SkeletonList
 
@@ -540,11 +603,24 @@ Three things the shell settled that are easy to get wrong again:
   320px rail. Two rails side by side and neither reads as primary, so both
   became horizontal pill rows under the page title. A *section's* tabs are
   tabs; the app's destinations are the rail.
-- **The rail is white and the content is tinted** — the inverse of the
-  reference app, which floats a white panel on a tinted page. Our admin screens
-  are grids of white cards, and a white panel behind them erases the card
-  edges. Tinting the content area keeps every existing card readable without
-  redrawing it.
+- **The content is white and the rail is tinted.** This reversed an earlier
+  choice (white rail, grey content). The worry then was that white cards on a
+  white page lose their edges — but cards here are drawn by their border, not
+  by contrast with the page, so they still read; and a white work area gives
+  the content the most contrast while the navigation recedes, which is how
+  Linear, Stripe and Notion lay out the same shell. Mechanically, the shell
+  root carries `.admin-canvas`, which redefines `--s-canvas` to the card value
+  for its subtree, so every admin screen follows without editing it. The rail
+  uses `bg-surface-rail` (neutral-50 light / neutral-925 dark) with its own
+  `surface-rail-hover`, because `card-hover` is the same step as the rail and
+  a hover would vanish.
+- **One frame for every page: `AdminPage`.** Gutter `px-4 pt-8 pb-20
+  sm:px-8 lg:px-12`, column `max-w-7xl`. Pages used to set these themselves —
+  inventory and insights at `max-w-7xl`, product detail, billing and profile
+  at `max-w-5xl` — so on a wide screen the narrower pages sat in a smaller
+  centred column, looked padded out, and their left edge jumped as you moved
+  between pages. Content that reads better narrower (the profile form) caps
+  its own block, left-aligned, inside the frame.
 - **The shell waits for `isInitialized`, not just `isLoggedIn`.** The session
   is read from a cookie in an effect, so on first paint a signed-in user looks
   signed out. Deciding then renders the marketing navbar and swaps it a tick

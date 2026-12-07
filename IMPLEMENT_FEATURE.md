@@ -74,7 +74,7 @@ All features in the codebase now follow this structure:
 | pricing | `pricingApi.ts` | (shared `PlanType`) | Yes | Yes |
 | subscription-page | `paymentApi.ts` | `types.ts` | Yes | Yes |
 | manage-profile | `profileApi.ts` | `types.ts` | Yes | Yes |
-| showcase | — | — | Yes | — |
+| showcase | `showcaseApi.ts` | `types.ts` | Yes | Yes |
 | home | — | — | Yes | Yes |
 | product | — | — | Yes | Yes |
 | docs | — | — | Yes | Yes |
@@ -156,7 +156,7 @@ SnapTap bills in **USD worldwide**. Regional discounts are applied server-side, 
 
 Full reference: **`DESIGN_SYSTEM.md`**. The short version:
 
-- **Use the `ui/` primitives** — `Button`, `Input`, `Textarea`, `Select`, `Tabs`, `Card`, `PageHeader`, `Badge`, `Alert`, `EmptyState`, `Spinner`/`SpinnerBlock`, `Skeleton`/`SkeletonList`, `Avatar` — from `@/app/app/components/ui` instead of hand-rolling a `<button>`, a pill row, a page title or a bordered `<div>`. Every field style lives in one place so controls can't drift apart. Check this list before you write a loading state or an empty state; both already exist.
+- **Use the `ui/` primitives** — `Button`, `Input`, `Textarea`, `Select`, `SegmentedControl`, `Card`, `PageHeader`, `Badge`, `tileClasses`, `Alert`, `EmptyState`, `Spinner`/`SpinnerBlock`, `Skeleton`/`SkeletonList`, `Avatar` — from `@/app/app/components/ui` instead of hand-rolling a `<button>`, a pill row, a page title or a bordered `<div>`. Every field style lives in one place so controls can't drift apart. Check this list before you write a loading state or an empty state; both already exist.
 - **Never write a brand hex literal, an arbitrary radius, or a generic Tailwind shadow.** Use the tokens: `rounded-control`/`rounded-brand`/`rounded-card`, `shadow-card`/`shadow-popover`/`shadow-overlay`, `text-display`. There are currently **zero** hex literals, `rounded-[…]` literals, `border-slate-*` and `shadow-sm/md/lg/xl/2xl` left in `src/`; a new one is a regression.
 - **Colour is three layers — use the third.** Components write role utilities only: `bg-surface-page`, `bg-surface-card`, `bg-surface-inset`, `border-surface-line(-strong)`, `text-content`/`-muted`/`-subtle`/`-placeholder`, `bg-brand`/`text-brand-text`/`bg-brand-subtle`, and the `success`/`warning`/`danger`/`info` triples. **Never reference a `--c-*` primitive outside `globals.css`** — that is the layer that does not change between themes, so anything reaching it will be the wrong colour in dark. The legacy `snaptap-*` and `slate-*` utilities are the marketing pages' vocabulary; do not use them in a new signed-in screen.
 - **For a colour that must be a JS string** (recharts `stroke`/`fill`, antd style props, framer-motion values), call `usePalette()` from `@/app/hooks/ThemeProvider`. Do **not** import the `BRAND`/`SURFACE` constants — they are `@deprecated` and hold the light values, so a chart built on them stays light-blue on a dark page.
@@ -182,19 +182,24 @@ not under the marketing navbar. To add one:
    user should be able to reach directly. The desktop rail and the mobile
    drawer both render that list, so a destination cannot exist in one and not
    the other.
-3. Write the page with **no** `min-h-screen`, **no** `bg-surface-page` and
-   **no** `pt-24`/`pt-28` navbar offset — the shell owns all three. A gutter of
-   `px-4 pt-8 pb-16 sm:px-8 lg:px-12` matches the existing screens.
+3. Wrap the page in `<AdminPage>` (`components/admin/AdminPage.tsx`) and add
+   **no** `min-h-screen`, **no** `bg-surface-page`, **no** `pt-24`/`pt-28`
+   navbar offset and **no** gutter or `max-w-*` of your own — the shell and
+   `AdminPage` own all of them, so every screen shares one left edge and one
+   width. A form that reads better narrower caps its own block
+   (`max-w-3xl`, left-aligned) inside it.
 
 4. Render the title with `<PageHeader>` and **do not add your own `<h1>`** —
    it renders the page's only one, and a section heading repeating the same
-   words is a duplicate heading to a screen reader.
+   words is a duplicate heading to a screen reader. A section inside the page
+   (a tab's panel) titles itself with an `h2` at `text-title font-semibold`,
+   never a second large heading.
 5. If the destination is a public route with its own chrome (like `/app/docs`),
    mark it `external: true` in `ADMIN_NAV_GROUPS`. It then opens in a new tab
    rather than navigating in place and dropping the shell.
 
 Sub-navigation inside a screen is a **horizontal pill row under the page
-title** — use `<Tabs>` — never a second left rail; see
+title** — use `<SegmentedControl>` — never a second left rail; see
 `subscription-component.tsx`. Active state is matched with `startsWith`, so a
 detail route keeps its parent lit.
 

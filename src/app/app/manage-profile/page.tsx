@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { ProfileSection } from "./components/ProfileSection";
 import { BrandSection } from "./components/BrandSection";
-import { Tabs, type TabItem } from "@/app/app/components/ui";
+import { PageHeader, SegmentedControl, type SegmentedItem } from "@/app/app/components/ui";
 import {
   fetchBrandDetail,
   updateProfile,
@@ -23,8 +23,9 @@ import {
 } from "./services/profileApi";
 import { AdminDataType } from "@/app/app/types/admin-data";
 import { BrandDataType } from "@/app/app/types/brand-data";
+import { AdminPage } from "@/app/app/components/admin/AdminPage";
 
-const PROFILE_TABS: TabItem<SectionKey>[] = [
+const PROFILE_TABS: SegmentedItem<SectionKey>[] = [
   { id: "profile", label: "Manage Profile", icon: "mdi:account-box-outline" },
   { id: "brand", label: "Edit Brand Info", icon: "mdi:store-edit-outline" },
 ];
@@ -247,18 +248,14 @@ const ManageProfilePage = () => {
   if (!Admin) return null;
 
   return (
-    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-6">
-          <h1 className="text-heading font-bold text-content">
-            Manage Profile
-          </h1>
-        </div>
+    <>
+      <AdminPage>
+        <PageHeader title="Manage Profile" />
 
         {/* Section tabs, not a second rail — the app rail is the only rail.
             The showcase link moved to the rail's account block, where every
             other outbound destination now lives. */}
-        <Tabs
+        <SegmentedControl
           items={PROFILE_TABS}
           value={activeSection}
           onChange={setActiveSection}
@@ -266,7 +263,9 @@ const ManageProfilePage = () => {
           className="mb-8"
         />
 
-        <div>
+        {/* Forms read best at a line length, not the full frame. Left-aligned,
+            so the page keeps the same left edge as every other one. */}
+        <div className="max-w-3xl">
           <AnimatePresence mode="wait">
             {activeSection === "profile" ? (
               <ProfileSection
@@ -293,7 +292,7 @@ const ManageProfilePage = () => {
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </AdminPage>
 
       <Modal
         title={<span className="text-lg font-bold">Update Profile Image</span>}
@@ -423,7 +422,7 @@ const ManageProfilePage = () => {
           </Form>
         </div>
       </Modal>
-    </div>
+    </>
   );
 };
 

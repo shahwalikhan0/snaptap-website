@@ -3,7 +3,12 @@
 import { Icon } from "@iconify/react";
 
 import type { AdminDataType } from "@/app/app/types/admin-data";
-import { Input, PageHeader, Tabs, type TabItem } from "@/app/app/components/ui";
+import {
+  Input,
+  PageHeader,
+  SegmentedControl,
+  type SegmentedItem,
+} from "@/app/app/components/ui";
 
 type StatusFilter = "all" | "active" | "inactive";
 
@@ -12,11 +17,12 @@ interface InventoryHeaderProps {
   setSearch: (val: string) => void;
   statusFilter: StatusFilter;
   setStatusFilter: (val: StatusFilter) => void;
-  stats: { total: number; active: number; inactive: number };
+  /** Server totals per tab; `null` until they arrive. */
+  counts: Record<StatusFilter, number> | null;
   Admin: AdminDataType | null;
 }
 
-const STATUS_TABS: TabItem<StatusFilter>[] = [
+const STATUS_TABS: SegmentedItem<StatusFilter>[] = [
   { id: "all", label: "All" },
   { id: "active", label: "Active" },
   { id: "inactive", label: "Inactive" },
@@ -27,7 +33,7 @@ export function InventoryHeader({
   setSearch,
   statusFilter,
   setStatusFilter,
-  stats,
+  counts,
   Admin,
 }: InventoryHeaderProps) {
   // Counts live on the tabs rather than in a separate stat strip — three
@@ -35,14 +41,19 @@ export function InventoryHeader({
   // they count.
   const tabs = STATUS_TABS.map((tab) => ({
     ...tab,
-    count: tab.id === "all" ? stats.total : stats[tab.id],
+    count: counts?.[tab.id],
   }));
+  const total = counts?.all;
 
   return (
     <div className="mb-8">
       <PageHeader
         title="Inventory"
-        subtitle={`${stats.total} product${stats.total === 1 ? "" : "s"} in your catalog`}
+        subtitle={
+          total === undefined
+            ? "Your catalog"
+            : `${total} product${total === 1 ? "" : "s"} in your catalog`
+        }
         actions={
           // Stays an <a> with target="_blank": it leaves the app for a public
           // page, and the rail deliberately does not duplicate it.
@@ -61,12 +72,12 @@ export function InventoryHeader({
 
       {/* Control bar: status tabs (left) + search (right) */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <Tabs
+        <SegmentedControl
           items={tabs}
           value={statusFilter}
           onChange={setStatusFilter}
           ariaLabel="Filter products by status"
-          className="w-full md:w-auto"
+          className="self-start"
         />
 
         <div className="w-full md:w-72">

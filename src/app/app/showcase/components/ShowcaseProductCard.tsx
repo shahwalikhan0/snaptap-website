@@ -1,0 +1,95 @@
+"use client";
+
+import { Icon } from "@iconify/react";
+import { cn } from "@/app/utils/cn";
+import { ProductTile } from "@/app/app/components/products/ProductTile";
+import { isModelReady, type ShowcaseProduct } from "../types";
+
+interface ShowcaseProductCardProps {
+  product: ShowcaseProduct;
+  onShowQR: (product: ShowcaseProduct) => void;
+}
+
+/**
+ * A product on the public showcase: the same tile as the brand's inventory,
+ * with only what a shopper needs — whether it opens in AR, the name, the
+ * price, the rating and the category. The description and the brand's own
+ * bookkeeping (live state, date added) stay in the admin.
+ *
+ * The whole tile is the link to the AR viewer. The QR button only shows from
+ * `md` up: it exists so someone browsing on a laptop can hand the product to
+ * their phone, and on the phone itself it would be a QR code pointing at the
+ * screen it's on.
+ */
+export function ShowcaseProductCard({
+  product,
+  onShowQR,
+}: ShowcaseProductCardProps) {
+  const ready = isModelReady(product);
+  const rated = (product.rating_count ?? 0) > 0 && product.rating !== null;
+
+  return (
+    <ProductTile
+      name={product.name}
+      imageUrl={product.image_url}
+      price={product.price}
+      href={ready ? product.model_url : undefined}
+      external
+      ariaLabel={
+        ready
+          ? `View ${product.name} in AR`
+          : `${product.name}, 3D model still being prepared`
+      }
+      badge={
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full bg-surface-card/95 px-2.5 py-1 text-xs font-semibold shadow-card backdrop-blur-sm",
+            ready ? "text-content" : "text-content-muted",
+          )}
+        >
+          {ready ? (
+            <>
+              <Icon icon="solar:box-bold" width={13} className="text-brand-text" />
+              View in AR
+            </>
+          ) : (
+            <>
+              <span className="size-1.5 animate-pulse rounded-full bg-warning motion-reduce:animate-none" />
+              Preparing 3D
+            </>
+          )}
+        </span>
+      }
+      // The rating shares the category's line, not the name's: at five
+      // columns a rating beside the name cut most names to a few letters.
+      meta={
+        (product.category || rated) && (
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-content-muted">{product.category}</p>
+            {rated && (
+              <span className="flex shrink-0 items-center gap-1 text-content">
+                <Icon icon="solar:star-bold" width={13} />
+                {Number(product.rating).toFixed(1)}
+                <span className="text-content-muted">({product.rating_count})</span>
+              </span>
+            )}
+          </div>
+        )
+      }
+      action={
+        ready &&
+        product.qr_code_url && (
+          <button
+            type="button"
+            onClick={() => onShowQR(product)}
+            aria-label={`Show QR code for ${product.name}`}
+            title="Open on your phone"
+            className="hidden size-8 items-center justify-center rounded-full bg-surface-card/95 text-content shadow-card backdrop-blur-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 md:flex"
+          >
+            <Icon icon="solar:qr-code-linear" width={17} />
+          </button>
+        )
+      }
+    />
+  );
+}

@@ -19,6 +19,7 @@ import { ProductDetailCard } from "./components/ProductDetailCard";
 import { EditProductModal } from "./components/EditProductModal";
 import { DeleteConfirmModal } from "./components/DeleteConfirmModal";
 import { QRCodeModal } from "./components/QRCodeModal";
+import { AdminPage } from "@/app/app/components/admin/AdminPage";
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
@@ -192,8 +193,7 @@ export default function ProductDetailsPage() {
   }
 
   return (
-    <div className="w-full px-4 pt-8 pb-16 sm:px-8 lg:px-12">
-      <div className="max-w-5xl mx-auto">
+    <AdminPage>
         <DeleteConfirmModal
           visible={showDeleteConfirm}
           onCancel={() => setShowDeleteConfirm(false)}
@@ -228,7 +228,6 @@ export default function ProductDetailsPage() {
           productName={product?.name || "Product"}
           qrCodeUrl={product?.qr_code_url}
         />
-      </div>
-    </div>
+    </AdminPage>
   );
 }

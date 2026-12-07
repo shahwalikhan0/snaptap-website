@@ -10,7 +10,7 @@ export { Button } from "./Button";
 export { Input, type InputProps } from "./Input";
 export { Textarea, type TextareaProps } from "./Textarea";
 export { Select, type SelectProps, type SelectOption } from "./Select";
-export { Tabs, type TabItem } from "./Tabs";
+export { SegmentedControl, type SegmentedItem } from "./SegmentedControl";
 
 // ── Surfaces ──
 export { Card, CardHeader, CardTitle, CardFooter } from "./Card";
@@ -27,6 +27,7 @@ export { Skeleton, SkeletonList } from "./Skeleton";
 export { Avatar } from "./Avatar";
 
 // ── Shared styling ──
+export { tileClasses } from "./tileStyles";
 export {
   controlClasses,
   labelClasses,

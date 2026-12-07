@@ -146,11 +146,11 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
   if (!plan || !Brand) return null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-content mb-2">Change Your Plan</h1>
-        <p className="text-content-muted">Pick the best plan for your growing business needs.</p>
+        <h2 className="text-title font-semibold text-content">Change Your Plan</h2>
+        <p className="mt-1 text-sm text-content-muted">Pick the best plan for your growing business needs.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
