@@ -1,6 +1,8 @@
 "use client";
 
+import type React from "react";
 import { ReactNode } from "react";
+import Link from "next/link";
 import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/app/utils/cn";
 import { SPRING_DEFAULT, TAP_SCALE } from "@/app/utils/motion";
@@ -106,5 +108,47 @@ export function Button({
       )}
       {children}
     </motion.button>
+  );
+}
+
+/**
+ * A link that looks like a `Button`: same variants, sizes and focus ring.
+ *
+ * For navigation, a link and not a button that calls `router.push`. A link
+ * can be opened in a new tab, is prefetched by Next, and is a link to a
+ * screen reader and a crawler. The marketing pages had a dozen
+ * `<button onClick={() => router.push(...)}>` CTAs for exactly this.
+ */
+export function ButtonLink({
+  href,
+  variant = "primary",
+  size = "lg",
+  fullWidth = false,
+  className,
+  children,
+  ...rest
+}: {
+  href: string;
+  variant?: Variant;
+  size?: Size;
+  fullWidth?: boolean;
+  className?: string;
+  children: ReactNode;
+} & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "className" | "children">) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "relative inline-flex items-center justify-center rounded-full font-semibold transition-colors active:scale-[0.98]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card",
+        VARIANT_CLASSES[variant],
+        SIZE_CLASSES[size],
+        fullWidth && "w-full",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </Link>
   );
 }

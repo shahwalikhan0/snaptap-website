@@ -248,8 +248,8 @@ this repo**, not photographs. They live in
 | File | Exports | Aspect |
 |---|---|---|
 | `primitives.tsx` | `C` (palette), `Scene`, `Phone`, `ArCorners`, `ContactShadow`, `QrCode`, `Chair` | — |
-| `SliderScenes.tsx` | `ScanVisual`, `TapVisual`, `ExperienceVisual` | 4:3, dark (`#020d14`) |
-| `CardScenes.tsx` | `MarketplaceVisual`, `MenuVisual`, `BusinessVisual` (2:1), `RoomVisual` (4:3) | light |
+| `SliderScenes.tsx` | `ScanVisual`, `TapVisual`, `ExperienceVisual` (home page steps; `ScanVisual` also on the product page's Capture) | 4:3, dark (`#020d14`) |
+| `CardScenes.tsx` | `ShowcaseVisual` (product page, Share), `MenuVisual`, `BusinessVisual` (2:1), `RoomVisual` (4:3) | light |
 
 Rules, each one learned from a defect:
 
@@ -258,7 +258,7 @@ Rules, each one learned from a defect:
   unrelated object. `Chair` takes `variant="wire"` for exactly this.
 - **No text inside a picture.** It cannot be translated, selected, searched or
   read aloud, and it does not scale with the type ramp. Labels belong in the
-  DOM beside the scene. (Chrome-bar pills like `MARKETPLACE` are the one
+  DOM beside the scene. (Depicted UI chrome, like a browser bar, is the one
   exception — they are UI being depicted, not prose.)
 - **Match the slot's aspect to the scene's `viewBox`.** `Scene` uses
   `preserveAspectRatio="xMidYMid slice"`, which crops like `object-cover`; a

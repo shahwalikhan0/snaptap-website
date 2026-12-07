@@ -53,10 +53,10 @@ function LightBackdrop() {
   return <rect width={800} height={400} fill={C.slate50} />;
 }
 
-/* ── Marketplace Platform ──────────────────────────────────────────────────
-   A catalog of listings on one side, a customer seeing one of them in their
-   own room on the other — which is the loop the bullet list describes. */
-export function MarketplaceVisual({ className, title }: SceneProps) {
+/* ── Showcase ──────────────────────────────────────────────────────────────
+   A brand's showcase page (every product in one catalog) on one side, a
+   customer seeing one of them in their own room on the other. */
+export function ShowcaseVisual({ className, title }: SceneProps) {
   const id = "mkt";
   return (
     <Scene viewBox="0 0 800 400" title={title} className={className}>

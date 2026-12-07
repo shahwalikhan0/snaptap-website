@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { Button, EmptyState, Spinner } from "@/app/app/components/ui";
@@ -21,6 +21,38 @@ import type { ShowcaseProduct } from "../types";
 
 const SEARCH_DEBOUNCE_MS = 350;
 
+/**
+ * Scrolling loads more on its own up to this many products; past it, a
+ * "Show more" button takes over. Endless loading kept the footer (the brand
+ * link, "Powered by") out of reach and gave no sense of how far the list
+ * goes; NN/g and Baymard both recommend this hybrid for product lists.
+ */
+const AUTO_LOAD_LIMIT = 48;
+
+/** Products with no category, as a section. */
+const OTHER = "Other";
+
+interface Section {
+  key: string;
+  title: string;
+  products: ShowcaseProduct[];
+}
+
+/**
+ * Consecutive runs of one category. The server orders by category, so each
+ * category is one run even when it spans two pages.
+ */
+const toSections = (products: ShowcaseProduct[]): Section[] => {
+  const sections: Section[] = [];
+  for (const p of products) {
+    const title = p.category?.trim() || OTHER;
+    const last = sections[sections.length - 1];
+    if (last && last.title === title) last.products.push(p);
+    else sections.push({ key: `${title}-${sections.length}`, title, products: [p] });
+  }
+  return sections;
+};
+
 export default function ShowcasePage() {
   const params = useParams<{ brandId: string }>();
   const brandId = params?.brandId;
@@ -36,53 +68,45 @@ export default function ShowcasePage() {
     return () => clearTimeout(t);
   }, [search]);
 
-  // The server's search matches name *or* category, so a chip is sent as the
-  // query and the server does the filtering across every page. Typed text
-  // wins when both are set; the exact-category match below then narrows it.
-  const query = debouncedSearch || category || "";
+  // A chip is an exact filter on the server, so it pages correctly; typed
+  // text narrows within it.
+  const query = useMemo(() => ({ search: debouncedSearch, category }), [debouncedSearch, category]);
   const showcase = useShowcaseProducts(brandId, query);
+  const { products, categories, uncategorized } = showcase;
 
-  // Chips come from what has loaded, and only ever grow. Filtering by a
-  // category returns only that category, so deriving the row from the
-  // current products would collapse it to one chip the moment you tap one.
-  const [categories, setCategories] = useState<string[]>([]);
-  useEffect(() => {
-    setCategories((prev) => {
-      const next = new Set(prev);
-      for (const p of showcase.products) if (p.category) next.add(p.category);
-      return next.size === prev.length ? prev : [...next].sort((a, b) => a.localeCompare(b));
-    });
-  }, [showcase.products]);
+  // The catalogue size for the hero and the "All" chip: the category counts
+  // cover the whole showcase whatever the filter.
+  const catalogueSize = useMemo(() => {
+    if (categories.length === 0 && uncategorized === 0) {
+      return !debouncedSearch && !category && !showcase.loading ? showcase.total : null;
+    }
+    return categories.reduce((n, c) => n + c.count, uncategorized);
+  }, [categories, uncategorized, debouncedSearch, category, showcase.loading, showcase.total]);
 
-  // The catalogue size for the hero, captured only from an unfiltered load.
-  const [catalogueSize, setCatalogueSize] = useState<number | null>(null);
-  useEffect(() => {
-    if (query === "" && !showcase.loading && !showcase.error) setCatalogueSize(showcase.total);
-  }, [query, showcase.loading, showcase.error, showcase.total]);
+  // Like a printed menu: one heading per category, but only when there is
+  // more than one and no chip has already narrowed it to one.
+  const sectionCount = categories.length + (uncategorized > 0 ? 1 : 0);
+  const grouped = !category && sectionCount > 1;
+  const sections = useMemo(() => (grouped ? toSections(products) : []), [grouped, products]);
+  const countFor = (title: string) =>
+    title === OTHER ? uncategorized : categories.find((c) => c.name === title)?.count;
 
-  // Server search is a substring match ("Chair" also finds "Armchair" and a
-  // product *named* "Chair cover"), so the chip filter is made exact here.
-  const visible = useMemo(
-    () =>
-      category ? showcase.products.filter((p) => p.category === category) : showcase.products,
-    [showcase.products, category],
-  );
-
-  // Infinite scroll. Re-observing whenever the list changes means a sentinel
-  // that is *still* on screen after a page lands fires again, which is what
-  // keeps loading when an exact-category filter hides most of a page.
+  // Infinite scroll, up to AUTO_LOAD_LIMIT. Re-observing whenever the list
+  // changes means a sentinel that is *still* on screen after a page lands
+  // fires again, so a tall screen fills itself.
   const sentinel = useRef<HTMLDivElement>(null);
   const { loadMore, hasMore, loadingMore } = showcase;
+  const autoLoad = hasMore && products.length < AUTO_LOAD_LIMIT;
   useEffect(() => {
     const el = sentinel.current;
-    if (!el || !hasMore) return;
+    if (!el || !autoLoad) return;
     const io = new IntersectionObserver(
       (entries) => entries[0]?.isIntersecting && loadMore(),
       { rootMargin: "600px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [loadMore, hasMore, loadingMore, visible.length]);
+  }, [loadMore, autoLoad, loadingMore, products.length]);
 
   const firstLoad = showcase.loading && showcase.products.length === 0;
   const shareUrl = absoluteUrl(`/app/showcase/${brandId ?? ""}`);
@@ -106,25 +130,33 @@ export default function ShowcasePage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface-page">
       <ShowcaseHeader
-        brandName={showcase.brandName}
-        loading={firstLoad && !showcase.brandName}
+        brand={showcase.brand}
+        loading={firstLoad && !showcase.brand}
         search={search}
         onSearchChange={setSearch}
         onShare={() => setShareOpen(true)}
       />
 
       <ShowcaseHero
-        brandName={showcase.brandName}
+        brand={showcase.brand}
         productCount={catalogueSize}
-        loading={firstLoad && !showcase.brandName}
+        loading={firstLoad && !showcase.brand}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-8 sm:px-6 lg:px-8">
-        {categories.length > 1 && (
-          <div className="mb-8">
-            <CategoryChips categories={categories} active={category} onChange={setCategory} />
-          </div>
-        )}
+      {categories.length > 1 && (
+        <CategoryChips
+          categories={categories}
+          total={catalogueSize}
+          active={category}
+          onChange={setCategory}
+        />
+      )}
+
+      {/* scroll-mt clears the sticky header (h-16) and the category row. */}
+      <main
+        id="showcase-products"
+        className="mx-auto w-full max-w-7xl flex-1 scroll-mt-32 px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8"
+      >
 
         {filtering && !firstLoad && (
           <div className="mb-6 flex items-center justify-between gap-3">
@@ -133,8 +165,8 @@ export default function ShowcasePage() {
                 "Searching…"
               ) : (
                 <>
-                  <span className="font-semibold text-content">{visible.length}</span>
-                  {showcase.hasMore ? "+" : ""} {visible.length === 1 ? "result" : "results"}
+                  <span className="font-semibold text-content">{showcase.total}</span>{" "}
+                  {showcase.total === 1 ? "result" : "results"}
                   {debouncedSearch && (
                     <>
                       {" "}for <span className="font-semibold text-content">“{debouncedSearch}”</span>
@@ -160,7 +192,7 @@ export default function ShowcasePage() {
 
         {firstLoad ? (
           <ShowcaseGridSkeleton />
-        ) : visible.length === 0 && !showcase.hasMore && !showcase.loading ? (
+        ) : products.length === 0 && !showcase.hasMore && !showcase.loading ? (
           <EmptyState
             variant="bare"
             icon={filtering ? "solar:magnifer-linear" : "solar:box-minimalistic-linear"}
@@ -168,7 +200,7 @@ export default function ShowcasePage() {
             description={
               filtering
                 ? "Try a different word, or browse everything this brand has."
-                : `${showcase.brandName || "This brand"} hasn't published any products yet. Check back soon.`
+                : `${showcase.brand?.name || "This brand"} hasn't published any products yet. Check back soon.`
             }
             action={
               filtering ? (
@@ -183,25 +215,63 @@ export default function ShowcasePage() {
           // the layout and the visitor keeps their place.
           <div
             className={cn(
-              SHOWCASE_GRID,
               "transition-opacity duration-150",
               showcase.loading && "opacity-50",
             )}
           >
-            {visible.map((product) => (
-              <ShowcaseProductCard key={product.id} product={product} onShowQR={setQrProduct} />
-            ))}
+            {grouped ? (
+              sections.map((section, i) => {
+                const count = countFor(section.title);
+                return (
+                  <Fragment key={section.key}>
+                    <h2
+                      className={cn(
+                        "mb-4 flex items-baseline gap-2 text-title font-bold text-content",
+                        i > 0 && "mt-10",
+                      )}
+                    >
+                      {section.title}
+                      {/* The whole category's size; during a search the
+                          section holds only the matches, so it's left off. */}
+                      {!debouncedSearch && count !== undefined && (
+                        <span className="text-sm font-medium text-content-subtle">{count}</span>
+                      )}
+                    </h2>
+                    <div className={SHOWCASE_GRID}>
+                      {section.products.map((product) => (
+                        <ShowcaseProductCard key={product.id} product={product} onShowQR={setQrProduct} />
+                      ))}
+                    </div>
+                  </Fragment>
+                );
+              })
+            ) : (
+              <div className={SHOWCASE_GRID}>
+                {products.map((product) => (
+                  <ShowcaseProductCard key={product.id} product={product} onShowQR={setQrProduct} />
+                ))}
+              </div>
+            )}
           </div>
         )}
 
-        <div ref={sentinel} className="mt-10 flex h-10 items-center justify-center">
-          {showcase.loadingMore && (
+        <div ref={sentinel} className="mt-10 flex min-h-10 flex-col items-center justify-center gap-3">
+          {showcase.loadingMore ? (
             <span className="flex items-center gap-2 text-sm text-content-subtle">
               <Spinner size="sm" label={null} />
               Loading more…
             </span>
-          )}
-          {!showcase.hasMore && !firstLoad && visible.length > 0 && !filtering && (
+          ) : hasMore && !autoLoad && !showcase.loading ? (
+            <>
+              <p className="text-sm text-content-muted" aria-live="polite">
+                Showing {products.length} of {showcase.total}
+              </p>
+              <Button variant="secondary" size="md" onClick={loadMore}>
+                Show more products
+              </Button>
+            </>
+          ) : null}
+          {!hasMore && !firstLoad && products.length > 0 && !filtering && (
             <span className="flex items-center gap-2 text-sm text-content-subtle">
               <Icon icon="solar:check-circle-linear" width={16} />
               You&apos;ve seen everything
@@ -216,7 +286,7 @@ export default function ShowcasePage() {
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         url={shareUrl}
-        brandName={showcase.brandName}
+        brandName={showcase.brand?.name ?? ""}
       />
       <ProductQRModal product={qrProduct} onClose={() => setQrProduct(null)} />
     </div>

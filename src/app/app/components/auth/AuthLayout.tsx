@@ -18,7 +18,7 @@ export interface AuthSwitch {
 }
 
 const POINTS = [
-  { icon: "solar:box-minimalistic-linear", text: "Upload a 3D model and it's ready for AR on iPhone and Android" },
+  { icon: "solar:box-minimalistic-linear", text: "Scan a product with the SnapTap iPhone app and it's ready for AR on iPhone and Android" },
   { icon: "solar:qr-code-linear", text: "Every product gets a QR code and a link you can share anywhere" },
   { icon: "solar:chart-2-linear", text: "See which products customers open, and how often" },
 ];

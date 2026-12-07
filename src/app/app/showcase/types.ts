@@ -18,13 +18,32 @@ export interface ShowcaseProduct {
   rating_count: number | null;
 }
 
+/** What the showcase shows about the brand itself. */
+export interface ShowcaseBrand {
+  name: string;
+  logo_url: string | null;
+  description: string | null;
+}
+
+export interface ShowcaseCategory {
+  name: string;
+  /** Live products in it, across the whole showcase. */
+  count: number;
+}
+
 export interface ShowcasePage {
+  /** Kept for older clients; `brand.name` is the same value. */
   brand_name: string;
+  brand?: ShowcaseBrand;
   products: ShowcaseProduct[];
   total: number;
   hasMore: boolean;
   page: number;
   limit: number;
+  /** Page 1 only: every category, counted over the whole showcase. */
+  categories?: ShowcaseCategory[];
+  /** Page 1 only: live products with no category. */
+  uncategorized?: number;
 }
 
 /** Why the showcase could not be shown, so the page can say something useful. */

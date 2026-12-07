@@ -21,6 +21,7 @@ Companion docs: `IMPLEMENT_FEATURE.md` (feature/folder conventions),
 | `src/app/hooks/MotionProvider.tsx` | App-wide `MotionConfig reducedMotion="user"` |
 | `src/app/app/components/AntdProvider.tsx` | Themes antd from the same tokens |
 | `src/app/app/components/visuals/` | SVG marketing illustrations (home + product) |
+| `src/app/app/components/marketing/` | Marketing page frame shared by home and product: `SectionHeading`, `pageContainer`, `ClosingCtaSection` |
 | `src/app/app/components/admin/` | The signed-in app shell: rail, drawer, nav model |
 
 `src/app/app/components/` holds cross-feature *feature* components (navbar,
@@ -355,6 +356,16 @@ Accepts all `framer-motion` button props. Icons go in `children` (there is no
 (`whileTap`), not release, and settles with a critically damped spring, so it
 stays interruptible if pressed again mid-settle. Includes a `focus-visible` ring.
 
+**Navigating? Use `ButtonLink`.** Same variants, sizes and focus ring, rendered
+as a Next `<Link>`, so it opens in a new tab, prefetches, and is a link to a
+screen reader and a crawler. A `<Button onClick={() => router.push(…)}>` is
+none of those.
+
+```tsx
+<ButtonLink href="/app/sign-up">Start free trial</ButtonLink>
+<ButtonLink href="/app/pricing" variant="secondary">See pricing</ButtonLink>
+```
+
 For an outline-destructive button (antd's `danger` without `type="primary"`),
 use `variant="secondary"` + `className="border-red-300 text-red-600 hover:bg-red-50"`
 — `cn()` makes that override reliable.
@@ -537,7 +548,8 @@ of them rather than its own card:
   sibling of the link because a button can't nest in an `<a>`),
   `nameTrailing`, `meta`. The inventory passes everything the brand manages
   (Live/Inactive, date added, description); the public showcase passes only
-  what a shopper needs (View in AR, price, category, rating). Grids: two
+  what a shopper needs (View in AR, price, a two-line description, rating;
+  the category is the section heading). Grids: two
   columns on a phone in both — `INVENTORY_GRID` and `SHOWCASE_GRID` —
   rising to four (inventory, beside the rail) and five (showcase).
   `ProductTileSkeleton` is its loading shape.
@@ -861,13 +873,152 @@ floating bar.
   holds the links, plus "Sign in" below `sm`. Nothing appears in both. Esc,
   an outside click and choosing a link all close it.
 
+### Home page
+
+`src/app/app/home/components/`, rendered by `main-screen.tsx`. One story told
+once, in the order a visitor asks it:
+
+| Section | Answers | File |
+|---|---|---|
+| Hero | What is it, and what do I do? | `HeroSection` |
+| Three steps | How does it work? | `StepsSection` (`#how-it-works`) |
+| Use cases | Is it for me? | `UseCasesSection` |
+| Features | What exactly do I get? | `FeaturesSection` |
+| Try it | Can I see it working? | `TrySection` (`#try`) |
+| FAQ | What about…? | `FaqSection` |
+| Closing CTA | Start | `ClosingCtaSection` |
+
+Every section opens with `SectionHeading` (eyebrow, title, one sentence) and
+sits in `pageContainer` (`max-w-6xl`), so they read as one page. Both, and
+`ClosingCtaSection`, live in `components/marketing/` because the product page
+uses them too. What the
+research behind it found, and what changed:
+
+- **The headline names the outcome.** "Let customers see your products in
+  their own space." It was "SnapTap: The Ultimate AR Product Viewer", a
+  category claim, with the description marked up as an `<h2>`. Landing-page
+  audits consistently find outcome headlines beat category claims.
+- **One primary action, everywhere: Start free trial.** The second option is
+  always the lower-commitment one, "Try it on your phone" (jumps to the QR
+  code) or "See pricing". The old page had Start as Seller, Learn More,
+  Explore as a Customer and Start as a Seller again.
+- **Each fact once.** Seven sections each restated the feature list. QR codes,
+  embedding and analytics were described three times, and there were two
+  "how it works" sections (four steps, then three). The page went from about
+  8,900px to about 4,700px on desktop.
+- **No scroll-pinned slider.** Snap · Tap · Experience held the screen for 3.6
+  viewport heights while swapping text. NN/g's scrolljacking research found
+  that reading inside a hijacked scroll is the worst case for usability. Now
+  it's three cards using the same scenes.
+- **Only true claims.** The old copy promised "QR scans, session durations and
+  conversion attribution… in real time" (Insights counts AR views per
+  product), "upload a model" (capture is the iPhone app's LiDAR scan), and
+  carried four "(coming soon)" items. Check a claim against the product
+  before adding it. No client logos: `components/client.tsx` (unused) holds
+  Google / Netflix / Zara marks. Show a logo only for a real, consenting
+  customer.
+- **The demo is a call to action.** The QR code moved from the bottom of the
+  page to its own section, linked from the hero. On a touch screen
+  (`pointer-coarse:`) the QR code and the hero's "Try it on your phone" are
+  hidden, since you can't scan your own phone, and the copy points to the
+  model's own AR button instead.
+- **No prices on the home page.** They live on `/app/pricing`, which reads
+  them from the server; the FAQ links there.
+- **Light, on role tokens.** The two `#020d14` bands with grid overlays and
+  glows are gone. The only coloured block is the closing CTA (`bg-brand`).
+
+### Product page
+
+`src/app/app/product/`. The home page answers "what is it, and is it for
+me?"; this page answers "what exactly do I get?". So it follows the product
+the way a product moves through SnapTap, and it doesn't repeat the home
+page's use cases or FAQ.
+
+| Section | Answers | File |
+|---|---|---|
+| Hero + tour | What is this page, and where is the part I care about? | `ProductHero` (four anchor cards) |
+| Capture | How do products get in? | `CaptureSection` (`#capture`) |
+| Manage | What do I run it from? | `ManageSection` (`#manage`) |
+| Share | How does it reach customers? | `ShareSection` (`#share`) |
+| Your customers | What do they see, on which device? | `CustomerSection` (`#customers`) |
+| What you need | Can I use it? | `RequirementsSection` |
+| Pricing | What does it cost? | `PricingOverview` (`#pricing`, plans from the API) |
+| Closing CTA | Start | `ClosingCtaSection` |
+
+Capture and Manage use `FeatureSplit`: heading plus three points on one side,
+a picture on the other, zig-zagging from `lg` up with the picture always
+second on a phone. `page.tsx` is a server component and exports the page's
+`metadata`; only `CustomerSection` (the model viewer) and `PricingOverview`
+(the plans fetch) are client components.
+
+What the research found (product pages should orient, show fit and prove,
+from buyer questions, not a feature dump), and what changed:
+
+- **A tour, not a second home page.** The old page had its own 5-step "how it
+  works", a 4-step "for customers", three use cases and a nine-card feature
+  grid. Most of it restated the home page. Each section now covers one stage,
+  and the hero's anchor cards let a visitor jump to the one they came for.
+- **Claims checked against the code.** Removed: the "SnapTap marketplace"
+  use case (no marketplace exists in the app or the API), "notifies you the
+  moment your product is live" (no such notification), "< 5 min scan to AR"
+  (never measured), "reduces returns" for restaurant dishes, and the "(coming
+  soon)" cards. Added what was real but unmentioned: the **showcase page**
+  (`/app/showcase/[brandId]`, every live product with category filters and its
+  own QR code), hiding a product, and what a computer does with the link.
+- **Requirements stated plainly.** iPhone 12 Pro or a later Pro model (Object
+  Capture needs LiDAR and an A14), iOS 18 (the app's deployment target), and
+  for customers an iPhone or an Android phone with Google Play Services for
+  AR. Update `RequirementsSection` if either changes.
+- **A dashboard sketch with no numbers.** `ManageSection` draws the inventory
+  with the real `Badge` ("Live" / "Inactive") and bars instead of figures, so
+  it can't be read as a performance claim.
+- **Same building blocks as home.** `SectionHeading`, `pageContainer`,
+  `ButtonLink`, role tokens. The three `#020d14` bands, the grid overlays and
+  the hand-rolled `rounded-full` buttons are gone, and so is the framer
+  fade-in on every card.
+
+### Public showcase — `/app/showcase/[brandId]`
+
+The one page a brand's **customers** see, mostly opened from a QR code on a
+phone and read like a menu. No marketing chrome; the brand is the subject.
+
+| Part | What it does |
+|---|---|
+| `ShowcaseHeader` | Sticky, fixed `h-16`: logo, search (the widest thing in the bar), Share. The brand name shows from `lg`; below that the logo stands for it. |
+| `ShowcaseHero` | The store's header: `BrandMark` (the brand's real logo, whole, on white; initials on the brand fill if it has none), name, the brand's own description clamped to two lines with "More" only when the clamp hides text, then the product count. |
+| `CategoryChips` | Sticky at `top-16`, under the header. Every category with its count, from the server, so the row is complete before the pages load. A chip is an exact server-side filter. |
+| Product list | With more than one category and no chip selected, one `h2` heading per category, in the server's order (category, then newest; uncategorized last as "Other"). The cards carry a two-line description and no category, which the heading already says. |
+| Loading | Infinite scroll up to 48 products, then "Showing 48 of N" and a **Show more products** button, so the footer stays reachable. |
+| `[brandId]/layout.tsx` | `generateMetadata`: the tab title and the link preview carry the brand's name, description and logo. |
+
+Why, briefly:
+
+- **Products in the first screen.** The decorative cover band was 112px on a
+  phone, above a 2-line hero. QR-menu guidance consistently puts content and
+  speed first; the band went, and the first product row now starts in the
+  first phone screen.
+- **Category access always in reach.** QR-menu guidance recommends visible,
+  sticky category navigation over a long scroll; the counts tell a
+  section of two from a section of forty before the tap.
+- **A menu reads in sections.** Restaurant menus and food-ordering apps group
+  by section, so the list does too, and the server orders by category so a
+  section stays together across pages.
+- **Descriptions are shown, short.** A dish's ingredients or a chair's
+  material is what a shopper decides on. Baymard: keep list-item text tightly
+  controlled, so two lines, clamped.
+- **Hybrid loading.** NN/g: endless scrolling hides the footer and suits feeds
+  better than finding a particular item. Baymard found auto-load followed by
+  a "Load more" button worked best for product lists.
+- **The brand's identity, not ours.** Brands upload a logo at sign-up; the
+  page used to show their initials. "Powered by SnapTap" stays one quiet line.
+
 ### Illustrations
 
 The marketing pages draw themselves with SVG scenes in
 `src/app/app/components/visuals/`, not photographs — `primitives.tsx` holds
 the shared parts (`Scene`, `Phone`, `Chair`, `QrCode`, `ArCorners`,
 `ContactShadow`, and the `C` palette), `SliderScenes.tsx` the dark 4:3 scenes
-for the home slider, `CardScenes.tsx` the light 2:1 and 4:3 card scenes.
+for the home page's three steps, `CardScenes.tsx` the light 2:1 and 4:3 card scenes.
 
 They are part of the design system because they use its colours and because
 they follow one rule that overrides visual preference: **never put text inside

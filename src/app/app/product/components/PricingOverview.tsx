@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 import { PlanCard } from "@/app/app/components/plans/PlanCard";
-import { Badge, Skeleton } from "@/app/app/components/ui";
+import { Badge, ButtonLink, Skeleton } from "@/app/app/components/ui";
+import { SectionHeading, pageContainer } from "@/app/app/components/marketing/SectionHeading";
 import type { PlanType } from "@/app/app/types/plan";
 import { fetchPlans } from "@/app/app/pricing/services/pricingApi";
 import { CUSTOM_MIN_PRODUCTS } from "@/app/app/pricing/components/CustomPlanSizer";
@@ -43,51 +43,37 @@ export function PricingOverview() {
   }, []);
 
   return (
-    <section className="bg-surface-inset px-4 py-16 sm:px-6 sm:py-24 md:px-12">
-      <div className="mx-auto max-w-5xl text-center">
-        <span className="mb-3 inline-block text-sm font-bold uppercase tracking-widest text-brand-text">
-          Pricing at a glance
-        </span>
-        <h2 className="mb-4 text-heading font-extrabold text-content">
-          Plans that grow with you
-        </h2>
-        <p className="mx-auto mb-12 max-w-2xl text-base text-content-muted sm:text-lg">
-          Each plan sets how many products you can list and includes a monthly
-          allowance of AR views. Views beyond it are billed per view, so you
-          pay for what your customers actually use.
-        </p>
+    <section id="pricing" className="scroll-mt-24 border-y border-surface-line bg-surface-inset py-20 sm:py-24">
+      <div className={pageContainer}>
+        <SectionHeading eyebrow="Pricing" title="Pay for the products you list and the views they get.">
+          Each plan sets how many products you can keep live and includes a
+          monthly allowance of AR views; views beyond it are billed per view.
+          Every plan starts with a 7-day free trial, no card required.
+        </SectionHeading>
 
         {!failed && (
-          <div className="mb-10 grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
+          <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-3">
             {plans === null
-              ? Array.from({ length: 3 }, (_, i) => (
-                  <Skeleton key={i} className="h-44 rounded-brand" />
-                ))
+              ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-44 rounded-card" />)
               : plans.map((plan) => (
                   <PlanCard
                     key={plan.id}
                     plan={plan}
-                    badge={
-                      plan.id === POPULAR_PLAN_ID ? (
-                        <Badge tone="info">Most popular</Badge>
-                      ) : undefined
-                    }
+                    badge={plan.id === POPULAR_PLAN_ID ? <Badge tone="info">Most popular</Badge> : undefined}
                     className={plan.id === POPULAR_PLAN_ID ? "border-brand" : undefined}
                   />
                 ))}
           </div>
         )}
 
-        <p className="mb-6 text-sm text-content-muted">
-          Need more? The <strong>Custom plan</strong> lets you set your own
-          product limit ({CUSTOM_MIN_PRODUCTS}+).
-        </p>
-        <Link
-          href="/app/pricing"
-          className="inline-flex rounded-full bg-brand px-10 py-3.5 font-bold text-content-on-brand transition-colors hover:bg-brand-hover"
-        >
-          See full pricing details
-        </Link>
+        <div className="mt-8 text-center">
+          <p className="text-sm text-content-muted">
+            Need more? The Custom plan lets you set your own product limit ({CUSTOM_MIN_PRODUCTS}+).
+          </p>
+          <ButtonLink href="/app/pricing" variant="secondary" className="mt-5">
+            See full pricing
+          </ButtonLink>
+        </div>
       </div>
     </section>
   );

@@ -2,11 +2,23 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { fetchShowcasePage } from "../services/showcaseApi";
-import type { ShowcaseErrorKind, ShowcaseProduct } from "../types";
+import { fetchShowcasePage, type ShowcaseQuery } from "../services/showcaseApi";
+import type {
+  ShowcaseBrand,
+  ShowcaseCategory,
+  ShowcaseErrorKind,
+  ShowcaseProduct,
+} from "../types";
 
 interface ShowcaseState {
-  brandName: string;
+  brand: ShowcaseBrand | null;
+  /**
+   * Every category, counted over the whole showcase. The server sends it
+   * with each first page whatever the filter, so it never shrinks to the one
+   * chip that's selected.
+   */
+  categories: ShowcaseCategory[];
+  uncategorized: number;
   products: ShowcaseProduct[];
   /** Matches for the current query, as the server counts them. */
   total: number;
@@ -19,7 +31,9 @@ interface ShowcaseState {
 }
 
 const INITIAL: ShowcaseState = {
-  brandName: "",
+  brand: null,
+  categories: [],
+  uncategorized: 0,
   products: [],
   total: 0,
   page: 0,
@@ -45,7 +59,7 @@ export interface UseShowcaseProducts extends ShowcaseState {
 }
 
 /**
- * Paginated showcase products for one brand and one search string.
+ * Paginated showcase products for one brand and one query.
  *
  * Every request carries an id, and a response is dropped unless it belongs to
  * the latest request. Without that, typing "chair" and then clearing the box
@@ -54,7 +68,7 @@ export interface UseShowcaseProducts extends ShowcaseState {
  */
 export const useShowcaseProducts = (
   brandId: string | undefined,
-  search: string,
+  { search, category }: ShowcaseQuery,
 ): UseShowcaseProducts => {
   const [state, setState] = useState<ShowcaseState>(INITIAL);
   const requestId = useRef(0);
@@ -70,10 +84,12 @@ export const useShowcaseProducts = (
           : { ...s, loadingMore: true },
       );
       try {
-        const data = await fetchShowcasePage(brandId, page, search);
+        const data = await fetchShowcasePage(brandId, page, { search, category });
         if (id !== requestId.current) return;
         setState((s) => ({
-          brandName: data.brand_name || s.brandName,
+          brand: data.brand ?? (data.brand_name ? { name: data.brand_name, logo_url: null, description: null } : s.brand),
+          categories: data.categories ?? s.categories,
+          uncategorized: data.uncategorized ?? s.uncategorized,
           products: page === 1 ? data.products : [...s.products, ...data.products],
           total: data.total ?? 0,
           page,
@@ -95,7 +111,7 @@ export const useShowcaseProducts = (
         }));
       }
     },
-    [brandId, search],
+    [brandId, search, category],
   );
 
   useEffect(() => {

@@ -1,80 +1,94 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { Avatar, Skeleton } from "@/app/app/components/ui";
+import { Skeleton } from "@/app/app/components/ui";
+import type { ShowcaseBrand } from "../types";
+import { BrandMark } from "./BrandMark";
 
 interface ShowcaseHeroProps {
-  brandName: string;
+  brand: ShowcaseBrand | null;
   /** Products in the whole showcase, not in the current filter. */
   productCount: number | null;
   loading: boolean;
 }
 
 /**
- * The store header: a cover band with the brand's mark overlapping its lower
- * edge, then the name in display type.
+ * The store's header: the brand's own logo, name and description, then what
+ * to do here.
  *
- * Brands have no cover photo or logo field yet, so the band is a soft brand
- * wash and the mark is the Avatar's initials. When a logo field lands, pass
- * it to `Avatar src` — the layout already has the slot.
+ * It used to open with a decorative cover band, 112px on a phone and 160px on
+ * a laptop, and show initials although brands have a logo. Most visitors land
+ * here from a QR code on a phone, so the band pushed the first products below
+ * the fold for decoration. Now the logo and the brand's own words do the
+ * identity, and products start in the first screen.
  */
-export function ShowcaseHero({
-  brandName,
-  productCount,
-  loading,
-}: ShowcaseHeroProps) {
-  return (
-    <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-      <div
-        aria-hidden
-        className="relative h-28 overflow-hidden rounded-card bg-brand-subtle sm:h-40"
-      >
-        <div className="absolute -left-10 -top-16 size-72 rounded-full bg-brand/30 blur-3xl" />
-        <div className="absolute -bottom-20 right-10 size-72 rounded-full bg-info/25 blur-3xl" />
-        {/* Dot grid. A gradient stop can't take a utility, so this reads the
-            --s-* role directly — still theme-aware, unlike a --c-* primitive. */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,var(--s-brand-line)_1px,transparent_0)] [background-size:22px_22px] opacity-60" />
-      </div>
+export function ShowcaseHero({ brand, productCount, loading }: ShowcaseHeroProps) {
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const description = brand?.description?.trim() || "";
 
-      {/* `relative` so the avatar paints above the (positioned) cover band
-          it overlaps; a static element always paints underneath one. */}
-      <div className="relative -mt-10 px-1 sm:-mt-12 sm:px-6">
-        {loading ? (
-          <Skeleton circle className="size-20 ring-4 ring-surface-page" />
+  // "More" only when the clamp is actually hiding text, which depends on the
+  // width: the same description is one line on a laptop and four on a phone.
+  useLayoutEffect(() => {
+    const el = descriptionRef.current;
+    if (!el || expanded) return;
+    const measure = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [description, expanded]);
+
+  return (
+    <section className="border-b border-surface-line bg-surface-card">
+      <div className="mx-auto flex w-full max-w-7xl items-start gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8 lg:px-8">
+        {loading || !brand ? (
+          <Skeleton className="size-14 shrink-0 rounded-brand sm:size-20" />
         ) : (
-          // Initials on the brand fill rather than the Avatar's grey default:
-          // at this size a grey disc reads as "no picture", where a filled
-          // mark reads as the store's identity.
-          <Avatar
-            name={brandName}
-            size="xl"
-            className="border-transparent bg-brand text-2xl text-content-on-brand ring-4 ring-surface-page"
-          />
+          <BrandMark brand={brand} className="size-14 text-lg sm:size-20 sm:text-2xl" />
         )}
 
-        <div className="mt-3">
-          {loading ? (
+        <div className="min-w-0 flex-1">
+          {loading || !brand ? (
             <>
-              <Skeleton className="h-9 w-56" />
+              <Skeleton className="h-8 w-48" />
               <Skeleton className="mt-3 h-4 w-72 max-w-full" />
             </>
           ) : (
             <>
-              <h1 className="text-heading font-bold text-content">
-                {brandName}
-              </h1>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-content-muted">
+              <h1 className="text-title font-bold text-content sm:text-heading">{brand.name}</h1>
+              {description && (
+                <div className="mt-1.5 max-w-2xl text-sm leading-relaxed text-content-muted sm:text-base">
+                  <p ref={descriptionRef} className={expanded ? undefined : "line-clamp-2"}>
+                    {description}
+                  </p>
+                  {(overflows || expanded) && (
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((v) => !v)}
+                      aria-expanded={expanded}
+                      className="mt-1 text-sm font-semibold text-content underline underline-offset-4 hover:text-content-muted"
+                    >
+                      {expanded ? "Less" : "More"}
+                    </button>
+                  )}
+                </div>
+              )}
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-content-muted">
                 {productCount !== null && (
                   <>
                     <span className="font-medium text-content">
                       {productCount} {productCount === 1 ? "product" : "products"}
                     </span>
-                    {/* The separator only makes sense on one line; on a
-                        phone the tagline wraps onto its own row instead. */}
+                    {/* On one line only; on a phone the hint wraps to its own row. */}
                     <span aria-hidden className="hidden sm:inline">·</span>
                   </>
                 )}
                 <span className="inline-flex basis-full items-center gap-1.5 sm:basis-auto">
                   <Icon icon="solar:box-linear" width={16} className="text-brand-text" />
-                  Tap any product to see it in your space
+                  Tap a product to see it in your space
                 </span>
               </p>
             </>

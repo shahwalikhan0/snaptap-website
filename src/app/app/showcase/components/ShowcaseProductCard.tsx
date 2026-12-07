@@ -13,8 +13,15 @@ interface ShowcaseProductCardProps {
 /**
  * A product on the public showcase: the same tile as the brand's inventory,
  * with only what a shopper needs — whether it opens in AR, the name, the
- * price, the rating and the category. The description and the brand's own
- * bookkeeping (live state, date added) stay in the admin.
+ * price, two lines of description and the rating. The brand's own
+ * bookkeeping (live state, date added) stays in the admin. The category is
+ * left off: the section heading or the selected chip already says it.
+ *
+ * The description is there because this page is read as a menu: a dish's
+ * ingredients or a chair's material is what a shopper decides on, and it was
+ * returned by the API but never shown. Two lines, clamped, so a long one
+ * can't make one tile tower over its row (Baymard: keep list-item text
+ * tightly controlled).
  *
  * The whole tile is the link to the AR viewer. The QR button only shows from
  * `md` up: it exists so someone browsing on a laptop can hand the product to
@@ -27,6 +34,7 @@ export function ShowcaseProductCard({
 }: ShowcaseProductCardProps) {
   const ready = isModelReady(product);
   const rated = (product.rating_count ?? 0) > 0 && product.rating !== null;
+  const description = product.description?.trim();
 
   return (
     <ProductTile
@@ -63,17 +71,19 @@ export function ShowcaseProductCard({
       // The rating shares the category's line, not the name's: at five
       // columns a rating beside the name cut most names to a few letters.
       meta={
-        (product.category || rated) && (
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-content-muted">{product.category}</p>
+        (description || rated) && (
+          <>
+            {description && (
+              <p className="line-clamp-2 leading-snug text-content-muted">{description}</p>
+            )}
             {rated && (
-              <span className="flex shrink-0 items-center gap-1 text-content">
+              <p className="mt-1.5 flex items-center gap-1 text-content">
                 <Icon icon="solar:star-bold" width={13} />
                 {Number(product.rating).toFixed(1)}
                 <span className="text-content-muted">({product.rating_count})</span>
-              </span>
+              </p>
             )}
-          </div>
+          </>
         )
       }
       action={
