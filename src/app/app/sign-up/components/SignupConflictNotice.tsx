@@ -26,7 +26,7 @@ export interface SignupConflictNoticeProps {
 }
 
 const linkClass =
-  "font-black text-snaptap-blue-dark hover:text-snaptap-blue-deep underline underline-offset-4 transition-colors";
+  "font-bold text-snaptap-blue-dark hover:text-snaptap-blue-deep underline underline-offset-4 transition-colors";
 
 /**
  * Panel shown when `POST /brand/create` returns 409 for an email that is
@@ -51,7 +51,7 @@ export const SignupConflictNotice = ({
       role="alert"
       className={`mb-8 rounded-brand border p-5 ${
         verified
-          ? "border-slate-200 bg-slate-50"
+          ? "border-surface-line bg-surface-inset"
           : "border-amber-200 bg-amber-50"
       }`}
     >
@@ -66,7 +66,7 @@ export const SignupConflictNotice = ({
         <div className="flex-1">
           {verified ? (
             <>
-              <p className="font-black text-[#2e2e2e] text-sm mb-1">
+              <p className="font-bold text-[#2e2e2e] text-sm mb-1">
                 You already have an account
               </p>
               <p className="text-[#555555] text-sm leading-relaxed">
@@ -85,7 +85,7 @@ export const SignupConflictNotice = ({
             </>
           ) : (
             <>
-              <p className="font-black text-[#2e2e2e] text-sm mb-1">
+              <p className="font-bold text-[#2e2e2e] text-sm mb-1">
                 {variant === "unverified-resent"
                   ? "We've sent a new verification link"
                   : "A verification link is already on its way"}
@@ -125,7 +125,7 @@ export const SignupConflictNotice = ({
                   type="button"
                   onClick={onResend}
                   disabled={resending || isCoolingDown}
-                  className="rounded-brand bg-snaptap-blue-dark px-4 py-2 text-xs font-black uppercase tracking-wider text-white transition-all active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed"
+                  className="rounded-full bg-snaptap-blue-dark px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-snaptap-blue-deep active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed"
                 >
                   {isCoolingDown
                     ? `Resend in ${secondsLeft}s`
@@ -147,7 +147,7 @@ export const SignupConflictNotice = ({
           <button
             type="button"
             onClick={onDismiss}
-            className="mt-4 block text-xs font-bold uppercase tracking-wider text-[#888888] hover:text-[#555555] transition-colors"
+            className="mt-4 block text-xs font-semibold text-[#888888] hover:text-[#555555] transition-colors"
           >
             Dismiss
           </button>

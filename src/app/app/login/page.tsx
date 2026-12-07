@@ -225,10 +225,10 @@ const LoginPage = () => {
         <div className="absolute top-0 right-0 w-64 h-64 bg-snaptap-blue-dark/5 rounded-full blur-3xl -mr-32 -mt-32 md:hidden" />
 
         <div className="w-full max-w-[440px] z-10">
-          <div className="bg-white p-8 md:p-10 rounded-[12px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100">
+          <div className="bg-white p-8 md:p-10 rounded-card shadow-card border border-surface-line">
             {/* Mobile Logo / Branding */}
             <div className="flex flex-col items-center mb-8">
-              <div className="w-16 h-16 rounded-[12px] bg-gradient-to-br from-snaptap-blue-dark to-snaptap-blue flex items-center justify-center mb-6 shadow-lg shadow-snaptap-blue-dark/20 group transition-transform duration-500 hover:rotate-6">
+              <div className="w-16 h-16 rounded-brand bg-gradient-to-br from-snaptap-blue-dark to-snaptap-blue flex items-center justify-center mb-6 group transition-transform duration-500 hover:rotate-6">
                 <Icon
                   icon="mdi:shield-key-outline"
                   className="text-white group-hover:scale-110 transition-transform"
@@ -237,7 +237,7 @@ const LoginPage = () => {
               </div>
               <Title
                 level={2}
-                className="!mb-2 !text-[#2e2e2e] !font-black !text-3xl tracking-tight"
+                className="!mb-2 !text-[#2e2e2e] !font-bold !text-3xl tracking-tight"
               >
                 Business Login
               </Title>
@@ -269,28 +269,23 @@ const LoginPage = () => {
               <Form.Item
                 name="username"
                 label={
-                  <div className="flex items-center justify-between w-full">
-                    <span className="font-bold text-[#2e2e2e] text-sm uppercase tracking-wider">
-                      Username or Email
-                    </span>
-                    <span className="text-[10px] text-[#888888] font-bold uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded">
-                      Identity
-                    </span>
-                  </div>
+                  <span className="font-semibold text-slate-700 text-sm">
+                    Username or Email
+                  </span>
                 }
                 rules={[{ required: true, message: "Username or email is required" }]}
               >
                 <Input
                   prefix={<UserOutlined className="text-[#888888] mr-2" />}
                   placeholder="snaptap_official or you@company.com"
-                  className="h-13 rounded-brand border-slate-200 focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium text-[#2e2e2e] placeholder:text-slate-300"
+                  className="h-13 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium text-[#2e2e2e] placeholder:text-slate-300"
                 />
               </Form.Item>
 
               <Form.Item
                 name="password"
                 label={
-                  <span className="font-bold text-[#2e2e2e] text-sm uppercase tracking-wider">
+                  <span className="font-semibold text-slate-700 text-sm">
                     Password
                   </span>
                 }
@@ -300,14 +295,14 @@ const LoginPage = () => {
                 <Input.Password
                   prefix={<LockOutlined className="text-[#888888] mr-2" />}
                   placeholder="••••••••••••"
-                  className="h-13 rounded-brand border-slate-200 focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium text-[#2e2e2e] placeholder:text-slate-300"
+                  className="h-13 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium text-[#2e2e2e] placeholder:text-slate-300"
                 />
               </Form.Item>
               <div className="flex justify-end mb-6">
                 <button
                   type="button"
                   onClick={() => router.push("/app/forgot-password")}
-                  className="text-[11px] font-bold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors uppercase tracking-wider underline-offset-4 hover:underline"
+                  className="text-xs font-semibold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors underline-offset-4 hover:underline"
                 >
                   Forgot Password?
                 </button>
@@ -319,7 +314,7 @@ const LoginPage = () => {
                   htmlType="submit"
                   loading={loading}
                   block
-                  className="h-13 rounded-brand font-bold font-black text-base shadow-xl shadow-snaptap-blue-dark/25 transition-all active:scale-[0.98] !text-white flex items-center justify-center gap-2 group"
+                  className="h-13 rounded-full font-bold text-base transition-all active:scale-[0.98] !text-white flex items-center justify-center gap-2 group"
                 >
                   Sign In to Dashboard
                   <Icon
@@ -330,12 +325,12 @@ const LoginPage = () => {
               </Form.Item>
             </Form>
 
-            <div className="text-center pt-8 border-t border-slate-100">
+            <div className="text-center pt-8 border-t border-surface-line">
               <p className="text-[#555555] font-medium text-sm">
                 New to the platform?{" "}
                 <button
                   onClick={() => router.push("/app/sign-up")}
-                  className="font-black text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors ml-1 decoration-skip-ink hover:underline underline-offset-4"
+                  className="font-bold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors ml-1 decoration-skip-ink hover:underline underline-offset-4"
                 >
                   Create Business Account
                 </button>

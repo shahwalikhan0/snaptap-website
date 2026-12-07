@@ -37,10 +37,10 @@ export default function VerifyEmail() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full text-center">
+      <div className="bg-white p-8 rounded-brand shadow-card max-w-md w-full text-center">
         {status === 'loading' && (
           <div>
-            <div className="animate-spin rounded-brand h-16 w-16 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-16 w-16 border-2 border-surface-line border-t-snaptap-blue-dark mx-auto mb-4"></div>
             <p className="text-gray-700 text-lg">Verifying your email...</p>
           </div>
         )}
@@ -69,7 +69,7 @@ export default function VerifyEmail() {
             <p className="text-gray-700 mb-6">{message}</p>
             <button 
               onClick={() => router.push('/app/login')} 
-              className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+              className="px-6 py-2 bg-indigo-600 text-white rounded-brand hover:bg-indigo-700 transition-colors"
             >
               Go to Login
             </button>

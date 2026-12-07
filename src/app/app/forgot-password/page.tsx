@@ -66,7 +66,7 @@ const ForgotPasswordPage = () => {
               width={56}
             />
           </div>
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
             Forgot your password?
           </h1>
           <p className="text-slate-600 text-lg">
@@ -118,7 +118,7 @@ const ForgotPasswordPage = () => {
                 prefix={<MailOutlined className="text-slate-400 mr-2" />}
                 placeholder="you@example.com"
                 onChange={() => emailError && setEmailError("")}
-                className={`h-12 rounded-brand border-slate-200 hover:border-snaptap-blue-dark/50 focus:border-snaptap-blue-dark ${
+                className={`h-12 rounded-control border-surface-line-strong hover:border-snaptap-blue-dark/50 focus:border-snaptap-blue-dark ${
                   emailError ? "!border-red-400" : ""
                 }`}
               />
@@ -135,14 +135,14 @@ const ForgotPasswordPage = () => {
                 htmlType="submit"
                 loading={loading}
                 block
-                className="h-12 rounded-brand font-bold text-base shadow-lg shadow-snaptap-blue-dark/20 transition-all active:scale-95 !text-white"
+                className="h-12 rounded-full font-bold text-base transition-all active:scale-95 !text-white"
               >
                 Send Reset Code
               </Button>
             </Form.Item>
           </Form>
 
-          <div className="mt-8 text-center pt-8 border-t border-slate-100">
+          <div className="mt-8 text-center pt-8 border-t border-surface-line">
             <p className="text-slate-500">
               Remember your password?{" "}
               <button

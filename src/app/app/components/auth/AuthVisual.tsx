@@ -36,7 +36,7 @@ export function AuthVisual({
       </div>
 
       <div className="text-center z-10 max-w-md">
-        <h1 className="text-4xl md:text-5xl font-black text-[#2e2e2e] mb-6 tracking-tight leading-tight">
+        <h1 className="text-4xl md:text-5xl font-bold text-[#2e2e2e] mb-6 tracking-tight leading-tight">
           {title}
         </h1>
         <p className="text-[#555555] text-lg md:text-xl font-medium leading-relaxed opacity-90">

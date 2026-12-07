@@ -61,11 +61,11 @@ export default function ReactivatePage() {
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 items-center justify-center p-6 w-full">
 
-      <div className="max-w-lg w-full bg-white p-8 md:p-12 rounded-brand shadow-xl text-center">
+      <div className="max-w-lg w-full bg-white p-8 md:p-12 rounded-brand shadow-card-hover text-center">
         <Result
           status={isPendingDeletion ? "warning" : "error"}
           title={
-            <span className="text-2xl font-black text-slate-800">
+            <span className="text-2xl font-bold text-slate-800">
               {isPendingDeletion
                 ? "Account Pending Deletion"
                 : "Account Deactivated"}

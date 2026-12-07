@@ -155,7 +155,7 @@ const VerifyOtpStep = ({
               width={56}
             />
           </div>
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
             Check your inbox
           </h1>
           <p className="text-slate-600 text-lg">
@@ -170,11 +170,11 @@ const VerifyOtpStep = ({
         <div className="w-full max-w-[400px]">
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-8">
-            <div className="flex items-center justify-center w-7 h-7 rounded-brand bg-snaptap-blue-dark text-white text-xs font-bold">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-snaptap-blue-dark text-white text-xs font-bold">
               1
             </div>
             <div className="h-px flex-1 bg-slate-200" />
-            <div className="flex items-center justify-center w-7 h-7 rounded-brand bg-slate-200 text-slate-400 text-xs font-bold">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-400 text-xs font-bold">
               2
             </div>
           </div>
@@ -217,7 +217,7 @@ const VerifyOtpStep = ({
                   value={digit}
                   onChange={(e) => handleOtpChange(index, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                  className="w-12 h-14 text-center text-xl font-bold border-2 rounded-brand border-slate-200 focus:border-snaptap-blue-dark focus:outline-none transition-colors text-slate-900"
+                  className="w-12 h-14 text-center text-xl font-bold border-2 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:outline-none transition-colors text-slate-900"
                   style={{ caretColor: BRAND.blueDark }}
                 />
               ))}
@@ -232,12 +232,12 @@ const VerifyOtpStep = ({
             loading={loading}
             block
             onClick={handleVerify}
-            className="h-12 rounded-brand font-bold text-base shadow-lg shadow-snaptap-blue-dark/20 transition-all active:scale-95 !text-white"
+            className="h-12 rounded-full font-bold text-base transition-all active:scale-95 !text-white"
           >
             Verify Code
           </Button>
 
-          <div className="mt-8 text-center pt-8 border-t border-slate-100">
+          <div className="mt-8 text-center pt-8 border-t border-surface-line">
             <p className="text-slate-500">
               Didn&apos;t receive a code?{" "}
               <button
@@ -313,7 +313,7 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
           <div className="flex items-center justify-center w-28 h-28 rounded-brand bg-snaptap-blue-dark/10 mx-auto mb-8">
             <Icon icon="mdi:lock-reset" className="text-snaptap-blue-dark" width={56} />
           </div>
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
             Set new password
           </h1>
           <p className="text-slate-600 text-lg">
@@ -327,11 +327,11 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
         <div className="w-full max-w-[400px]">
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-8">
-            <div className="flex items-center justify-center w-7 h-7 rounded-brand bg-green-500 text-white text-xs font-bold">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-green-500 text-white text-xs font-bold">
               ✓
             </div>
             <div className="h-px flex-1 bg-snaptap-blue-dark" />
-            <div className="flex items-center justify-center w-7 h-7 rounded-brand bg-snaptap-blue-dark text-white text-xs font-bold">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-snaptap-blue-dark text-white text-xs font-bold">
               2
             </div>
           </div>
@@ -374,7 +374,7 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
               <Input.Password
                 prefix={<LockOutlined className="text-slate-400 mr-2" />}
                 placeholder="••••••••"
-                className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+                className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
               />
             </Form.Item>
 
@@ -401,7 +401,7 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
               <Input.Password
                 prefix={<LockOutlined className="text-slate-400 mr-2" />}
                 placeholder="••••••••"
-                className="h-12 rounded-brand border-slate-200 focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
+                className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
               />
             </Form.Item>
 
@@ -411,7 +411,7 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
                 htmlType="submit"
                 loading={loading}
                 block
-                className="h-12 rounded-brand font-bold text-base shadow-lg shadow-snaptap-blue-dark/20 transition-all active:scale-95 !text-white"
+                className="h-12 rounded-full font-bold text-base transition-all active:scale-95 !text-white"
               >
                 Reset Password
               </Button>

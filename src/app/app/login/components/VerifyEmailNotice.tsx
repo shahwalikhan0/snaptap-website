@@ -44,7 +44,7 @@ export const VerifyEmailNotice = ({
         width={22}
       />
       <div className="flex-1">
-        <p className="font-black text-[#2e2e2e] text-sm mb-1">
+        <p className="font-bold text-[#2e2e2e] text-sm mb-1">
           Verify your email to sign in
         </p>
         <p className="text-[#555555] text-sm leading-relaxed">
@@ -69,7 +69,7 @@ export const VerifyEmailNotice = ({
             type="button"
             onClick={onResend}
             disabled={resending || isCoolingDown}
-            className="rounded-brand bg-snaptap-blue-dark px-4 py-2 text-xs font-black uppercase tracking-wider text-white transition-all active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed"
+            className="rounded-full bg-snaptap-blue-dark px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-snaptap-blue-deep active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed"
           >
             {isCoolingDown
               ? `Resend in ${secondsLeft}s`
@@ -80,7 +80,7 @@ export const VerifyEmailNotice = ({
           <button
             type="button"
             onClick={onDismiss}
-            className="text-xs font-bold uppercase tracking-wider text-[#888888] hover:text-[#555555] transition-colors"
+            className="text-xs font-semibold text-[#888888] hover:text-[#555555] transition-colors"
           >
             Dismiss
           </button>
