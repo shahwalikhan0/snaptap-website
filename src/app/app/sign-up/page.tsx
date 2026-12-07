@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { Form, Input, Button, Typography, Upload, Select } from "antd";
+import Link from "next/link";
+import { Form, Input, Upload, Select } from "antd";
 import {
   createBrandAccount,
   resendVerificationLink,
@@ -15,37 +16,23 @@ import {
 } from "./components/SignupConflictNotice";
 import { useResendCooldown } from "@/app/hooks/useResendCooldown";
 import { readCooldown } from "@/app/utils/resend";
-import {
-  UserOutlined,
-  LockOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  InboxOutlined,
-  EnvironmentOutlined,
-  GlobalOutlined,
-  AppstoreOutlined,
-} from "@ant-design/icons";
 import { RcFile } from "antd/es/upload/interface";
 import { SignUpFormValues } from "./types";
 import { toast } from "react-toastify";
-import dynamic from "next/dynamic";
 import { CATEGORIES } from "@/app/constants/categories";
 import { COUNTRIES } from "@/app/constants/countries";
-import { LEGAL_BUSINESS_NAME } from "@/app/utils/site";
 import { Icon } from "@iconify/react";
-
-const ModelViewer = dynamic(() => import("../components/ModelViewerWrapper"), {
-  ssr: false,
-});
-import { AuthVisual } from "../components/auth/AuthVisual";
-
-const { Title, Text } = Typography;
+import { Button } from "@/app/app/components/ui";
+import { AuthHeading, AuthLayout } from "../components/auth/AuthLayout";
 
 const SignUpPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm<SignUpFormValues>();
   const router = useRouter();
   const [image, setImage] = useState<RcFile | null>(null);
+  const [showMore, setShowMore] = useState(false);
+  /** Set once the account exists and a verification link was mailed. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   // ── Email-collision state (409 from POST /brand/create) ───────────────────
   const [conflictVariant, setConflictVariant] =
@@ -135,14 +122,10 @@ const SignUpPage: React.FC = () => {
 
       // Check if email verification is required
       if (responseData.requiresVerification) {
-        toast.success(
-          responseData.message ||
-            "Account created! Please check your email to verify your account.",
-          {
-            autoClose: 8000, // Keep visible longer
-          },
-        );
-        // Don't redirect - let user read message and check email
+        // A link just went out, so the resend button starts cooling down.
+        setSentTo(values.email);
+        start();
+        window.scrollTo({ top: 0 });
       } else {
         toast.success("Signup successful! Redirecting to login...");
         setTimeout(() => {
@@ -222,349 +205,291 @@ const SignUpPage: React.FC = () => {
     }
   };
 
-  return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC]">
+  const resendFromSentScreen = async () => {
+    if (!sentTo || resending || isCoolingDown) return;
+    setResending(true);
+    try {
+      await resendVerificationLink(sentTo);
+      start();
+      toast.success("A new verification link is on its way.");
+    } catch (err: unknown) {
+      const cooldown = readCooldown(err);
+      if (cooldown.isCooldown) {
+        start(cooldown.retryAfterSeconds ?? undefined);
+        toast.info(
+          cooldown.message ||
+            "A link was sent very recently. Check your inbox and spam folder.",
+        );
+      } else {
+        toast.error("Could not resend the link. Please try again.");
+      }
+    } finally {
+      setResending(false);
+    }
+  };
 
-      {/* LEFT SIDE - Branding */}
-      <AuthVisual
-        title="Start Your Journey"
-        subtitle="Join hundreds of brands using SnapTap to revolutionize their product visualization."
-        isLogin={false}
-      >
-        <ModelViewer />
-      </AuthVisual>
+  const switchTo = { prompt: "Already have an account?", label: "Sign in", href: "/app/login" };
 
-      {/* RIGHT SIDE - Form */}
-      <div className="flex-1 flex items-start justify-center p-6 md:p-12 overflow-y-auto pt-12 md:pt-16 scrollbar-hide">
-        <div className="w-full max-w-[650px] z-10">
-          <div className="bg-white p-8 md:p-12 rounded-card shadow-card border border-surface-line mb-12">
-            <div className="mb-10 text-left">
-              <div className="inline-block px-3 py-1 bg-snaptap-blue-dark/10 text-snaptap-blue-dark text-[10px] font-bold uppercase tracking-[0.2em] rounded-full mb-4">
-                Partner Registration
-              </div>
-              <Title
-                level={2}
-                className="!mb-3 !text-[#2e2e2e] !font-bold !text-3xl md:text-4xl tracking-tight"
-              >
-                Create Business Account
-              </Title>
-              <Text className="text-[#555555] text-base font-medium">
-                Enter your professional details to get started with SnapTap.
-              </Text>
-            </div>
-
-            {conflictVariant && (
-              <SignupConflictNotice
-                variant={conflictVariant}
-                email={conflictEmail}
-                serverMessage={conflictMessage}
-                resending={resending}
-                isCoolingDown={isCoolingDown}
-                secondsLeft={secondsLeft}
-                onResend={handleResendVerification}
-                onDismiss={clearConflict}
-              />
-            )}
-
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={handleSignUp}
-              requiredMark={false}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1"
-            >
-              <Form.Item
-                name="username"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Username
-                  </span>
-                }
-                rules={[
-                  { required: true, message: "Required" },
-                  { pattern: /^[^\s]+$/, message: "No spaces" },
-                  // Mirrors the server rule (utils/username.js). Login accepts
-                  // a username OR an email, so a username shaped like an
-                  // address would collide with somebody else's account.
-                  { pattern: /^[^@]*$/, message: 'Cannot contain "@"' },
-                ]}
-                getValueFromEvent={(e) =>
-                  e.target.value.replace(/\s/g, "").toLowerCase()
-                }
-                className="sm:col-span-1"
-              >
-                <Input
-                  prefix={<UserOutlined className="text-[#888888] mr-2" />}
-                  placeholder="brand_id"
-                  className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="name"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Brand Name
-                  </span>
-                }
-                rules={[{ required: true, message: "Required" }]}
-                className="sm:col-span-1"
-              >
-                <Input
-                  prefix={<AppstoreOutlined className="text-[#888888] mr-2" />}
-                  placeholder="SnapTap Inc."
-                  className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="email"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Email Address
-                  </span>
-                }
-                rules={[
-                  { required: true, message: "Required" },
-                  { type: "email", message: "Invalid email" },
-                ]}
-                className="sm:col-span-2"
-              >
-                <Input
-                  prefix={<MailOutlined className="text-[#888888] mr-2" />}
-                  placeholder="contact@yourbrand.com"
-                  className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="phone"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Phone Number
-                  </span>
-                }
-                rules={[
-                  { required: true, message: "Required" },
-                  {
-                    validator: (_, value) =>
-                      !value || validatePhone(value)
-                        ? Promise.resolve()
-                        : Promise.reject("Invalid phone"),
-                  },
-                ]}
-                className="sm:col-span-1"
-              >
-                <Input
-                  prefix={<PhoneOutlined className="text-[#888888] mr-2" />}
-                  placeholder="+1 (555) 000-0000"
-                  className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="password"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Security Pin / Pass
-                  </span>
-                }
-                rules={[
-                  { required: true, message: "Password is required" },
-                  { min: 6, message: "Min 6 chars" },
-                ]}
-                className="sm:col-span-1"
-              >
-                <Input.Password
-                  prefix={<LockOutlined className="text-[#888888] mr-2" />}
-                  placeholder="••••••••••••"
-                  className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="country"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Country
-                  </span>
-                }
-                rules={[{ required: true, message: "Required" }]}
-                className="sm:col-span-1"
-              >
-                <Select
-                  showSearch
-                  placeholder="Select your country"
-                  optionFilterProp="children"
-                  className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-control [&_.ant-select-selector]:!border-surface-line-strong [&_.ant-select-selection-item]:!leading-[46px]"
-                >
-                  {COUNTRIES.map((c) => (
-                    <Select.Option key={c.code} value={c.code}>
-                      {c.name}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="location"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    HQ Location
-                  </span>
-                }
-                className="sm:col-span-1"
-              >
-                <Input
-                  prefix={
-                    <EnvironmentOutlined className="text-[#888888] mr-2" />
-                  }
-                  placeholder="New York, NY"
-                  className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="website_url"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Digital Hub / Website
-                  </span>
-                }
-                className="sm:col-span-1"
-              >
-                <Input
-                  prefix={<GlobalOutlined className="text-[#888888] mr-2" />}
-                  placeholder="www.yourbrand.com"
-                  className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="category"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Business Sector
-                  </span>
-                }
-                className="sm:col-span-2"
-              >
-                <Select
-                  placeholder="Select industry sector"
-                  size="large"
-                  allowClear
-                  className="rounded-brand border-surface-line hover:border-snaptap-blue-dark/50 transition-all font-medium"
-                >
-                  {CATEGORIES.map((category) => (
-                    <Select.Option key={category} value={category}>
-                      {category}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="profileImage"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Brand Mark / Logo
-                  </span>
-                }
-                className="sm:col-span-2 mt-2"
-              >
-                <Upload.Dragger
-                  name="files"
-                  multiple={false}
-                  maxCount={1}
-                  accept=".png,.jpg,.jpeg,.webp"
-                  className="!rounded-brand !bg-surface-inset/50 border-dashed border-2 !border-surface-line hover:!border-snaptap-blue-dark/30 transition-all group"
-                  beforeUpload={(file) => {
-                    setImage(file);
-                    return false;
-                  }}
-                  onRemove={() => setImage(null)}
-                >
-                  <div className="py-6">
-                    <div className="mx-auto w-12 h-12 rounded-full bg-white shadow-card flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      <InboxOutlined className="text-snaptap-blue-dark text-xl" />
-                    </div>
-                    <p className="ant-upload-text text-[#2e2e2e] font-bold text-sm">
-                      Upload Brand Asset
-                    </p>
-                    <p className="ant-upload-hint text-[#888888] text-xs mt-1">
-                      Drag and drop your high-res logo (PNG, JPG, max 5MB)
-                    </p>
-                  </div>
-                </Upload.Dragger>
-              </Form.Item>
-
-              <Form.Item className="sm:col-span-2 mt-8 !mb-0">
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  loading={loading}
-                  block
-                  className="h-14 rounded-control font-bold text-lg transition-all active:scale-[0.98] !text-white flex items-center justify-center gap-3 group"
-                >
-                  Create Partner Account
-                  <Icon
-                    icon="mdi:chevron-right"
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </Button>
-              </Form.Item>
-
-              {/* Policy consent. Gateway review expects the terms a buyer is
-                  agreeing to be reachable from the point of sign-up, not only
-                  from the footer. */}
-              <Form.Item className="sm:col-span-2 !mb-0">
-                <p className="text-center text-xs text-[#888888] leading-relaxed">
-                  By creating an account you agree to our{" "}
-                  <a
-                    href="/navigations/terms"
-                    className="text-snaptap-blue-dark font-semibold hover:underline"
-                  >
-                    Terms &amp; Conditions
-                  </a>
-                  ,{" "}
-                  <a
-                    href="/navigations/privacy"
-                    className="text-snaptap-blue-dark font-semibold hover:underline"
-                  >
-                    Privacy Policy
-                  </a>{" "}
-                  and{" "}
-                  <a
-                    href="/navigations/refunds"
-                    className="text-snaptap-blue-dark font-semibold hover:underline"
-                  >
-                    Refund &amp; Cancellation Policy
-                  </a>
-                  .
-                </p>
-              </Form.Item>
-            </Form>
-
-            <div className="mt-10 text-center pt-10 border-t border-surface-line">
-              <p className="text-[#555555] font-medium">
-                Already part of the ecosystem?{" "}
-                <button
-                  onClick={() => router.push("/app/login")}
-                  className="font-bold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors ml-1 underline-offset-4 hover:underline"
-                >
-                  Sign In to Dashboard
-                </button>
-              </p>
-            </div>
-          </div>
-
-          <p className="text-center text-[#888888] text-[10px] font-bold uppercase tracking-[0.3em] mb-12">
-            © {new Date().getFullYear()} {LEGAL_BUSINESS_NAME} • ALL RIGHTS
-            RESERVED
-          </p>
+  // After a successful sign-up that needs verification. This used to be a
+  // toast over the still-filled form, which looked like nothing had happened
+  // and invited a second submit.
+  if (sentTo) {
+    return (
+      <AuthLayout switchTo={switchTo}>
+        <div className="mb-6 flex size-12 items-center justify-center rounded-brand bg-brand-subtle text-brand-text">
+          <Icon icon="solar:letter-linear" width={24} />
         </div>
-      </div>
-    </div>
+        <AuthHeading title="Check your email">
+          We sent a verification link to{" "}
+          <span className="font-medium text-content">{sentTo}</span>. Open it to
+          activate your account, then sign in.
+        </AuthHeading>
+        <div className="space-y-3">
+          <Link
+            href="/app/login"
+            className="flex w-full items-center justify-center rounded-full bg-brand px-6 py-3 text-[15px] font-semibold text-content-on-brand transition-colors hover:bg-brand-hover"
+          >
+            Go to sign in
+          </Link>
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={resendFromSentScreen}
+            loading={resending}
+            disabled={isCoolingDown}
+          >
+            {isCoolingDown ? `Resend link in ${secondsLeft}s` : "Resend link"}
+          </Button>
+        </div>
+        <p className="mt-6 text-sm text-content-muted">
+          Nothing there? Check your spam folder, or{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setSentTo(null);
+              reset();
+            }}
+            className="font-medium text-brand-text hover:underline underline-offset-4"
+          >
+            use a different email
+          </button>
+          .
+        </p>
+      </AuthLayout>
+    );
+  }
+
+  return (
+    <AuthLayout switchTo={switchTo}>
+      <AuthHeading title="Start your free trial">
+        7 days free, no card required. Set up your brand in under a minute.
+      </AuthHeading>
+
+      {conflictVariant && (
+        <SignupConflictNotice
+          variant={conflictVariant}
+          email={conflictEmail}
+          serverMessage={conflictMessage}
+          resending={resending}
+          isCoolingDown={isCoolingDown}
+          secondsLeft={secondsLeft}
+          onResend={handleResendVerification}
+          onDismiss={clearConflict}
+        />
+      )}
+
+      <Form
+        form={form}
+        name="signup"
+        layout="vertical"
+        onFinish={handleSignUp}
+        requiredMark={false}
+      >
+        <Form.Item
+          name="name"
+          label="Brand name"
+          rules={[{ required: true, message: "Enter your brand's name." }]}
+        >
+          <Input size="large" autoComplete="organization" autoFocus />
+        </Form.Item>
+
+        <Form.Item
+          name="username"
+          label="Username"
+          extra="You can sign in with this or your email."
+          rules={[
+            { required: true, message: "Choose a username." },
+            { pattern: /^[^\s]+$/, message: "Usernames can't contain spaces." },
+            // Mirrors the server rule (utils/username.js). Login accepts
+            // a username OR an email, so a username shaped like an
+            // address would collide with somebody else's account.
+            { pattern: /^[^@]*$/, message: 'Usernames can\'t contain "@".' },
+          ]}
+          getValueFromEvent={(e) =>
+            e.target.value.replace(/\s/g, "").toLowerCase()
+          }
+        >
+          <Input
+            size="large"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+        </Form.Item>
+
+        <Form.Item
+          name="email"
+          label="Work email"
+          rules={[
+            { required: true, message: "Enter your email." },
+            { type: "email", message: "That doesn't look like an email address." },
+          ]}
+        >
+          <Input size="large" type="email" autoComplete="email" spellCheck={false} />
+        </Form.Item>
+
+        <Form.Item
+          name="password"
+          label="Password"
+          extra="At least 6 characters."
+          rules={[
+            { required: true, message: "Choose a password." },
+            { min: 6, message: "Use at least 6 characters." },
+          ]}
+        >
+          <Input.Password size="large" autoComplete="new-password" />
+        </Form.Item>
+
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          <Form.Item
+            name="phone"
+            label="Phone"
+            extra="Needed for billing."
+            rules={[
+              { required: true, message: "Enter a phone number." },
+              {
+                validator: (_, value) =>
+                  !value || validatePhone(value)
+                    ? Promise.resolve()
+                    : Promise.reject("Use 10–14 digits, with + for a country code."),
+              },
+            ]}
+          >
+            <Input size="large" type="tel" inputMode="tel" autoComplete="tel" />
+          </Form.Item>
+
+          <Form.Item
+            name="country"
+            label="Country"
+            extra="Sets the prices you see."
+            rules={[{ required: true, message: "Choose your country." }]}
+          >
+            <Select
+              showSearch
+              size="large"
+              placeholder="Select"
+              optionFilterProp="children"
+            >
+              {COUNTRIES.map((c) => (
+                <Select.Option key={c.code} value={c.code}>
+                  {c.name}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </div>
+
+        {/* Optional details, deferred. All four can be set later in Manage
+            Profile, and every field shown up front is one more reason to
+            leave before the account exists. Hidden with CSS rather than
+            unmounted so anything typed survives a collapse. */}
+        <button
+          type="button"
+          aria-expanded={showMore}
+          aria-controls="signup-more"
+          onClick={() => setShowMore((v) => !v)}
+          className="mb-4 flex w-full items-center justify-between rounded-control py-1 text-sm font-medium text-content-muted hover:text-content"
+        >
+          Add website, category and logo
+          <span className="flex items-center gap-1 text-xs font-normal text-content-subtle">
+            Optional
+            <Icon
+              icon="solar:alt-arrow-down-linear"
+              width={16}
+              className={showMore ? "rotate-180 transition-transform" : "transition-transform"}
+            />
+          </span>
+        </button>
+        <div id="signup-more" hidden={!showMore}>
+          <Form.Item name="website_url" label="Website">
+            <Input size="large" autoComplete="url" placeholder="yourbrand.com" spellCheck={false} />
+          </Form.Item>
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            <Form.Item name="category" label="Category">
+              <Select size="large" placeholder="Select" allowClear>
+                {CATEGORIES.map((category) => (
+                  <Select.Option key={category} value={category}>
+                    {category}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+            <Form.Item name="location" label="Headquarters">
+              <Input size="large" placeholder="City" autoComplete="address-level2" />
+            </Form.Item>
+          </div>
+          {/* Not bound to the form: the file is held in `image` state, and a bound
+              Upload gets antd's `value` prop, which it doesn't accept. */}
+          <Form.Item label="Logo" extra="PNG, JPG or WebP. Square works best.">
+            <Upload
+              maxCount={1}
+              accept=".png,.jpg,.jpeg,.webp"
+              beforeUpload={(file) => {
+                setImage(file);
+                return false;
+              }}
+              onRemove={() => setImage(null)}
+            >
+              <Button type="button" variant="secondary" size="sm">
+                <Icon icon="solar:upload-linear" width={16} />
+                Choose file
+              </Button>
+            </Upload>
+          </Form.Item>
+        </div>
+
+        <Button type="submit" fullWidth loading={loading} className="mt-2">
+          Create account
+        </Button>
+
+        {/* Policy consent. Gateway review expects the terms a buyer is
+            agreeing to be reachable from the point of sign-up, not only
+            from the footer. */}
+        <p className="mt-4 text-center text-xs leading-relaxed text-content-subtle">
+          By creating an account you agree to our{" "}
+          <Link href="/navigations/terms" className="underline underline-offset-2 hover:text-content-muted">
+            Terms
+          </Link>
+          ,{" "}
+          <Link href="/navigations/privacy" className="underline underline-offset-2 hover:text-content-muted">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/navigations/refunds" className="underline underline-offset-2 hover:text-content-muted">
+            Refund &amp; Cancellation Policy
+          </Link>
+          .
+        </p>
+      </Form>
+
+      <p className="mt-8 text-center text-sm text-content-muted">
+        Already have an account?{" "}
+        <Link href="/app/login" className="font-medium text-brand-text hover:underline underline-offset-4">
+          Sign in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

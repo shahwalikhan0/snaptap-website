@@ -3,12 +3,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { Form, Input, Button, Typography } from "antd";
-import { UserOutlined, LockOutlined } from "@ant-design/icons";
+import Link from "next/link";
+import { Form, Input } from "antd";
 import { useAdmin } from "../../hooks/useAdminContext";
 import { toast } from "react-toastify";
-import dynamic from "next/dynamic";
-import { Icon } from "@iconify/react";
 import {
   loginBrand,
   fetchBrandDetail,
@@ -21,12 +19,8 @@ import { VerifyEmailNotice } from "./components/VerifyEmailNotice";
 import { useResendCooldown } from "@/app/hooks/useResendCooldown";
 import { readCooldown } from "@/app/utils/resend";
 
-const ModelViewer = dynamic(() => import("../components/ModelViewerWrapper"), {
-  ssr: false,
-});
-import { AuthVisual } from "../components/auth/AuthVisual";
-
-const { Title, Text } = Typography;
+import { AuthHeading, AuthLayout } from "../components/auth/AuthLayout";
+import { Button } from "@/app/app/components/ui";
 
 // Keyed by billing_status. Module level so it is not rebuilt per login.
 const GATE_MESSAGES: Record<string, string> = {
@@ -208,138 +202,79 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F8FAFC]">
+    <AuthLayout
+      switchTo={{ prompt: "New to SnapTap?", label: "Start free trial", href: "/app/sign-up" }}
+    >
+      <AuthHeading title="Sign in to SnapTap">
+        Welcome back. Pick up where you left off with your products.
+      </AuthHeading>
 
-      {/* LEFT SIDE - Branding & 3D Visual */}
-      <AuthVisual
-        title="Welcome Back"
-        subtitle="Access your premium 3D inventory and manage your brand's digital presence."
-        isLogin={true}
+      {unverifiedIdentifier && (
+        <VerifyEmailNotice
+          identifier={unverifiedIdentifier}
+          sentMessage={resendMessage}
+          cooldownMessage={cooldownMessage}
+          resending={resending}
+          isCoolingDown={isCoolingDown}
+          secondsLeft={secondsLeft}
+          onResend={handleResendVerification}
+          onDismiss={dismissVerificationNotice}
+        />
+      )}
+
+      <Form
+        form={form}
+        name="login"
+        layout="vertical"
+        onFinish={handleLogin}
+        requiredMark={false}
       >
-        <ModelViewer />
-      </AuthVisual>
+        <Form.Item
+          name="username"
+          label="Email or username"
+          rules={[{ required: true, message: "Enter your email or username." }]}
+        >
+          <Input
+            size="large"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus
+          />
+        </Form.Item>
 
-      {/* RIGHT SIDE - Form */}
-      <div className="flex-1 flex items-start justify-center p-6 md:p-12 pt-16 md:pt-24 relative overflow-hidden">
-        {/* Subtle background decorative element for mobile/tablet */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-snaptap-blue-dark/5 rounded-full blur-3xl -mr-32 -mt-32 md:hidden" />
-
-        <div className="w-full max-w-[440px] z-10">
-          <div className="bg-white p-8 md:p-10 rounded-card shadow-card border border-surface-line">
-            {/* Mobile Logo / Branding */}
-            <div className="flex flex-col items-center mb-8">
-              <div className="w-16 h-16 rounded-brand bg-gradient-to-br from-snaptap-blue-dark to-snaptap-blue flex items-center justify-center mb-6 group transition-transform duration-500 hover:rotate-6">
-                <Icon
-                  icon="mdi:shield-key-outline"
-                  className="text-white group-hover:scale-110 transition-transform"
-                  width={34}
-                />
-              </div>
-              <Title
-                level={2}
-                className="!mb-2 !text-[#2e2e2e] !font-bold !text-3xl tracking-tight"
-              >
-                Business Login
-              </Title>
-              <Text className="text-[#888888] font-medium">
-                Manage your SnapTap ecosystem
-              </Text>
-            </div>
-
-            {unverifiedIdentifier && (
-              <VerifyEmailNotice
-                identifier={unverifiedIdentifier}
-                sentMessage={resendMessage}
-                cooldownMessage={cooldownMessage}
-                resending={resending}
-                isCoolingDown={isCoolingDown}
-                secondsLeft={secondsLeft}
-                onResend={handleResendVerification}
-                onDismiss={dismissVerificationNotice}
-              />
-            )}
-
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={handleLogin}
-              requiredMark={false}
-              className="space-y-6"
-            >
-              <Form.Item
-                name="username"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Username or Email
-                  </span>
-                }
-                rules={[{ required: true, message: "Username or email is required" }]}
-              >
-                <Input
-                  prefix={<UserOutlined className="text-[#888888] mr-2" />}
-                  placeholder="snaptap_official or you@company.com"
-                  className="h-13 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium text-[#2e2e2e] placeholder:text-slate-300"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="password"
-                label={
-                  <span className="font-semibold text-slate-700 text-sm">
-                    Password
-                  </span>
-                }
-                rules={[{ required: true, message: "Password is required" }]}
-                className="!mb-1"
-              >
-                <Input.Password
-                  prefix={<LockOutlined className="text-[#888888] mr-2" />}
-                  placeholder="••••••••••••"
-                  className="h-13 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:ring-4 focus:ring-snaptap-blue-dark/10 hover:border-snaptap-blue-dark/50 transition-all font-medium text-[#2e2e2e] placeholder:text-slate-300"
-                />
-              </Form.Item>
-              <div className="flex justify-end mb-6">
-                <button
-                  type="button"
-                  onClick={() => router.push("/app/forgot-password")}
-                  className="text-xs font-semibold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors underline-offset-4 hover:underline"
-                >
-                  Forgot Password?
-                </button>
-              </div>
-
-              <Form.Item className="!mb-6">
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  loading={loading}
-                  block
-                  className="h-13 rounded-full font-bold text-base transition-all active:scale-[0.98] !text-white flex items-center justify-center gap-2 group"
-                >
-                  Sign In to Dashboard
-                  <Icon
-                    icon="mdi:arrow-right"
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </Button>
-              </Form.Item>
-            </Form>
-
-            <div className="text-center pt-8 border-t border-surface-line">
-              <p className="text-[#555555] font-medium text-sm">
-                New to the platform?{" "}
-                <button
-                  onClick={() => router.push("/app/sign-up")}
-                  className="font-bold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition-colors ml-1 decoration-skip-ink hover:underline underline-offset-4"
-                >
-                  Create Business Account
-                </button>
-              </p>
-            </div>
-          </div>
+        {/* The reset link sits on the label row, where people look for it
+            when the password is the thing they've forgotten. */}
+        <div className="mb-2 flex items-baseline justify-between">
+          <label htmlFor="login_password" className="text-sm font-medium text-content">
+            Password
+          </label>
+          <Link
+            href="/app/forgot-password"
+            className="text-sm font-medium text-brand-text hover:underline underline-offset-4"
+          >
+            Forgot password?
+          </Link>
         </div>
-      </div>
-    </div>
+        <Form.Item
+          name="password"
+          rules={[{ required: true, message: "Enter your password." }]}
+        >
+          <Input.Password size="large" autoComplete="current-password" />
+        </Form.Item>
+
+        <Button type="submit" fullWidth loading={loading} className="mt-2">
+          Sign in
+        </Button>
+      </Form>
+
+      <p className="mt-8 text-center text-sm text-content-muted">
+        Don&apos;t have an account?{" "}
+        <Link href="/app/sign-up" className="font-medium text-brand-text hover:underline underline-offset-4">
+          Start your free trial
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

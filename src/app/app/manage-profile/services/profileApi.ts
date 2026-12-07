@@ -9,16 +9,27 @@ export interface ProfileUpdatePayload {
   username: string | undefined;
   description: string | undefined;
   image_url: string | null;
-  password: string | null;
-  oldPassword: string | null;
 }
 
+/**
+ * Descriptive fields only. Never add `subscribed_package_id`: the same
+ * endpoint changes the plan when that key is present, and the form used to
+ * send it from the login-time `brand` cookie — which failed every save with
+ * "Invalid package selected" when the cookie held `null`, and could move a
+ * brand back to an older plan with no billing step when it didn't.
+ */
 export interface BrandUpdatePayload {
   website_url: string;
   category: string;
   phone: string;
+  /** ISO 3166-1 alpha-2. Drives billing and regional pricing. */
+  country: string;
   location: string;
-  subscribed_package_id: number | null;
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface DeleteAccountPayload {
@@ -39,6 +50,11 @@ export async function updateProfile(payload: ProfileUpdatePayload) {
 
 export async function updateBrandDetail(payload: BrandUpdatePayload) {
   const response = await api.put(ENDPOINTS.BRAND_UPDATE_DETAIL, payload);
+  return response.data;
+}
+
+export async function changePassword(payload: ChangePasswordPayload) {
+  const response = await api.put(ENDPOINTS.BRAND_CHANGE_PASSWORD, payload);
   return response.data;
 }
 

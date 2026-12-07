@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,6 +10,7 @@ import { Modal } from "antd";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { useApplyTheme } from "@/app/hooks/ThemeProvider";
 import { SPRING_DEFAULT } from "@/app/utils/motion";
+import { cn } from "@/app/utils/cn";
 import { AdminSidebar } from "./AdminSidebar";
 
 /**
@@ -32,6 +33,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useAdmin();
+
+  // Sidebar navigation runs in a transition, so the shell knows a route is on
+  // its way: the clicked item lights up at once, the rail locks until the new
+  // page arrives (a second click can't queue a second navigation), and only
+  // the content area dims. Before, nothing changed until the next route's
+  // code had loaded — then a full-window overlay covered the rail too.
+  const [isNavigating, startNavigation] = useTransition();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  const navigate = (href: string) => {
+    if (isNavigating || href === pathname) return;
+    setPendingHref(href);
+    startNavigation(() => router.push(href));
+  };
+
+  useEffect(() => {
+    if (!isNavigating) setPendingHref(null);
+  }, [isNavigating]);
 
   // Applies `data-theme` to <html> while the shell is mounted and clears it
   // on unmount. Scoped this way because the marketing pages still carry
@@ -74,7 +93,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         className="fixed inset-y-0 left-0 z-40 hidden w-[260px] border-r border-surface-line lg:block"
         aria-label="Admin navigation"
       >
-        <AdminSidebar onSignOut={() => setShowLogoutConfirm(true)} />
+        <AdminSidebar
+          navigate={navigate}
+          pendingHref={pendingHref}
+          onSignOut={() => setShowLogoutConfirm(true)}
+        />
       </aside>
 
       {/* Mobile top bar */}
@@ -119,6 +142,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               aria-label="Admin navigation"
             >
               <AdminSidebar
+                navigate={navigate}
+                pendingHref={pendingHref}
                 onNavigate={() => setIsDrawerOpen(false)}
                 onSignOut={() => {
                   setIsDrawerOpen(false);
@@ -130,7 +155,26 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <main className="lg:pl-[260px]">{children}</main>
+      {/* Indeterminate bar along the top of the content area only. */}
+      {isNavigating && (
+        <div
+          role="progressbar"
+          aria-label="Loading page"
+          className="fixed inset-x-0 top-14 z-30 h-0.5 overflow-hidden bg-brand-subtle lg:left-[260px] lg:top-0"
+        >
+          <div className="h-full w-1/3 animate-[nav-progress_1.1s_ease-in-out_infinite] rounded-full bg-brand" />
+        </div>
+      )}
+
+      <main
+        aria-busy={isNavigating}
+        className={cn(
+          "transition-opacity duration-200 lg:pl-[260px]",
+          isNavigating && "pointer-events-none opacity-60",
+        )}
+      >
+        {children}
+      </main>
 
       <Modal
         open={showLogoutConfirm}

@@ -62,6 +62,16 @@ export const AntdProvider: React.FC<{ children: React.ReactNode }> = ({
 
           borderRadius: RADIUS_CONTROL,
           fontFamily: FONT_SANS,
+
+          // Fields match ui/Input (see fieldStyles.ts): 40px tall, 44 for
+          // `size="large"`, and focus as a brand border with a soft 4px halo
+          // at 15% — antd's default is a 2px halo at a stronger tint.
+          controlHeight: 40,
+          controlHeightLG: 44,
+          controlOutlineWidth: 4,
+          controlOutline: `${palette.brand}26`,
+          colorErrorOutline: `${palette.danger}26`,
+          colorWarningOutline: `${palette.warning}26`,
         },
         components: {
           // antd uses borderRadiusLG for these larger surfaces, so they need
@@ -77,6 +87,9 @@ export const AntdProvider: React.FC<{ children: React.ReactNode }> = ({
             borderRadiusLG: 999,
             borderRadiusSM: 999,
           },
+          Input: { hoverBorderColor: palette.contentSubtle, activeBorderColor: palette.brand },
+          InputNumber: { hoverBorderColor: palette.contentSubtle, activeBorderColor: palette.brand },
+          Select: { hoverBorderColor: palette.contentSubtle, activeBorderColor: palette.brand },
           Table: {
             headerBg: palette.inset,
             headerColor: palette.contentMuted,

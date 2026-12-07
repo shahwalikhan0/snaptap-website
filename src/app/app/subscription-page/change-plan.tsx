@@ -2,39 +2,34 @@
 
 import React, { useState } from "react";
 import dayjs from "dayjs";
-import { Card, Button, Slider, InputNumber, Tag, Modal } from "antd";
+import { Button as AntButton, Modal } from "antd";
 import { useAdmin } from "@/app/hooks/useAdminContext";
-import { PlanType } from "../types/plan";
+import { planProductLimit, type PlanType } from "../types/plan";
+import { PlanCard } from "@/app/app/components/plans/PlanCard";
+import { PlanDetailsModal } from "@/app/app/components/plans/PlanDetailsModal";
+import { Badge, Button } from "@/app/app/components/ui";
+import { CustomPlanSizer, CUSTOM_MIN_PRODUCTS } from "../pricing/components/CustomPlanSizer";
 import { toast } from "react-toastify";
-import { Icon } from "@iconify/react";
 import { featuresMap } from "../pricing/constants/data";
 import { fetchPaymentMethod } from "./services/paymentApi";
-import { changePlan, cancelSubscription } from "./services/subscriptionApi";
+import {
+  changePlan,
+  cancelSubscription,
+  fetchSubscription,
+  type SubscriptionState,
+} from "./services/subscriptionApi";
 import { fetchCustomPlanQuote } from "../pricing/services/pricingApi";
-import { formatPrice, formatRate } from "@/app/utils/currency";
-import { usePalette } from "@/app/hooks/ThemeProvider";
+import { formatPrice } from "@/app/utils/currency";
 
-// Per-view rates come from each plan's live `per_view_rate` (see below), never
-// from a hardcoded string, so displayed pricing can't drift from billing.
-const features: Record<number, string[]> = {
-  ...featuresMap,
-  4: [
-    "Over 80+ products inventory",
-    "3D model generation",
-    "QR code for each product",
-    "Direct share links for each product",
-    "Web-embeddable AR viewer",
-    "Inventory management",
-    "Product Analytics",
-    "Email support",
-  ],
-};
+/** Same ids the pricing page uses for the same marks. */
+const POPULAR_PLAN_ID = 2;
+const CUSTOM_PLAN_ID = 4;
 
 export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
-  const palette = usePalette();
   const { Brand, setBrand } = useAdmin();
   const [loadingPlanId, setLoadingPlanId] = useState<number | null>(null);
   const [hasCard, setHasCard] = useState<boolean | null>(null);
+  const [details, setDetails] = useState<PlanType | null>(null);
 
   React.useEffect(() => {
     fetchPaymentMethod()
@@ -42,22 +37,34 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
       .catch(() => setHasCard(null)); // unknown — don't block plan changes
   }, []);
 
-  /* Custom Plan State */
-  const [customScans, setCustomScans] = useState(() => {
-    const totalProducts = (Brand?.active_products || 0) + (Brand?.in_active_products || 0);
-    const minScans = Math.max(81, totalProducts);
-    return Brand?.subscribed_package_id === 4 && Brand?.total_scans ? Math.max(minScans, Brand.total_scans) : minScans;
-  });
+  // The live subscription, not the `brand` cookie: that cookie is written at
+  // login and never refreshed, so a brand that subscribed later still read
+  // as "no plan" here — no card was marked current and every button said
+  // Upgrade. The cookie is only the fallback while this loads.
+  const [sub, setSub] = useState<SubscriptionState | null>(null);
+  const loadSub = React.useCallback(() => {
+    fetchSubscription()
+      .then((s) => setSub(s ?? null))
+      .catch((err: unknown) => console.error("Failed to load subscription", err));
+  }, []);
+  React.useEffect(() => loadSub(), [loadSub]);
 
+  const currentId = sub ? sub.plan_id : (Brand?.subscribed_package_id ?? null);
+  const currentScans = sub ? sub.total_scans : (Brand?.total_scans ?? 0);
+  const totalProducts = sub
+    ? sub.products_used
+    : (Brand?.active_products || 0) + (Brand?.in_active_products || 0);
+  const customMin = Math.max(CUSTOM_MIN_PRODUCTS, totalProducts);
+
+  /* Custom Plan State: starts at the brand's current custom size, if any. */
+  const [customScans, setCustomScans] = useState(CUSTOM_MIN_PRODUCTS);
   React.useEffect(() => {
-    const totalProducts = (Brand?.active_products || 0) + (Brand?.in_active_products || 0);
-    const minScans = Math.max(81, totalProducts);
-    if (Brand?.subscribed_package_id === 4 && Brand?.total_scans) {
-      setCustomScans(Math.max(minScans, Brand.total_scans));
-    } else {
-      setCustomScans(minScans);
-    }
-  }, [Brand?.subscribed_package_id, Brand?.total_scans, Brand?.active_products, Brand?.in_active_products]);
+    setCustomScans(
+      currentId === CUSTOM_PLAN_ID && currentScans
+        ? Math.max(customMin, currentScans)
+        : customMin,
+    );
+  }, [currentId, currentScans, customMin]);
   // Quoted by the server (single source of truth for the formula + the
   // brand's regional rate), debounced while the slider is dragged.
   const [customPrice, setCustomPrice] = useState(0);
@@ -97,7 +104,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     // SnapTap off refunds entirely — nothing here can ever owe money back.
     const { data, error } = await changePlan({
       packageId: planId,
-      totalScans: planId === 4 && customLimit ? customLimit : undefined,
+      totalScans: planId === CUSTOM_PLAN_ID && customLimit ? customLimit : undefined,
     });
     setLoadingPlanId(null);
 
@@ -111,6 +118,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     if (data?.scheduled) {
       toast.success(data.message || `Switching to ${planName} at your next renewal.`);
       if (Brand) setBrand({ ...Brand, pending_package_id: planId });
+      loadSub();
       return;
     }
 
@@ -122,6 +130,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     if (Brand) {
       setBrand({ ...Brand, subscribed_package_id: planId, pending_package_id: null });
     }
+    loadSub();
   };
 
   const handleCancelPlan = async () => {
@@ -140,185 +149,181 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     // unbilled usage on the way out.
     toast.success(data?.message || "Your subscription will not renew.");
     if (Brand) setBrand({ ...Brand, cancel_at_period_end: true });
+    loadSub();
     setIsCancelModalVisible(false);
   };
 
   if (!plan || !Brand) return null;
 
+
+  // The package list also carries the Custom row; it gets its own card with
+  // the sizer, so the fixed plans are the rest.
+  const fixedPlans = plan.filter((p) => p.id !== CUSTOM_PLAN_ID);
+  const customRow = plan.find((p) => p.id === CUSTOM_PLAN_ID);
+  const customPlan: PlanType = {
+    ...(customRow ?? { description: "Custom plan" }),
+    id: CUSTOM_PLAN_ID,
+    name: customRow?.name ?? "Custom",
+    monthly_price: customPrice,
+    yearly_price: customPrice * 12,
+    scans: customScans,
+    total_scans: customScans,
+  };
+
+  const currentPlan = plan.find((p) => p.id === currentId);
+
+  // Close the dialog first, so it isn't left open over the result toast.
+  const choose = (id: number, name: string, customLimit?: number) => {
+    setDetails(null);
+    handleUpdatePlan(id, name, customLimit);
+  };
+
+  const badgeFor = (p: PlanType) =>
+    p.id === currentId ? (
+      <Badge tone="info">Current plan</Badge>
+    ) : p.id === POPULAR_PLAN_ID ? (
+      <Badge tone="info">Most popular</Badge>
+    ) : (
+      <Badge tone="success">50% off</Badge>
+    );
+
+  const cancelButton = sub?.cancel_at_period_end ? (
+    <Button fullWidth size="md" variant="secondary" disabled>
+      Won&apos;t renew
+    </Button>
+  ) : (
+    <Button
+      fullWidth
+      size="md"
+      variant="secondary"
+      className="text-danger-text hover:border-danger"
+      onClick={() => {
+        setDetails(null);
+        setIsCancelModalVisible(true);
+      }}
+    >
+      Cancel subscription
+    </Button>
+  );
+
+  /** The card's action, shared with its details dialog. */
+  const action = (p: PlanType) => {
+    if (p.id === CUSTOM_PLAN_ID) {
+      if (currentId !== CUSTOM_PLAN_ID) {
+        return (
+          <Button
+            fullWidth
+            size="md"
+            loading={loadingPlanId === CUSTOM_PLAN_ID}
+            onClick={() => choose(CUSTOM_PLAN_ID, customPlan.name, customScans)}
+          >
+            Switch to Custom
+          </Button>
+        );
+      }
+      return (
+        <div className="flex flex-col gap-2">
+          <Button
+            fullWidth
+            size="md"
+            loading={loadingPlanId === CUSTOM_PLAN_ID}
+            disabled={customScans === currentScans}
+            onClick={() => choose(CUSTOM_PLAN_ID, customPlan.name, customScans)}
+          >
+            Update to {customScans} products
+          </Button>
+          {cancelButton}
+        </div>
+      );
+    }
+
+    if (p.id === currentId) return cancelButton;
+    if (sub?.pending_plan?.id === p.id) {
+      return (
+        <Button fullWidth size="md" variant="secondary" disabled>
+          Starts at your next renewal
+        </Button>
+      );
+    }
+
+    // A smaller plan the brand's inventory doesn't fit in is refused by the
+    // server too; saying so on the button saves the round trip.
+    const limit = planProductLimit(p);
+    const overBy = limit !== undefined ? totalProducts - limit : 0;
+    const isDowngrade =
+      currentId === CUSTOM_PLAN_ID ||
+      Number(p.monthly_price) < Number(currentPlan?.monthly_price ?? 0);
+
+    return (
+      <Button
+        fullWidth
+        size="md"
+        variant={isDowngrade ? "secondary" : "primary"}
+        loading={loadingPlanId === p.id}
+        disabled={overBy > 0}
+        onClick={() => choose(p.id, p.name)}
+      >
+        {overBy > 0
+          ? `Remove ${overBy} product${overBy === 1 ? "" : "s"} to switch`
+          : isDowngrade
+            ? `Downgrade to ${p.name}`
+            : `Upgrade to ${p.name}`}
+      </Button>
+    );
+  };
+
+  const detailsFeatures = (p: PlanType) =>
+    p.id === CUSTOM_PLAN_ID
+      ? [`Up to ${customScans} products in inventory`, ...(featuresMap[3] ?? []).slice(1)]
+      : (featuresMap[p.id] ?? []);
+
   return (
     <div className="space-y-6">
-
       <div>
         <h2 className="text-title font-semibold text-content">Change Your Plan</h2>
-        <p className="mt-1 text-sm text-content-muted">Pick the best plan for your growing business needs.</p>
+        <p className="mt-1 text-sm text-content-muted">
+          Upgrades apply now and are charged for the rest of this period.
+          Downgrades take effect at your next renewal.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-        {plan?.map((p: PlanType) => (
-          <Card
+      {/* The pricing page's cards: the three facts that decide a plan, with
+          the full list behind "See everything included". */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {fixedPlans.map((p) => (
+          <PlanCard
             key={p.id}
-            className={`
-              rounded-card shadow-card transition-colors border-surface-line hover:border-surface-line-strong overflow-hidden
-              ${Brand.subscribed_package_id === p.id ? "ring-2 ring-snaptap-blue-dark border-transparent" : ""}
-            `}
-          >
-            <div className="mb-6">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-bold text-content">{p.name}</h3>
-                {Brand.subscribed_package_id === p.id && (
-                  <Tag color="blue" className="rounded-full px-3 py-0.5 font-bold uppercase text-[10px] tracking-widest border-none bg-info-subtle text-info-text">Current</Tag>
-                )}
-              </div>
-              <div className="flex items-baseline gap-1 mb-2">
-                <span className="text-3xl font-bold text-content">{formatPrice(p.monthly_price)}</span>
-                <span className="text-content-subtle font-medium whitespace-nowrap">/ month</span>
-              </div>
-              <p className="text-sm text-content-muted leading-relaxed min-h-[40px]">
-                {p.description || "The perfect starting point for your AR journey."}
-              </p>
-            </div>
-
-            <div className="space-y-3 mb-8">
-              {p.per_view_rate != null && (
-                <div className="flex items-center gap-2 text-sm text-content-muted">
-                  <Icon icon="mdi:check-circle" className="text-success" width={18} />
-                  {formatRate(p.per_view_rate)} per model view
-                </div>
-              )}
-              {(features[p.id as keyof typeof features] || []).map((feature, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm text-content-muted">
-                  <Icon icon="mdi:check-circle" className="text-success" width={18} />
-                  {feature}
-                </div>
-              ))}
-            </div>
-
-            {Brand.subscribed_package_id !== p.id ? (() => {
-              const totalProducts = (Brand.active_products || 0) + (Brand.in_active_products || 0);
-              const planLimit = p.id === 1 ? 20 : p.id === 2 ? 50 : p.id === 3 ? 80 : 0;
-              const isDowngradeBlocked = totalProducts > planLimit;
-              const isDowngrade = (Brand.subscribed_package_id || 0) > p.id || Brand.subscribed_package_id === 4;
-              
-              return (
-                <Button
-                  type="primary"
-                  block
-                  size="large"
-                  disabled={isDowngradeBlocked}
-                  loading={loadingPlanId === p.id}
-                  className={`h-12 rounded-full font-bold border-none !text-content-on-brand ${isDowngradeBlocked ? "!bg-content-disabled" : ""}`}
-                  onClick={() => handleUpdatePlan(p.id, p.name)}
-                >
-                  {isDowngradeBlocked ? `Delete ${totalProducts - planLimit} product(s) to downgrade` : isDowngrade ? `Downgrade to ${p.name}` : `Upgrade to ${p.name}`}
-                </Button>
-              );
-            })() : (
-              <Button
-                danger
-                block
-                size="large"
-                className="h-12 rounded-full font-bold hover:bg-danger-subtle"
-                onClick={() => setIsCancelModalVisible(true)}
-              >
-                Cancel Subscription
-              </Button>
-            )}
-          </Card>
+            plan={p}
+            compareAt={Number(p.monthly_price) * 2}
+            badge={badgeFor(p)}
+            className={p.id === currentId ? "border-brand" : undefined}
+            onShowDetails={() => setDetails(p)}
+            footer={action(p)}
+          />
         ))}
 
-        {/* Custom Plan Selection Card */}
-        <Card
-          className={`
-            rounded-card shadow-card transition-colors border-surface-line hover:border-surface-line-strong
-            ${Brand.subscribed_package_id === 4 ? "ring-2 ring-snaptap-blue-dark border-transparent" : "bg-surface-inset/50"}
-          `}
+        <PlanCard
+          plan={customPlan}
+          priceOverride={customPrice}
+          compareAt={customPrice * 2}
+          badge={badgeFor(customPlan)}
+          className={currentId === CUSTOM_PLAN_ID ? "border-brand" : undefined}
+          onShowDetails={() => setDetails(customPlan)}
+          footer={action(customPlan)}
         >
-          <div className="mb-6">
-            <h3 className="text-xl font-bold text-content mb-4">Custom Enterprise</h3>
-            <div className="flex items-baseline gap-1 mb-6">
-              <span className="text-3xl font-bold text-brand-text">{formatPrice(customPrice)}</span>
-              <span className="text-content-subtle font-medium">/ month</span>
-            </div>
-
-          <div className="bg-surface-card p-4 sm:p-6 rounded-brand border border-surface-line mb-6">
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-sm text-content-muted">Number of products</span>
-                {(() => {
-                  const totalProducts = (Brand?.active_products || 0) + (Brand?.in_active_products || 0);
-                  const minScans = Math.max(81, totalProducts);
-                  return (
-                    <InputNumber
-                      min={minScans}
-                      max={1000}
-                      value={customScans}
-                      onChange={(v) => setCustomScans(v || minScans)}
-                      className="rounded-brand border-surface-line w-20"
-                    />
-                  );
-                })()}
-              </div>
-              {(() => {
-                const totalProducts = (Brand?.active_products || 0) + (Brand?.in_active_products || 0);
-                const minScans = Math.max(81, totalProducts);
-                return (
-                  <Slider
-                    min={minScans}
-                    max={500}
-                    value={customScans}
-                    onChange={setCustomScans}
-                    className="mb-0"
-                    trackStyle={{ backgroundColor: palette.brand }}
-                    handleStyle={{ borderColor: palette.brand, backgroundColor: palette.brand }}
-                  />
-                );
-              })()}
-            </div>
-          </div>
-
-          <div className="space-y-3 mb-8">
-            {features[4].map((feature, i) => (
-              <div key={i} className="flex items-center gap-2 text-sm text-content-muted">
-                <Icon icon="mdi:check-circle" className="text-success" width={18} />
-                {feature}
-              </div>
-            ))}
-          </div>
-
-          {Brand.subscribed_package_id !== 4 ? (
-            <Button
-              type="primary"
-              block
-              size="large"
-              loading={loadingPlanId === 4}
-              className="h-12 rounded-full font-bold !text-content-on-brand"
-              onClick={() => handleUpdatePlan(4, "Custom", customScans)}
-            >
-              Submit Custom Selection
-            </Button>
-          ) : (
-            <div className="flex gap-3">
-              <Button
-                type="primary"
-                size="large"
-                className="flex-1 h-12 rounded-full font-bold !text-content-on-brand"
-                loading={loadingPlanId === 4}
-                disabled={customScans === Brand.total_scans}
-                onClick={() => handleUpdatePlan(4, "Custom", customScans)}
-              >
-                Update Plan
-              </Button>
-              <Button
-                danger
-                size="large"
-                className="flex-1 h-12 rounded-full font-bold hover:bg-danger-subtle"
-                onClick={() => setIsCancelModalVisible(true)}
-              >
-                Cancel
-              </Button>
-            </div>
-          )}
-        </Card>
+          <CustomPlanSizer value={customScans} onChange={setCustomScans} min={customMin} />
+        </PlanCard>
       </div>
+
+      <PlanDetailsModal
+        open={details !== null}
+        onClose={() => setDetails(null)}
+        name={details?.name ?? ""}
+        price={details ? Number(details.monthly_price) : 0}
+        perViewRate={details?.per_view_rate}
+        features={details ? detailsFeatures(details) : []}
+        action={details ? action(details) : undefined}
+      />
 
       <Modal
         title={<span className="text-lg font-bold text-content">Cancel subscription</span>}
@@ -337,8 +342,8 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
             Your subscription will <strong className="text-content">not renew</strong>.
             You keep full access until{" "}
             <strong className="text-content">
-              {Brand.period_end
-                ? dayjs(Brand.period_end).format("MMMM D, YYYY")
+              {(sub?.period_end ?? Brand.period_end)
+                ? dayjs(sub?.period_end ?? Brand.period_end).format("MMMM D, YYYY")
                 : "the end of your current period"}
             </strong>{" "}
             — you have already paid for it.
@@ -349,14 +354,14 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
             case you come back. You can resume any time before then.
           </p>
           <div className="flex gap-3">
-            <Button
+            <AntButton
               size="large"
               className="flex-1 h-12 rounded-full font-bold"
               onClick={() => setIsCancelModalVisible(false)}
             >
               Keep my plan
-            </Button>
-            <Button
+            </AntButton>
+            <AntButton
               danger
               type="primary"
               size="large"
@@ -365,7 +370,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
               className="flex-1 h-12 rounded-full font-bold"
             >
               Cancel renewal
-            </Button>
+            </AntButton>
           </div>
         </div>
       </Modal>

@@ -4,8 +4,8 @@ import { useEffect, useState, useRef } from "react";
 import { cn } from "@/app/utils/cn";
 import axios from "axios";
 
-import { fetchProducts as fetchProductsApi } from "./services/inventoryApi";
-import type { Product } from "./types";
+import { fetchProducts as fetchProductsApi, setProductActive } from "./services/inventoryApi";
+import type { Product, SortKey, StatusFilter, ViewMode } from "./types";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -13,11 +13,14 @@ import { toast } from "react-toastify";
 import { InventoryHeader } from "./components/InventoryHeader";
 import { EmptyState } from "./components/EmptyState";
 import { ProductCard, INVENTORY_GRID } from "./components/ProductCard";
+import { ProductList, ProductListSkeleton } from "./components/ProductList";
 import { Skeleton, Spinner } from "@/app/app/components/ui";
 import { ProductTileSkeleton } from "@/app/app/components/products/ProductTile";
 import { AdminPage } from "@/app/app/components/admin/AdminPage";
 
-type StatusFilter = "all" | "active" | "inactive";
+/** 12 fills whole rows at 2, 3 and 4 columns; 10 left a ragged last row. */
+const PAGE_SIZE = 12;
+const VIEW_KEY = "snaptap.inventory.view";
 
 export default function InventoryPage() {
   const router = useRouter();
@@ -30,6 +33,11 @@ export default function InventoryPage() {
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [sort, setSort] = useState<SortKey>("newest");
+  const [view, setView] = useState<ViewMode>("grid");
+  /** Matches for the current tab + search, from the server. */
+  const [total, setTotal] = useState<number | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
 
   const [debouncedSearch, setDebouncedSearch] = useState(search);
 
@@ -41,8 +49,8 @@ export default function InventoryPage() {
   const [hasLoaded, setHasLoaded] = useState(false);
 
   // Every request carries an id and only the latest may write. Switching
-  // All -> Active -> Inactive quickly otherwise lets a slow "Active" response
-  // land last and fill the Inactive tab with active products.
+  // All -> Live -> Inactive quickly otherwise lets a slow "Live" response
+  // land last and fill the Inactive tab with live products.
   const requestId = useRef(0);
 
   // Per-tab totals from the server. These used to be counted from the loaded
@@ -50,31 +58,48 @@ export default function InventoryPage() {
   // "Inactive" drop to 0 — and they only ever counted the pages loaded so far.
   const [counts, setCounts] = useState<Record<StatusFilter, number> | null>(null);
 
+  // The layout is a preference of this seller on this device, so it outlives
+  // the visit. Read after mount: the server render can't see localStorage.
+  useEffect(() => {
+    const saved = localStorage.getItem(VIEW_KEY);
+    if (saved === "grid" || saved === "list") setView(saved);
+  }, []);
+  const changeView = (v: ViewMode) => {
+    setView(v);
+    localStorage.setItem(VIEW_KEY, v);
+  };
+
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch(search);
-    }, 500);
+    }, 400);
     return () => clearTimeout(handler);
   }, [search]);
 
-  const fetchProducts = async (pageNum: number, currentSearch: string, currentStatus: string) => {
+  const fetchProducts = async (
+    pageNum: number,
+    currentSearch: string,
+    currentStatus: StatusFilter,
+    currentSort: SortKey,
+  ) => {
     const id = ++requestId.current;
     try {
       if (pageNum === 1) setLoading(true);
       else setLoadingMore(true);
 
-      const res = await fetchProductsApi(pageNum, 10, currentSearch, currentStatus);
+      const res = await fetchProductsApi(pageNum, PAGE_SIZE, currentSearch, currentStatus, currentSort);
       if (id !== requestId.current) return;
       const newProducts: Product[] = res.data?.data || res.data || [];
-      const hasMoreData = res.data?.hasMore ?? (newProducts.length === 10);
+      const hasMoreData = res.data?.hasMore ?? newProducts.length === PAGE_SIZE;
 
-      setProducts(prev => pageNum === 1 ? newProducts : [...prev, ...newProducts]);
+      setProducts((prev) => (pageNum === 1 ? newProducts : [...prev, ...newProducts]));
       setHasMore(hasMoreData);
+      if (res.data?.total !== undefined) setTotal(Number(res.data.total));
       if (pageNum === 1) setHasLoaded(true);
     } catch (err: unknown) {
       if (id !== requestId.current) return;
       console.error("Failed to load products:", err);
-      if (axios.isAxiosError(err) && err.code === 'ERR_NETWORK') {
+      if (axios.isAxiosError(err) && err.code === "ERR_NETWORK") {
         toast.error("Server unreachable. Check your connection.");
       } else {
         toast.error("Failed to load products. Try again.");
@@ -91,11 +116,8 @@ export default function InventoryPage() {
   const fetchCounts = async () => {
     try {
       const statuses: StatusFilter[] = ["all", "active", "inactive"];
-      const results = await Promise.all(
-        statuses.map((s) => fetchProductsApi(1, 1, "", s)),
-      );
-      const totalOf = (r: (typeof results)[number]) =>
-        Number(r.data?.total ?? 0);
+      const results = await Promise.all(statuses.map((s) => fetchProductsApi(1, 1, "", s)));
+      const totalOf = (r: (typeof results)[number]) => Number(r.data?.total ?? 0);
       setCounts({
         all: totalOf(results[0]),
         active: totalOf(results[1]),
@@ -119,8 +141,9 @@ export default function InventoryPage() {
     }
     hasMounted.current = true;
     setPage(1);
-    fetchProducts(1, debouncedSearch, statusFilter);
-  }, [Admin?.id, isLoggedIn, isInitialized, router, debouncedSearch, statusFilter]);
+    fetchProducts(1, debouncedSearch, statusFilter, sort);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Admin?.id, isLoggedIn, isInitialized, router, debouncedSearch, statusFilter, sort]);
 
   useEffect(() => {
     if (isInitialized && isLoggedIn) fetchCounts();
@@ -128,8 +151,9 @@ export default function InventoryPage() {
 
   useEffect(() => {
     if (page > 1) {
-      fetchProducts(page, debouncedSearch, statusFilter);
+      fetchProducts(page, debouncedSearch, statusFilter, sort);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   useEffect(() => {
@@ -139,87 +163,153 @@ export default function InventoryPage() {
           setPage((prev) => prev + 1);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
-    
+
     const target = document.querySelector("#inventory-load-more");
     if (target) observer.observe(target);
-    
+
     return () => {
       if (target) observer.unobserve(target);
     };
   }, [hasMore, loading, loadingMore]);
 
+  /**
+   * Live <-> Inactive from the "⋯" menu. The product is updated in place; on
+   * a tab it no longer belongs to (hiding it while on "Live"), it leaves the
+   * list, and the tab counts are re-read so they stay true.
+   */
+  const toggleActive = async (product: Product) => {
+    const next = !product.is_active;
+    setBusyId(product.id);
+    try {
+      await setProductActive(product.id, next);
+      const leavesTab =
+        (statusFilter === "active" && !next) || (statusFilter === "inactive" && next);
+      setProducts((prev) =>
+        leavesTab
+          ? prev.filter((p) => p.id !== product.id)
+          : prev.map((p) => (p.id === product.id ? { ...p, is_active: next } : p)),
+      );
+      if (leavesTab) setTotal((t) => (t === null ? t : Math.max(0, t - 1)));
+      fetchCounts();
+      toast.success(next ? `“${product.name}” is live.` : `“${product.name}” is hidden from customers.`);
+    } catch (err: unknown) {
+      const message = axios.isAxiosError(err) ? err.response?.data?.error : undefined;
+      toast.error(message || "Couldn't update the product.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const listSkeleton =
+    view === "list" ? (
+      <ProductListSkeleton />
+    ) : (
+      <div className={INVENTORY_GRID}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <ProductTileSkeleton key={i} />
+        ))}
+      </div>
+    );
+
   if (!hasLoaded) {
     return (
-      // Tile-shaped skeletons, not a spinner: the shape of what is coming
-      // is known, so showing it keeps the page from jumping when the tiles
-      // land. Same grid classes as the real one.
+      // Shaped skeletons, not a spinner: the shape of what is coming is
+      // known, so showing it keeps the page from jumping when data lands.
       <AdminPage>
-          <div className="mb-8 space-y-3">
-            <Skeleton className="h-9 w-48" />
-            <Skeleton className="h-4 w-64" />
+        <div className="mb-6 space-y-3">
+          <Skeleton className="h-9 w-48" />
+          <Skeleton className="h-4 w-64" />
+          <div className="flex justify-between gap-3 pt-5">
+            <Skeleton className="h-10 w-64 rounded-full" />
+            <Skeleton className="hidden h-10 w-96 rounded-full md:block" />
           </div>
-          <div className={INVENTORY_GRID}>
-            {Array.from({ length: 8 }, (_, i) => (
-              <ProductTileSkeleton key={i} />
-            ))}
-          </div>
+        </div>
+        {listSkeleton}
       </AdminPage>
     );
   }
 
+  const query = debouncedSearch.trim();
+
   return (
     <AdminPage>
-        <InventoryHeader 
-          search={search} 
-          setSearch={setSearch} 
-          statusFilter={statusFilter} 
-          setStatusFilter={setStatusFilter}
-          counts={counts}
-          Admin={Admin}
-        />
+      <InventoryHeader
+        search={search}
+        setSearch={setSearch}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        sort={sort}
+        setSort={setSort}
+        view={view}
+        setView={changeView}
+        counts={counts}
+        Admin={Admin}
+      />
 
-        {/* Content Section. While a new tab or search loads, the current
-            rows stay and dim rather than unmounting, so nothing above them
-            moves; the new rows replace them in place when they arrive. */}
-        {products.length === 0 && !loading ? (
-          <EmptyState status={statusFilter} search={debouncedSearch.trim()} />
-        ) : (
-          <>
-            <div
-              aria-busy={loading}
-              className={cn(
-                INVENTORY_GRID,
-                "transition-opacity duration-150",
-                loading && "pointer-events-none opacity-50",
-              )}
-            >
-              {products.map((product) => (
-                <ProductCard key={product?.id} product={product} />
-              ))}
-            </div>
+      {/* What the search matched, with a way out — the search box can scroll
+          away, this line sits right above the results. */}
+      {query && total !== null && products.length > 0 && (
+        <p className="-mt-2 mb-4 text-sm text-content-muted">
+          {total} result{total === 1 ? "" : "s"} for{" "}
+          <span className="font-medium text-content">“{query}”</span>
+          <button
+            type="button"
+            onClick={() => setSearch("")}
+            className="ml-2 font-medium text-brand-text hover:underline"
+          >
+            Clear
+          </button>
+        </p>
+      )}
 
-            {/* Infinite Scroll Trigger */}
-            <div id="inventory-load-more" className="h-16 mt-8 flex items-center justify-center">
-              {loadingMore && (
-                <div className="flex items-center gap-2 text-content-subtle">
-                  <Spinner size="sm" label={null} />
-                  <span className="text-xs font-semibold">Loading more…</span>
-                </div>
-              )}
-              {!hasMore && products.length > 0 && (
-                <div className="flex items-center gap-2 text-content-disabled">
-                  <div className="h-px w-8 bg-surface-line" />
-                  <p className="text-xs font-semibold uppercase tracking-wider">
-                    End of inventory
-                  </p>
-                  <div className="h-px w-8 bg-surface-line" />
-                </div>
-              )}
-            </div>
-          </>
-        )}
+      {/* While a new tab, search or sort loads, the current rows stay and dim
+          rather than unmounting, so nothing above them moves; the new rows
+          replace them in place when they arrive. */}
+      {products.length === 0 && !loading ? (
+        <EmptyState status={statusFilter} search={query} />
+      ) : (
+        <>
+          <div
+            aria-busy={loading}
+            className={cn(
+              "transition-opacity duration-150",
+              loading && "pointer-events-none opacity-50",
+            )}
+          >
+            {view === "list" ? (
+              <ProductList products={products} onToggleActive={toggleActive} busyId={busyId} />
+            ) : (
+              <div className={INVENTORY_GRID}>
+                {products.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onToggleActive={toggleActive}
+                    busy={busyId === product.id}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Infinite scroll trigger */}
+          <div id="inventory-load-more" className="mt-8 flex h-16 items-center justify-center">
+            {loadingMore && (
+              <div className="flex items-center gap-2 text-content-subtle">
+                <Spinner size="sm" label={null} />
+                <span className="text-sm">Loading more…</span>
+              </div>
+            )}
+            {!hasMore && products.length > PAGE_SIZE && (
+              <p className="text-sm text-content-subtle">
+                That&apos;s all {total ?? products.length} products.
+              </p>
+            )}
+          </div>
+        </>
+      )}
     </AdminPage>
   );
 }

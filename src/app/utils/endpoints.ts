@@ -5,6 +5,7 @@ export const ENDPOINTS = {
   BRAND_DETAIL: "/brand/detail",
   BRAND_UPDATE: "/brand/update",
   BRAND_UPDATE_DETAIL: "/brand/update-detail",
+  BRAND_CHANGE_PASSWORD: "/brand/change-password",
   BRAND_DEACTIVATE: "/brand/deactivate",
   BRAND_DELETE: "/brand/delete",
   BRAND_REACTIVATE: "/brand/reactivate",
@@ -45,6 +46,8 @@ export const ENDPOINTS = {
   PRODUCT_SHOWCASE: (brandId: string) => `/product/showcase/${brandId}`,
   PRODUCT_TOP_VIEWED: "/product/brand-analytics/top-viewed",
   PRODUCT_VIEW_TREND: "/product/brand-analytics/view-trend",
+  /** AR views for a range vs the period before; `?range=7d|30d|90d|12m`. */
+  PRODUCT_VIEWS_ANALYTICS: "/product/brand-analytics/views",
 
   // ── Packages ──
   PACKAGE_LIST: "/package",

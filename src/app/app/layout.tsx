@@ -8,6 +8,15 @@ import { useEffect } from "react";
 import { AdminShell } from "./components/admin/AdminShell";
 import { isAdminRoute } from "./components/admin/adminNav";
 
+// Sign-in, sign-up and password pages draw their own slim header
+// (AuthLayout) instead of the marketing navbar and footer.
+const AUTH_PATHS = [
+  "/app/login",
+  "/app/sign-up",
+  "/app/forgot-password",
+  "/app/reset-password",
+];
+
 // Pages that should render normally even when deactivated
 const DEACTIVATED_ALLOWED_PATHS = [
   "/app/login",
@@ -57,6 +66,10 @@ export default function AppLayout({
 
   // If deactivated but on reactivate page, render without navbar/footer
   if (isDeactivated && pathname?.startsWith("/app/reactivate")) {
+    return <>{children}</>;
+  }
+
+  if (AUTH_PATHS.some((p) => pathname?.startsWith(p))) {
     return <>{children}</>;
   }
 

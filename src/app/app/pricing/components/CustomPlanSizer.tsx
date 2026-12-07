@@ -9,6 +9,12 @@ const INPUT_MAX = 1000;
 interface CustomPlanSizerProps {
   value: number;
   onChange: (products: number) => void;
+  /**
+   * Lowest allowed size. Defaults to the custom plan's floor; a signed-in
+   * brand passes the larger of that and the products it already has, so it
+   * can't size the plan below its own inventory.
+   */
+  min?: number;
 }
 
 /**
@@ -20,7 +26,12 @@ interface CustomPlanSizerProps {
  * No colour props on the slider: AntdProvider already themes it from the
  * brand role, which the hard-coded `BRAND` colours here used to bypass.
  */
-export function CustomPlanSizer({ value, onChange }: CustomPlanSizerProps) {
+export function CustomPlanSizer({
+  value,
+  onChange,
+  min = CUSTOM_MIN_PRODUCTS,
+}: CustomPlanSizerProps) {
+  const sliderMax = Math.max(SLIDER_MAX, min);
   return (
     <div className="mt-4 rounded-control border border-surface-line bg-surface-inset p-3">
       <div className="flex items-center justify-between gap-3">
@@ -30,17 +41,17 @@ export function CustomPlanSizer({ value, onChange }: CustomPlanSizerProps) {
         <InputNumber
           id="custom-plan-size"
           size="small"
-          min={CUSTOM_MIN_PRODUCTS}
+          min={min}
           max={INPUT_MAX}
           value={value}
-          onChange={(v) => onChange(v ?? CUSTOM_MIN_PRODUCTS)}
+          onChange={(v) => onChange(v ?? min)}
           className="w-20"
         />
       </div>
       <Slider
-        min={CUSTOM_MIN_PRODUCTS}
-        max={SLIDER_MAX}
-        value={Math.min(value, SLIDER_MAX)}
+        min={min}
+        max={sliderMax}
+        value={Math.min(value, sliderMax)}
         onChange={onChange}
         className="!mb-0 !mt-3"
         aria-label="Number of products"

@@ -384,6 +384,33 @@ Shared props: `label`, `error`, `hint`, plus all native attributes.
   keyboard and screen-reader support. Options are `SelectOption[]`
   (`{ value, label }`); the chevron is ours, the browser arrow is hidden.
 
+- `leading` / `trailing` take an icon inside the field; the inset is sized for
+  a 17px icon, so a narrower glyph (the `@` on Username) passes `className="pl-8"`.
+
+#### The look, and why
+
+Modelled on Geist (Vercel) and shadcn/ui, which most current SaaS dashboards
+converge on:
+
+| | Value | Why |
+|---|---|---|
+| Fill | `bg-surface-card` | A field is a card-coloured hole with a line round it. The old grey-filled field read as disabled next to the disabled email field. |
+| Edge | 1px `outline` in `surface-line-strong`, darkening on hover | An outline (not a border) so the 1px → focus change never shifts layout. |
+| Height | 40px (`py-2.5`) | Matches `Button size="md"`, so a field and its button line up in a row. |
+| Text | `text-base sm:text-sm` | 16px below `sm`: iOS Safari zooms into any focused field under 16px. |
+| Focus | brand outline + `ring-4 ring-brand/15` | A soft halo is visible on both themes without the heavy 2px ring; it's what shadcn and Geist do. |
+| Error | `outline-danger`, halo `danger/15` | Same shape as focus, so error never means "different size". |
+| Label | `text-sm font-medium text-content`, 6px gap | Sentence case. Uppercase tracked labels were removed (see follow-ups). |
+
+antd inputs are given the same values through `AntdProvider`:
+`controlHeight: 40`, `controlHeightLG: 44`, `controlOutlineWidth: 4`,
+`controlOutline` (and the error/warning variants) at 15% alpha, plus
+`hoverBorderColor`/`activeBorderColor` on `Input`, `InputNumber` and `Select`.
+**Don't restyle an antd input with classes** (`h-12`, `focus:ring-*`,
+`[&_.ant-select-selector]:!…`): the auth pages did, and ended up 48–52px tall
+with two stacked focus shadows. Use `size="large"` (44px) where a larger field
+is wanted, and `status="error"` for an error.
+
 ⚠️ These do **not** `forwardRef`, so they can't be antd `Form.Item` children or
 `Dropdown` triggers (see §2). Adding `forwardRef` is the prerequisite if that's
 ever wanted.
@@ -522,6 +549,121 @@ of them rather than its own card:
   Read the product limit with `planProductLimit(p)` — the API sends
   `total_scans`, not `scans`.
 
+### Index pages — the inventory
+
+A list of resources follows Shopify's index layout: page title and its
+page-level action, then **one toolbar** holding everything that shapes the
+list (status tabs left; search, a Sort menu and the grid/list switch right —
+all 40px tall), then the results. See `inventory/`.
+
+- **Grid and list.** The grid (`ProductCard` on `ProductTile`) sells the
+  picture; the list (`ProductList`) is for scanning — thumbnail, status,
+  3D-model readiness, price, date. The choice is saved per device in
+  `localStorage` (`snaptap.inventory.view`), read after mount.
+- **Sorting is server-side** (`sort` on `/product/brand-id`, a whitelist with
+  an `id` tiebreaker). The list is paginated; sorting the loaded pages on the
+  client would sort a fraction of the catalog.
+- **Row actions sit behind one `⋯`** (`ProductActions`): open, view in AR,
+  copy AR link, make live / hide. On a tile it appears on hover or focus
+  where there is a mouse (`[@media(hover:hover)]`) and always shows on touch.
+  Delete is not there — it needs a confirmation, on the product's page.
+- A list row is one link: a stretched link (`after:absolute after:inset-0`)
+  over a CSS-grid row, with the `⋯` lifted above it (`relative z-10`). Focus
+  shows on the row through `has-[a:focus-visible]`.
+- Pages of 12 fill whole rows at 2, 3 and 4 columns.
+- antd doesn't set `aria-expanded` on a `Dropdown` trigger; style the open
+  state with `[&.ant-dropdown-open]:`.
+
+### Analytics pages — Insights
+
+The shape Shopify, Stripe and Vercel analytics share. See `insights/`.
+
+1. **Range picker top-right** in the `PageHeader` actions — a small
+   `SegmentedControl` (`7D / 30D / 90D / 12M`), remembered per device.
+   Every number on the page follows it.
+2. **KPI strip** (`KpiStrip`): one card split into cells, not four floating
+   cards — they are one reading. Each value carries a `DeltaChip` against the
+   **previous period of the same length**. Growth from zero says "New", not
+   "+∞%"; nothing in either period shows no chip at all.
+3. **Main chart** (`ViewsChart`): this period as a brand area, the previous
+   period as a dashed `content-subtle` line underneath, so "is this good?" is
+   answered on the chart. Y ticks are four even, round steps with compact
+   labels (`niceTicks`); X labels are thinned by width
+   (`interval="preserveStartEnd"`). An empty range shows a message over the
+   axes instead of a flat zero line that looks like broken data.
+4. **Breakdowns below**: a top-N panel (bars are each item's share of the
+   period's total, not of the leader's) beside a summary card with its own
+   link out.
+
+Rules that came out of building it:
+
+- **Series come zero-filled from the server.** A missing bucket must be a 0,
+  or the chart draws a straight line across the gap as if the two sides were
+  neighbours.
+- **Bucket dates are UTC; format them with `timeZone: "UTC"`**, or a day shows
+  as the day before west of Greenwich.
+- **Billing numbers come from `/subscription`** (`views_this_month`,
+  `views_included`, `usage_accrued`…) and are only formatted here — never
+  summed or priced on the client.
+- **Count products from product rows** (the list endpoint's `total`), not
+  `brand/detail`'s stored `active_products` counters, which can drift.
+- Chart colours come from `usePalette()` — recharts takes colour strings,
+  not classes.
+
+`ProductThumb` (`components/products/`) is the list-size product picture
+used by the inventory list and the top-products panel.
+
+### Detail pages and editing
+
+A single resource (a product) follows Shopify's details template:
+breadcrumb, then the title with its status badge and the page's actions
+(primary action, then a `⋯` menu holding the destructive one), then two
+columns — `lg:grid-cols-[minmax(0,1fr)_340px]`. The main column holds what
+defines the resource (media, description); the sidebar holds what describes
+or acts on it (price, status, facts, sharing). Each block is a titled card
+whose own actions sit in its header. See `inventory/[id]`.
+
+Editing opens in a right-hand antd `Drawer` (`min(520px, 100vw)`), not a
+centred modal: the page stays visible, the form gets the full height, and
+the save bar is pinned in the footer. The drawer keeps a local draft reset
+from the resource every time it opens, so closing without saving discards;
+Save is disabled until something changed, and errors show only after the
+first save attempt. See `EditProductDrawer.tsx`.
+
+### Settings pages — `SettingsCard`
+
+Account settings follow Vercel's, GitHub's and Linear's shape: a
+`SegmentedControl` of sections, and in each section a stack of
+`SettingsCard`s capped at `max-w-3xl` (forms read badly at full width). See
+`manage-profile/`.
+
+```tsx
+<SettingsCard
+  title="Password"
+  description="Use at least 6 characters."
+  onSubmit={save}                       // wraps the card in a <form>: Enter submits
+  footerNote="Forgot it? Sign out and use “Forgot password”."
+  footerAction={<Button type="submit" size="sm" disabled={!dirty}>Update password</Button>}
+>
+  …fields…
+</SettingsCard>
+```
+
+- **One card, one save.** Each card keeps its own draft and saves only
+  itself, so changing a password doesn't resubmit the bio, and an error lands
+  next to its cause. It replaced a single "Save All Changes" at the foot of a
+  long column.
+- The footer note says what saving does or a constraint, and becomes "You
+  have unsaved changes" while dirty; a ghost **Discard** appears beside Save.
+- Save is disabled until something changed; validation errors show only after
+  the first save attempt; a server error that names a `field` (a taken
+  username) is shown on that field instead of a toast.
+- Destructive actions live in their own section in a `tone="danger"` card,
+  one row per action, each confirmed in a modal that says exactly what
+  happens (and asks for the password before deletion).
+- Read live data from the API, not the `brand` cookie — it is written at
+  login and never refreshed.
+
 ### Skeleton / SkeletonList
 
 ```tsx
@@ -584,13 +726,14 @@ card a white ring is a bright halo.
 
 ### The two shells
 
-The app renders under one of two chromes, chosen in `src/app/app/layout.tsx`:
+The app renders under one of three chromes, chosen in `src/app/app/layout.tsx`
+(the heading predates the third; the auth frame is small enough to live here):
 
-| | Marketing chrome | Admin shell |
-|---|---|---|
-| Where | everything else | `/app/inventory`, `/app/insights`, `/app/subscription-page`, `/app/manage-profile` — the list is `ADMIN_ROUTE_PREFIXES` in `components/admin/adminNav.ts` |
-| Nav | floating top `Navbar` + `Footer` | fixed 260px left rail (`AdminShell`), drawer below `lg` |
-| Page owns | its own top padding to clear the fixed navbar | nothing — the shell owns background and height |
+| | Marketing chrome | Auth frame | Admin shell |
+|---|---|---|---|
+| Where | everything else | `/app/login`, `/app/sign-up`, `/app/forgot-password`, `/app/reset-password` — `AUTH_PATHS` in `layout.tsx` | `/app/inventory`, `/app/insights`, `/app/subscription-page`, `/app/manage-profile` — the list is `ADMIN_ROUTE_PREFIXES` in `components/admin/adminNav.ts` |
+| Nav | floating top `Navbar` + `Footer` | `AuthLayout`'s slim header: logo + one sign-in/sign-up link | fixed 260px left rail (`AdminShell`), drawer below `lg` |
+| Page owns | its own top padding to clear the fixed navbar | only the form — wrap it in `AuthLayout` | nothing — the shell owns background and height |
 
 Adding an admin screen means adding its prefix to `ADMIN_ROUTE_PREFIXES` and
 writing the page with **no** `min-h-screen`, **no** `bg-surface-page` and **no**
@@ -625,6 +768,19 @@ Three things the shell settled that are easy to get wrong again:
   is read from a cookie in an effect, so on first paint a signed-in user looks
   signed out. Deciding then renders the marketing navbar and swaps it a tick
   later — a visible flash on every admin page load.
+- **Loading never covers the rail.** The rail stays on screen and only the
+  content area waits:
+  - `app/app/loading.tsx` (Next's route fallback) renders in the page's place
+    inside `AdminPage`, never as a `fixed inset-0` overlay. The old one was a
+    full-window blur, so every sidebar click blanked the whole portal.
+  - Rail clicks go through `AdminShell`'s `navigate()`, a React transition.
+    While it is pending, the clicked item lights up at once with a spinner,
+    and the rail is disabled so a second click can't queue another
+    navigation. The content area dims, with a 2px progress bar along its top
+    edge only.
+  - A page's own data loading is a skeleton inside `AdminPage`. It never
+    returns a full-screen loader, and it never locks the rail: a seller on a
+    slow page must still be able to leave it.
 
 - **`/app/docs` opens in a new tab.** It is a public route with its own
   section sidebar, so following it in place left the shell and brought the
@@ -635,6 +791,75 @@ Three things the shell settled that are easy to get wrong again:
   looks like what it does before you click it.
 
 ---
+
+### Auth pages — `AuthLayout`
+
+Sign in, sign up and both password steps share
+`components/auth/AuthLayout.tsx`: the form in a 400px column on the left, a
+brand panel on the right from `lg` up (the live 3D viewer, one line, three
+points), and a slim header and footer of their own. Research and reasoning:
+
+- **No marketing navbar.** Vercel, Linear and Stripe all drop it on auth
+  pages: logo, plus the one link that matters ("New to SnapTap? Start free
+  trial" / "Already have an account? Sign in"). The old pages sat under the
+  full bar, which showed "Login" on the login page and overlapped the top of
+  the card.
+- **The form comes first, and the panel goes below `lg`.** On a phone the
+  panel would be a scroll of decoration between the user and the submit
+  button. Every page uses the same panel; before, two had a 3D shoe and two
+  had an icon in a tinted square, with the page title repeated on both sides.
+- **Headings are a title and a sentence, `AuthHeading`.** No icon tile, no
+  uppercase eyebrow, no "Business Login" / "Partner Registration". Buttons
+  say the action: "Sign in", "Create account", "Send code".
+- **Sign-up asks for what the server requires, and no more.** Brand name,
+  username, email, password, phone (Safepay needs it), and country (it sets
+  regional pricing). Website, category, headquarters and logo sit behind an
+  optional disclosure: all four can be edited in Manage Profile, and Baymard
+  and web.dev both find that every up-front field costs sign-ups. The
+  disclosure hides with `hidden`, not by unmounting, so typed values survive.
+  Field hints say *why* ("Needed for billing.", "Sets the prices you see.")
+  and the password rule is shown before submit, not in an error after it.
+- **Sign-up ends on a "Check your email" screen**, with resend and "use a
+  different email". It used to be a toast over the still-filled form.
+- **Autocomplete is set on every field** (`username`, `current-password`,
+  `new-password`, `email`, `tel`, `organization`, `url`), so password managers
+  and autofill work, and the reset step carries a hidden `username` field so
+  the new password is saved against the right account.
+- **The code boxes accept a whole code in the first box.** iOS and Android
+  autofill (`autocomplete="one-time-code"`) put all six digits there; the old
+  handler kept only the last digit, so autofill never worked.
+- **Errors go on the field.** "No account with that email" on forgot password
+  is `form.setFields`, not a separate red line with a ⚠.
+
+All colour is role tokens, so these pages can follow the theme once the
+public side gets one (they render light today, like every page outside the
+admin shell).
+
+### The public header — `Navbar`
+
+`components/navbar.tsx`, on every marketing page. Logo + wordmark on the
+left, Product / Pricing / Docs in the centre, actions on the right, in one
+floating bar.
+
+- **Links, not buttons.** It used `<button onClick={router.push}>`, so
+  nothing opened in a new tab, nothing prefetched, and crawlers saw no
+  navigation. Current page is `aria-current="page"`, drawn as an inset pill.
+- **No "Home" item.** The logo goes home.
+- **Signed out: "Sign in" + "Start free trial"** (it was "Login" / "Join Now";
+  the trial wording matches the pricing page). **Signed in: one "Dashboard"
+  button.** The old signed-in bar swapped in Inventory / Insights and an
+  account menu with its own sign-out modal: a second copy of the admin rail.
+  Actions render only after `isInitialized`, so a signed-in visitor never
+  sees the signed-out buttons flash first.
+- **It doesn't move.** No shrink on scroll, no hover scaling (NN/g: leave a
+  sticky header still). Constant `h-14` bar, `bg-surface-card/95`
+  (`/90` with backdrop blur), `border-surface-line`. The old
+  `border-white/40` vanished on the white page, and 80% opacity turned the bar
+  grey over the dark home sections.
+- **Phones:** flex, not the three-column grid (two equal halves squeezed the
+  trial button over the logo). The bar keeps the primary action; the menu
+  holds the links, plus "Sign in" below `sm`. Nothing appears in both. Esc,
+  an outside click and choosing a link all close it.
 
 ### Illustrations
 
@@ -736,8 +961,9 @@ resolved values.
    total, most inside primitives). They are pills now, but replacing them with
    `Button` is what makes press feedback and focus rings consistent.
 3. **`forwardRef` on the form primitives** would unlock antd `Form.Item` usage
-   and let the auth/profile forms move off antd `Input`. Do it with the
-   validation behaviour tested — these are login and payment paths.
+   and let the auth forms move off antd `Input` (the profile form already has:
+   it uses plain state). Do it with the validation behaviour tested — these
+   are login and payment paths.
 4. **Marketing pages are not themed yet** and are intentionally out of scope
    until the admin side is signed off. When they move, they need the same
    role-token sweep plus a decision about whether the public site gets a theme
@@ -748,6 +974,9 @@ resolved values.
 6. ~~Hand-rolled cards sit at `rounded-brand` while `Card` is `rounded-card`.~~
    **Done** — every outer-most panel is `rounded-card`; `rounded-brand` is left
    only on things *inside* a panel, which is the nesting rule.
+7. ~~The auth pages are fixed-light.~~ **Done**: they are on role tokens and
+   `AuthLayout` (see *Auth pages*). They still render light, because no theme
+   is applied outside the admin shell; that is follow-up 4.
 
 ### Adding a primitive
 

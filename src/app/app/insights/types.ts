@@ -1,88 +1,38 @@
-// types.ts
+/** Mirrors the server's ranges in services/product/analyticsService.js. */
+export type InsightsRange = "7d" | "30d" | "90d" | "12m";
 
-export interface AdminData {
-  id: number;
-  username: string;
-  name: string;
-  email: string;
-  image_url?: string | null;
-  account_status: string;
-  created_at: string;
-}
-
-export interface BrandData {
-  id: number;
-  created_at: string;
-
-  package_name: string;
-  total_scans: number;
-  scans_remaining: number;
-
-  total_models_generated: number;
-
-  active_products: number;
-  in_active_products: number;
-
-  category: string | null;
-
-  month: number;
-  year: number;
-
-  status: string;
-
-  due_date: string | null;
-  date_paid: string | null;
-
-  totalBilling: number;
-  is_estimate?: boolean;
-
-  subscribed_package_id: number | null;
-  brand_name?: string;
-  brand_email?: string;
-}
-
-export interface BillingRecord {
-  id: string;
-  month: string;
-  total_views: number;
-  hits_amount: number;
-  subscribed_package_amount: number;
-  total_amount: number;
-  is_paid: boolean;
-  paid_at: string | null;
-  due_date: string;
-  is_estimate?: boolean;
-}
-
-export interface ViewTrendItem {
-  month: string;
+export interface ViewsPoint {
+  /** UTC bucket start, `YYYY-MM-DD` — a day, or the 1st of a month for 12m. */
+  date: string;
   views: number;
-  sortKey: string;
-}
-
-export interface ViewTrendRawItem {
-  month: string;
-  views: number;
-  year_num: number;
-  month_num: number;
+  /** The same bucket one period earlier. */
+  previous: number;
 }
 
 export interface TopProduct {
   id: number;
   name: string;
-  _count?: {
-    model_views: number;
-  };
+  image_url: string | null;
+  is_active: boolean;
+  views: number;
+  previous_views: number;
 }
 
-export interface ProductDistribution {
-  name: string;
-  value: number;
+/** GET /product/brand-analytics/views */
+export interface ViewsAnalytics {
+  range: InsightsRange;
+  unit: "day" | "month";
+  start: string;
+  series: ViewsPoint[];
+  total: number;
+  previous_total: number;
+  products_viewed: number;
+  previous_products_viewed: number;
+  top_products: TopProduct[];
 }
 
-export interface TooltipPayloadEntry {
-  name: string;
-  value: number;
-  stroke?: string;
-  fill?: string;
+/** Product counts by status, from the product list endpoint. */
+export interface BrandCounts {
+  active_products: number;
+  in_active_products: number;
 }

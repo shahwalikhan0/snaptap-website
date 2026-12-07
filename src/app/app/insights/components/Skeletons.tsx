@@ -1,42 +1,40 @@
 "use client";
 
-/**
- * Mirrors the real Insights layout so there's no jump when data lands:
- * left-aligned header, profile row (1fr + 2fr), three stat cards, then the
- * charts row (2fr + 1fr) and the full-width "Most Viewed" card.
- */
-export const SkeletonLoader = () => {
-  const card = "bg-surface-card rounded-card border border-surface-line";
+import { AdminPage } from "@/app/app/components/admin/AdminPage";
+import { Skeleton } from "@/app/app/components/ui";
 
+/** The page's shape while the first numbers load, so nothing jumps when they land. */
+export function InsightsSkeleton() {
+  const card = "rounded-card border border-surface-line bg-surface-card";
   return (
-    <div className="min-h-screen bg-surface-page pt-28 pb-16 px-6 sm:px-10">
-      <div className="max-w-7xl mx-auto animate-pulse">
-        {/* Header */}
-        <div className="mb-10">
-          <div className="h-9 w-48 bg-surface-line rounded-brand" />
-          <div className="h-4 w-72 bg-surface-line/70 rounded-brand mt-3" />
+    <AdminPage>
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <div className="space-y-3">
+          <Skeleton className="h-9 w-40" />
+          <Skeleton className="h-4 w-64" />
         </div>
-
-        {/* Profile row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="h-56 bg-surface-line/70 rounded-brand lg:col-span-1" />
-          <div className={`h-56 ${card} lg:col-span-2`} />
+        <Skeleton className="hidden h-9 w-52 rounded-full sm:block" />
+      </div>
+      <div className="space-y-6">
+        <div className={`${card} grid grid-cols-2 lg:grid-cols-4`}>
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="space-y-3 p-5">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-20" />
+              <Skeleton className="h-3 w-28" />
+            </div>
+          ))}
         </div>
-
-        {/* Stat cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-          <div className={`h-44 ${card}`} />
-          <div className={`h-44 ${card}`} />
-          <div className={`h-44 ${card}`} />
+        <div className={`${card} p-5`}>
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="mt-2 h-4 w-72" />
+          <Skeleton className="mt-6 h-64 w-full" />
         </div>
-
-        {/* Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-          <div className={`h-[400px] ${card} lg:col-span-2`} />
-          <div className={`h-[400px] ${card}`} />
-          <div className={`h-64 ${card} lg:col-span-3`} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className={`${card} h-80`} />
+          <div className={`${card} h-80`} />
         </div>
       </div>
-    </div>
+    </AdminPage>
   );
-};
+}

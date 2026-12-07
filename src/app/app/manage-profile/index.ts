@@ -1,2 +1,2 @@
 export { default as ManageProfilePage } from "./page";
-export type { ProfileFormValues, BrandDetailFormValues, SectionKey } from "./types";
+export type { ProfileDraft, BrandDraft, SectionKey } from "./types";

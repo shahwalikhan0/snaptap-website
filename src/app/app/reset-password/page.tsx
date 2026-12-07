@@ -3,20 +3,18 @@
 import React, { Suspense, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
-import { Form, Input, Button, Typography } from "antd";
-import { LockOutlined } from "@ant-design/icons";
+import { Form, Input } from "antd";
 import { toast } from "react-toastify";
-import { Icon } from "@iconify/react";
 import {
   verifyOtp,
   resetPassword,
   sendForgotPasswordEmail,
 } from "./services/resetPasswordApi";
-import { BRAND } from "@/app/utils/tokens";
 import { useResendCooldown } from "@/app/hooks/useResendCooldown";
 import { readCooldown } from "@/app/utils/resend";
 
-const { Title, Text } = Typography;
+import { Button, SpinnerBlock } from "@/app/app/components/ui";
+import { AuthHeading, AuthLayout } from "../components/auth/AuthLayout";
 
 // ─── Step 1: OTP Verification ────────────────────────────────────────────────
 const VerifyOtpStep = ({
@@ -37,11 +35,24 @@ const VerifyOtpStep = ({
   const { secondsLeft, isCoolingDown, start } = useResendCooldown();
 
   const handleOtpChange = (index: number, value: string) => {
-    const digit = value.replace(/\D/g, "").slice(-1);
+    const digits = value.replace(/\D/g, "");
+    // iOS and Android fill a one-time code into the focused box all at once.
+    // Keeping only the last digit (as this did) threw the rest away, so
+    // autofill never worked: spread it across the boxes instead.
+    if (digits.length > 1) {
+      const newOtp = [...otp];
+      digits
+        .slice(0, 6 - index)
+        .split("")
+        .forEach((d, i) => (newOtp[index + i] = d));
+      setOtp(newOtp);
+      inputRefs.current[Math.min(index + digits.length, 5)]?.focus();
+      return;
+    }
     const newOtp = [...otp];
-    newOtp[index] = digit;
+    newOtp[index] = digits;
     setOtp(newOtp);
-    if (digit && index < 5) {
+    if (digits && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -144,127 +155,74 @@ const VerifyOtpStep = ({
 
   return (
     <>
-      {/* LEFT — decorative */}
-      <div className="hidden md:flex flex-1 bg-gradient-to-br from-snaptap-blue-dark/10 via-snaptap-blue-dark/5 to-white flex-col items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-snaptap-blue-dark/5 rounded-brand blur-3xl" />
-        <div className="z-10 text-center max-w-sm">
-          <div className="flex items-center justify-center w-28 h-28 rounded-brand bg-snaptap-blue-dark/10 mx-auto mb-8">
-            <Icon
-              icon="mdi:shield-check-outline"
-              className="text-snaptap-blue-dark"
-              width={56}
+      <p className="mb-2 text-sm font-medium text-content-subtle">Step 1 of 2</p>
+      <AuthHeading title="Check your email">
+        {email ? (
+          <>
+            Enter the 6-digit code we sent to{" "}
+            <span className="font-medium text-content">{email}</span>.
+          </>
+        ) : (
+          "Enter the 6-digit code we emailed you."
+        )}
+      </AuthHeading>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium text-content">Reset code</legend>
+        <div className="flex justify-between gap-2" onPaste={handleOtpPaste}>
+          {otp.map((digit, index) => (
+            <input
+              key={index}
+              ref={(el) => {
+                inputRefs.current[index] = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              autoComplete={index === 0 ? "one-time-code" : "off"}
+              aria-label={`Digit ${index + 1} of 6`}
+              autoFocus={index === 0}
+              maxLength={index === 0 ? 6 : 1}
+              value={digit}
+              onChange={(e) => handleOtpChange(index, e.target.value)}
+              onKeyDown={(e) => handleOtpKeyDown(index, e)}
+              onFocus={(e) => e.target.select()}
+              className="h-14 w-full min-w-0 max-w-14 rounded-control bg-surface-card text-center text-xl font-semibold tabular-nums text-content caret-brand outline outline-1 -outline-offset-1 outline-surface-line-strong transition-[outline-color,box-shadow] hover:outline-content-disabled focus:outline-brand focus:ring-4 focus:ring-brand/15"
             />
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-            Check your inbox
-          </h1>
-          <p className="text-slate-600 text-lg">
-            We sent a 6-digit code to your email. Enter it to confirm your
-            identity.
-          </p>
+          ))}
         </div>
-      </div>
+        <p className="mt-2 text-xs text-content-subtle">The code expires in 15 minutes.</p>
+      </fieldset>
 
-      {/* RIGHT — form */}
-      <div className="flex-1 flex items-start justify-center p-4 sm:p-6 md:p-12 bg-white pt-24 sm:pt-28 md:pt-28">
-        <div className="w-full max-w-[400px]">
-          {/* Step indicator */}
-          <div className="flex items-center gap-2 mb-8">
-            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-snaptap-blue-dark text-white text-xs font-bold">
-              1
-            </div>
-            <div className="h-px flex-1 bg-slate-200" />
-            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-400 text-xs font-bold">
-              2
-            </div>
-          </div>
+      <Button type="button" fullWidth loading={loading} onClick={handleVerify} className="mt-6">
+        Verify code
+      </Button>
 
-          {/* Header */}
-          <div className="flex flex-col items-center mb-10">
-            <div className="w-14 h-14 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-6">
-              <Icon
-                icon="mdi:shield-check-outline"
-                className="text-snaptap-blue-dark"
-                width={32}
-              />
-            </div>
-            <Title level={2} className="!mb-2 !text-slate-900 font-bold">
-              Verify Your Code
-            </Title>
-            {email && (
-              <Text className="text-slate-400 text-center text-sm">
-                Code sent to{" "}
-                <span className="font-semibold text-slate-600">{email}</span>
-              </Text>
-            )}
-          </div>
-
-          {/* 6-digit OTP boxes */}
-          <div className="mb-8">
-            <p className="font-semibold text-slate-700 mb-3">
-              6-Digit Reset Code
-            </p>
-            <div className="flex gap-3 justify-center" onPaste={handleOtpPaste}>
-              {otp.map((digit, index) => (
-                <input
-                  key={index}
-                  ref={(el) => {
-                    inputRefs.current[index] = el;
-                  }}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleOtpChange(index, e.target.value)}
-                  onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                  className="w-12 h-14 text-center text-xl font-bold border-2 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark focus:outline-none transition-colors text-slate-900"
-                  style={{ caretColor: BRAND.blueDark }}
-                />
-              ))}
-            </div>
-            <p className="text-xs text-slate-400 text-center mt-2">
-              Code expires in 15 minutes.
-            </p>
-          </div>
-
-          <Button
-            type="primary"
-            loading={loading}
-            block
-            onClick={handleVerify}
-            className="h-12 rounded-full font-bold text-base transition-all active:scale-95 !text-white"
+      <div className="mt-6 space-y-2 text-sm text-content-muted">
+        <p>
+          Didn&apos;t get it?{" "}
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={resending || isCoolingDown}
+            className="font-medium text-brand-text hover:underline underline-offset-4 disabled:cursor-not-allowed disabled:text-content-subtle disabled:no-underline"
           >
-            Verify Code
-          </Button>
-
-          <div className="mt-8 text-center pt-8 border-t border-surface-line">
-            <p className="text-slate-500">
-              Didn&apos;t receive a code?{" "}
-              <button
-                type="button"
-                onClick={handleResend}
-                disabled={resending || isCoolingDown}
-                className="font-bold text-snaptap-blue-dark hover:text-snaptap-blue-deep transition ml-1 disabled:text-slate-400 disabled:cursor-not-allowed disabled:hover:text-slate-400"
-              >
-                {isCoolingDown
-                  ? `Resend in ${secondsLeft}s`
-                  : resending
-                    ? "Sending…"
-                    : "Resend code"}
-              </button>
-            </p>
-            <p className="text-xs text-slate-400 mt-3">
-              Wrong address?{" "}
-              <button
-                type="button"
-                onClick={() => router.push("/app/forgot-password")}
-                className="font-semibold text-slate-500 hover:text-snaptap-blue-dark transition underline underline-offset-2"
-              >
-                Start over with a different email
-              </button>
-            </p>
-          </div>
-        </div>
+            {isCoolingDown
+              ? `Resend in ${secondsLeft}s`
+              : resending
+                ? "Sending…"
+                : "Resend code"}
+          </button>
+        </p>
+        <p>
+          Wrong address?{" "}
+          <button
+            type="button"
+            onClick={() => router.push("/app/forgot-password")}
+            className="font-medium text-brand-text hover:underline underline-offset-4"
+          >
+            Use a different email
+          </button>
+        </p>
       </div>
     </>
   );
@@ -306,119 +264,57 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
 
   return (
     <>
-      {/* LEFT — decorative */}
-      <div className="hidden md:flex flex-1 bg-gradient-to-br from-snaptap-blue-dark/10 via-snaptap-blue-dark/5 to-white flex-col items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-snaptap-blue-dark/5 rounded-brand blur-3xl" />
-        <div className="z-10 text-center max-w-sm">
-          <div className="flex items-center justify-center w-28 h-28 rounded-brand bg-snaptap-blue-dark/10 mx-auto mb-8">
-            <Icon icon="mdi:lock-reset" className="text-snaptap-blue-dark" width={56} />
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-            Set new password
-          </h1>
-          <p className="text-slate-600 text-lg">
-            Choose a strong password you haven&apos;t used before.
-          </p>
-        </div>
-      </div>
+      <p className="mb-2 text-sm font-medium text-content-subtle">Step 2 of 2</p>
+      <AuthHeading title="Choose a new password">
+        Your code checked out. Pick a password you haven&apos;t used here
+        before.
+      </AuthHeading>
 
-      {/* RIGHT — form */}
-      <div className="flex-1 flex items-start justify-center p-4 sm:p-6 md:p-12 bg-white pt-24 sm:pt-28 md:pt-28">
-        <div className="w-full max-w-[400px]">
-          {/* Step indicator */}
-          <div className="flex items-center gap-2 mb-8">
-            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-green-500 text-white text-xs font-bold">
-              ✓
-            </div>
-            <div className="h-px flex-1 bg-snaptap-blue-dark" />
-            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-snaptap-blue-dark text-white text-xs font-bold">
-              2
-            </div>
-          </div>
+      <Form
+        form={form}
+        name="reset"
+        layout="vertical"
+        onFinish={handleSubmit}
+        requiredMark={false}
+      >
+        {/* Lets password managers file the new password under the right
+            account. */}
+        <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
+        <Form.Item
+          name="newPassword"
+          label="New password"
+          extra="At least 6 characters."
+          rules={[
+            { required: true, message: "Enter a new password." },
+            { min: 6, message: "Use at least 6 characters." },
+          ]}
+        >
+          <Input.Password size="large" autoComplete="new-password" autoFocus />
+        </Form.Item>
 
-          {/* Header */}
-          <div className="flex flex-col items-center mb-10">
-            <div className="w-14 h-14 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-6">
-              <Icon
-                icon="mdi:lock-reset"
-                className="text-snaptap-blue-dark"
-                width={32}
-              />
-            </div>
-            <Title level={2} className="!mb-2 !text-slate-900 font-bold">
-              New Password
-            </Title>
-            <Text className="text-slate-400 text-center text-sm">
-              Code verified ✅ — now choose your new password.
-            </Text>
-          </div>
+        <Form.Item
+          name="confirmPassword"
+          label="Confirm new password"
+          dependencies={["newPassword"]}
+          rules={[
+            { required: true, message: "Enter it once more." },
+            ({ getFieldValue }) => ({
+              validator(_, value) {
+                if (!value || getFieldValue("newPassword") === value) {
+                  return Promise.resolve();
+                }
+                return Promise.reject(new Error("The passwords don't match."));
+              },
+            }),
+          ]}
+        >
+          <Input.Password size="large" autoComplete="new-password" />
+        </Form.Item>
 
-          <Form
-            form={form}
-            layout="vertical"
-            onFinish={handleSubmit}
-            requiredMark={false}
-          >
-            <Form.Item
-              name="newPassword"
-              label={
-                <span className="font-semibold text-slate-700">
-                  New Password
-                </span>
-              }
-              rules={[
-                { required: true, message: "Please enter a new password." },
-                { min: 6, message: "Password must be at least 6 characters." },
-              ]}
-            >
-              <Input.Password
-                prefix={<LockOutlined className="text-slate-400 mr-2" />}
-                placeholder="••••••••"
-                className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="confirmPassword"
-              label={
-                <span className="font-semibold text-slate-700">
-                  Confirm New Password
-                </span>
-              }
-              dependencies={["newPassword"]}
-              rules={[
-                { required: true, message: "Please confirm your password." },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue("newPassword") === value) {
-                      return Promise.resolve();
-                    }
-                    return Promise.reject(new Error("Passwords do not match."));
-                  },
-                }),
-              ]}
-            >
-              <Input.Password
-                prefix={<LockOutlined className="text-slate-400 mr-2" />}
-                placeholder="••••••••"
-                className="h-12 rounded-control border-surface-line-strong focus:border-snaptap-blue-dark hover:border-snaptap-blue-dark/50"
-              />
-            </Form.Item>
-
-            <Form.Item className="!mb-0 mt-2">
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={loading}
-                block
-                className="h-12 rounded-full font-bold text-base transition-all active:scale-95 !text-white"
-              >
-                Reset Password
-              </Button>
-            </Form.Item>
-          </Form>
-        </div>
-      </div>
+        <Button type="submit" fullWidth loading={loading} className="mt-2">
+          Reset password
+        </Button>
+      </Form>
     </>
   );
 };
@@ -431,7 +327,7 @@ const ResetPasswordInner = () => {
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-white">
+    <AuthLayout switchTo={{ prompt: "Remembered it?", label: "Sign in", href: "/app/login" }}>
       {step === 1 ? (
         <VerifyOtpStep
           email={email}
@@ -442,17 +338,13 @@ const ResetPasswordInner = () => {
       ) : (
         <NewPasswordStep email={email} otp={otp} />
       )}
-    </div>
+    </AuthLayout>
   );
 };
 
 const ResetPasswordPage = () => (
   <Suspense
-    fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <span className="text-slate-400">Loading…</span>
-      </div>
-    }
+    fallback={<SpinnerBlock className="min-h-dvh" />}
   >
     <ResetPasswordInner />
   </Suspense>

@@ -1,15 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { cn } from "@/app/utils/cn";
+import { Spinner } from "@/app/app/components/ui";
 import { ADMIN_NAV_GROUPS } from "./adminNav";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface AdminSidebarProps {
+  /** Routes through the shell, which tracks the pending navigation. */
+  navigate: (href: string) => void;
+  /** Where a navigation is heading, while it is under way; else null. */
+  pendingHref: string | null;
   /** Called after any navigation, so the mobile drawer can close itself. */
   onNavigate?: () => void;
   onSignOut: () => void;
@@ -19,13 +24,13 @@ interface AdminSidebarProps {
  * The rail's contents. Rendered twice — once fixed on `lg`, once inside the
  * mobile drawer — so it holds no layout of its own beyond filling its parent.
  */
-export function AdminSidebar({ onNavigate, onSignOut }: AdminSidebarProps) {
+export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: AdminSidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const { Admin } = useAdmin();
+  const busy = pendingHref !== null;
 
   const go = (href: string) => {
-    router.push(href);
+    navigate(href);
     onNavigate?.();
   };
 
@@ -34,7 +39,8 @@ export function AdminSidebar({ onNavigate, onSignOut }: AdminSidebarProps) {
       {/* Brand */}
       <button
         onClick={() => go("/")}
-        className="flex h-16 shrink-0 items-center gap-2 px-5 text-left"
+        disabled={busy}
+        className="flex h-16 shrink-0 items-center gap-2 px-5 text-left disabled:cursor-wait"
         aria-label="SnapTap home"
       >
         <Image
@@ -51,7 +57,7 @@ export function AdminSidebar({ onNavigate, onSignOut }: AdminSidebarProps) {
       </button>
 
       {/* Destinations */}
-      <nav className="flex-1 overflow-y-auto px-3 pb-4">
+      <nav aria-busy={busy} className="flex-1 overflow-y-auto px-3 pb-4">
         {ADMIN_NAV_GROUPS.map((group) => (
           <div key={group.label ?? "root"} className="mb-5">
             {group.label && (
@@ -62,8 +68,12 @@ export function AdminSidebar({ onNavigate, onSignOut }: AdminSidebarProps) {
             <div className="flex flex-col gap-0.5">
               {group.items.map((item) => {
                 // startsWith, not ===, so /app/inventory/42 keeps Inventory lit.
+                // While a navigation is under way, its target is the one lit:
+                // the click shows up at once, not when the page arrives.
+                const isPending = pendingHref === item.href;
                 const isActive =
-                  !item.external && !!pathname?.startsWith(item.href);
+                  !item.external &&
+                  (busy ? isPending : !!pathname?.startsWith(item.href));
 
                 const rowClass = cn(
                   "flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors",
@@ -104,11 +114,13 @@ export function AdminSidebar({ onNavigate, onSignOut }: AdminSidebarProps) {
                   <button
                     key={item.href}
                     onClick={() => go(item.href)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={rowClass}
+                    aria-current={isActive && !busy ? "page" : undefined}
+                    disabled={busy}
+                    className={cn(rowClass, "disabled:cursor-wait", busy && !isPending && "opacity-60")}
                   >
                     <Icon icon={item.icon} width={19} className={iconClass} />
                     {item.label}
+                    {isPending && <Spinner size="sm" label={null} className="ml-auto" />}
                   </button>
                 );
               })}

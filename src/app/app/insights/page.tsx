@@ -1,193 +1,153 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useAdmin } from "../../hooks/useAdminContext";
-import { AdminData, BrandData, BillingRecord, ViewTrendItem, TopProduct } from "./types";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { usePalette } from "@/app/hooks/ThemeProvider";
-import {
-  fetchBrandDetail,
-  fetchBillingCurrent,
-  fetchTopViewedProducts,
-  fetchViewTrend,
-} from "./services/insightsApi";
+import { toast } from "react-toastify";
 
-import { BrandProfileCard } from "./components/BrandProfileCard";
-import { StatsCards } from "./components/StatsCards";
-import { ChartsSection } from "./components/ChartsSection";
-import { SkeletonLoader } from "./components/Skeletons";
+import { useAdmin } from "../../hooks/useAdminContext";
 import { AdminPage } from "@/app/app/components/admin/AdminPage";
-import { PageHeader } from "@/app/app/components/ui";
+import { PageHeader, SegmentedControl } from "@/app/app/components/ui";
+import { cn } from "@/app/utils/cn";
 
+import type { BrandCounts, InsightsRange, ViewsAnalytics } from "./types";
+import {
+  fetchBrandCounts,
+  fetchSubscription,
+  fetchViewsAnalytics,
+  type SubscriptionState,
+} from "./services/insightsApi";
+import { RANGE_OPTIONS } from "./utils";
+import { KpiStrip } from "./components/KpiStrip";
+import { ViewsChart } from "./components/ViewsChart";
+import { TopProducts } from "./components/TopProducts";
+import { PlanUsageCard } from "./components/PlanUsageCard";
+import { InsightsSkeleton } from "./components/Skeletons";
+
+const RANGE_KEY = "snaptap.insights.range";
+
+/**
+ * How the catalog is doing in AR: a range picker, the headline numbers
+ * against the period before, views over time, the products driving them,
+ * and the plan they count against. The shape Shopify, Stripe and Vercel
+ * analytics share.
+ */
 export default function InsightsPage() {
-  const palette = usePalette();
   const router = useRouter();
   const { isLoggedIn, Admin, isInitialized } = useAdmin();
-  const [localAdmin, setLocalAdmin] = useState<AdminData | null>(null);
-  const [localBrand, setLocalBrand] = useState<BrandData | null>(null);
-  const [billingInfo, setBillingInfo] = useState<BillingRecord | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [modelData, setModelData] = useState<ViewTrendItem[]>([]);
-  const [topProducts, setTopProducts] = useState<TopProduct[]>([]);
+
+  const [range, setRange] = useState<InsightsRange>("30d");
+  const [views, setViews] = useState<ViewsAnalytics | null>(null);
+  const [counts, setCounts] = useState<BrandCounts | null>(null);
+  const [sub, setSub] = useState<SubscriptionState | null>(null);
+  const [rangeLoading, setRangeLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const requestId = useRef(0);
+
+  // The range is a working preference, kept for the next visit.
+  useEffect(() => {
+    const saved = localStorage.getItem(RANGE_KEY);
+    if (RANGE_OPTIONS.some((o) => o.id === saved)) setRange(saved as InsightsRange);
+  }, []);
+  const changeRange = (r: InsightsRange) => {
+    setRange(r);
+    localStorage.setItem(RANGE_KEY, r);
+  };
 
   useEffect(() => {
     if (!isInitialized) return;
-    const fetchData = async () => {
-      if (!isLoggedIn) {
-        setIsLoading(false);
-        router.push(
-          `/app/login?redirect=${encodeURIComponent(window.location.pathname)}`,
-        );
-        return;
-      }
+    if (!isLoggedIn) {
+      router.push(`/app/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+    }
+  }, [isInitialized, isLoggedIn, router]);
 
-      try {
-        if (Admin) {
-          setLocalAdmin(Admin as AdminData);
-        }
+  // Plan and product counts don't depend on the range: read them once.
+  useEffect(() => {
+    if (!isInitialized || !isLoggedIn) return;
+    fetchSubscription()
+      .then(setSub)
+      .catch((err: unknown) => console.error("Failed to load subscription:", err));
+    fetchBrandCounts()
+      .then(setCounts)
+      .catch((err: unknown) => console.error("Failed to load product counts:", err));
+  }, [isInitialized, isLoggedIn, Admin?.id]);
 
-        // Fetch brand details
-        const brandData = await fetchBrandDetail();
-        setLocalBrand(brandData);
+  // Views follow the range. Only the latest request may write, so clicking
+  // 7D then 12M quickly can't end on 7D's numbers under a 12M label.
+  useEffect(() => {
+    if (!isInitialized || !isLoggedIn) return;
+    const id = ++requestId.current;
+    setRangeLoading(true);
+    fetchViewsAnalytics(range)
+      .then((data) => {
+        if (id !== requestId.current) return;
+        setViews(data);
+        setFailed(false);
+      })
+      .catch((err: unknown) => {
+        if (id !== requestId.current) return;
+        console.error("Failed to load view analytics:", err);
+        setFailed(true);
+        toast.error("Couldn't load your analytics. Try again.");
+      })
+      .finally(() => id === requestId.current && setRangeLoading(false));
+  }, [range, isInitialized, isLoggedIn, Admin?.id]);
 
-        // Try to fetch current billing info if Admin ID exists
-        if (Admin?.id) {
-          try {
-            const billingData = await fetchBillingCurrent(Admin.id);
-            if (billingData) {
-              setBillingInfo(billingData);
-              // Override the brand's totalBilling with actual current month amount if they differ
-              if (brandData) {
-                brandData.is_estimate = billingData.is_estimate;
-                brandData.totalBilling = billingData.total_amount;
-                // Force sync month/year to reflect the live data returned
-                if (billingData.month) {
-                  const m = new Date(billingData.month);
-                  brandData.month = m.getMonth() + 1; // 1-indexed for display
-                  brandData.year = m.getFullYear();
-                }
-              }
-            }
-          } catch (err: unknown) {
-            console.error("Failed to fetch billing info", err);
-          }
-        }
-
-        // Fetch product analytics
-        try {
-          const [topData, trendData] = await Promise.all([
-            fetchTopViewedProducts(),
-            fetchViewTrend(),
-          ]);
-
-          if (topData) {
-            setTopProducts(topData);
-          }
-
-          if (trendData && trendData.length > 0) {
-            const formattedTrend: ViewTrendItem[] = trendData.map((item) => ({
-              month: item.month,
-              views: item.views,
-              sortKey: `${item.year_num}-${String(item.month_num).padStart(2, "0")}`,
-            }));
-            // Make sure they are sorted ascending by date
-            formattedTrend.sort((a, b) =>
-              a.sortKey.localeCompare(b.sortKey),
-            );
-            setModelData(formattedTrend);
-          } else {
-            // Fallback if no real views yet
-            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
-            setModelData(months.map((m) => ({ month: m, views: 0, sortKey: "" })));
-          }
-        } catch (err: unknown) {
-          console.error("Failed to fetch product analytics", err);
-        }
-      } catch (err: unknown) {
-        console.error("Failed to fetch insights data:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [Admin, isLoggedIn, isInitialized, router]);
-
-  const admin = localAdmin;
-  const brand = localBrand;
-
-  if (isLoading || !admin || !brand) {
-    return <SkeletonLoader />;
+  if (!views) {
+    return failed ? (
+      <AdminPage>
+        <PageHeader title="Insights" subtitle="How your products are doing in AR." />
+        <p className="text-sm text-content-muted">
+          Your analytics couldn&apos;t be loaded.{" "}
+          <button
+            type="button"
+            className="font-medium text-brand-text hover:underline"
+            onClick={() => changeRange(range === "30d" ? "7d" : "30d")}
+          >
+            Try again
+          </button>
+        </p>
+      </AdminPage>
+    ) : (
+      <InsightsSkeleton />
+    );
   }
-
-  const scanUsage =
-    (brand?.total_scans ?? 0) > 0
-      ? (((brand?.total_scans ?? 0) - (brand?.scans_remaining ?? 0)) /
-          (brand?.total_scans ?? 1)) *
-        100
-      : 0;
-
-  const productUsage =
-    (brand?.active_products ?? 0) + (brand?.in_active_products ?? 0) > 0
-      ? ((brand?.active_products ?? 0) /
-          ((brand?.active_products ?? 0) + (brand?.in_active_products ?? 0))) *
-        100
-      : 0;
-
-  const productData = [
-    { name: "Active", value: brand?.active_products || 0 },
-    { name: "Inactive", value: brand?.in_active_products || 0 },
-  ];
-
-  // Active = brand blue, inactive = muted slate. Was emerald/slate, which
-  // made the donut the only emerald thing on an otherwise blue dashboard.
-  const COLORS = [palette.brand, palette.lineStrong];
-
-  const categoryIcons: Record<string, string> = {
-    Aerospace: "mdi:rocket-launch-outline",
-    Technology: "mdi:laptop",
-    Fashion: "mdi:tshirt-crew-outline",
-    Food: "mdi:food",
-    Healthcare: "mdi:heart-pulse",
-    Education: "mdi:school-outline",
-    RealEstate: "mdi:home-city-outline",
-    Furniture: "mdi:sofa-outline",
-  };
-
-  const categoryKey = brand?.category
-    ? brand.category.replace(/ & /g, "").replace(/\s/g, "")
-    : undefined;
-  const categoryIcon =
-    categoryKey && categoryIcons[categoryKey]
-      ? categoryIcons[categoryKey]
-      : "mdi:tag-outline";
 
   return (
     <AdminPage>
-        <PageHeader
-          title="Insights"
-          subtitle="Overview of your brand's performance metrics."
-          className="mb-8"
-        />
+      <PageHeader
+        title="Insights"
+        subtitle="How your products are doing in AR."
+        actions={
+          <SegmentedControl
+            items={RANGE_OPTIONS.map((o) => ({ id: o.id, label: o.label, ariaLabel: o.long }))}
+            value={range}
+            onChange={changeRange}
+            kind="options"
+            size="sm"
+            ariaLabel="Date range"
+          />
+        }
+      />
 
-        <BrandProfileCard
-          admin={admin}
-          brand={brand}
-          categoryIcon={categoryIcon}
-        />
-
-        <StatsCards
-          brand={brand}
-          scanUsage={scanUsage}
-          productUsage={productUsage}
-        />
-
-        <ChartsSection
-          modelData={modelData}
-          productData={productData}
-          colors={COLORS}
-          topProducts={topProducts}
-        />
+      {/* While another range loads, the current numbers stay and dim, so the
+          layout doesn't collapse to skeletons and back. */}
+      <div
+        aria-busy={rangeLoading}
+        className={cn(
+          "space-y-6 transition-opacity duration-150",
+          rangeLoading && "pointer-events-none opacity-60",
+        )}
+      >
+        <KpiStrip data={views} counts={counts} />
+        <ViewsChart data={views} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <TopProducts data={views} />
+          <PlanUsageCard
+            sub={sub}
+            productCount={counts ? counts.active_products + counts.in_active_products : null}
+          />
+        </div>
+      </div>
     </AdminPage>
   );
 }

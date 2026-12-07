@@ -101,7 +101,9 @@ export function ProductTile({
   const shell = cn(tileClasses({ interactive: !!href }), "group h-full p-3");
 
   return (
-    <div className="relative h-full">
+    // `group/tile` lets an `action` reveal itself on hover; the link's own
+    // `group` can't reach it, as the action is the link's sibling.
+    <div className="group/tile relative h-full">
       {!href ? (
         <div aria-label={ariaLabel} className={shell}>
           {body}

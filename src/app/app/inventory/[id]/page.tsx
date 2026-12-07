@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Form } from "antd";
-import { SpinnerBlock } from "@/app/app/components/ui";
 import axios from "axios";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { toast } from "react-toastify";
@@ -15,8 +13,8 @@ import {
 } from "../services/inventoryApi";
 import type { Product } from "../types";
 
-import { ProductDetailCard } from "./components/ProductDetailCard";
-import { EditProductModal } from "./components/EditProductModal";
+import { ProductDetailCard, ProductDetailSkeleton } from "./components/ProductDetailCard";
+import { EditProductDrawer, type ProductDraft } from "./components/EditProductDrawer";
 import { DeleteConfirmModal } from "./components/DeleteConfirmModal";
 import { QRCodeModal } from "./components/QRCodeModal";
 import { AdminPage } from "@/app/app/components/admin/AdminPage";
@@ -33,7 +31,6 @@ export default function ProductDetailsPage() {
   const [showQRModal, setShowQRModal] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [form] = Form.useForm();
 
   useEffect(() => {
     if (!isInitialized) return;
@@ -51,18 +48,11 @@ export default function ProductDetailsPage() {
 
         const row = res.data?.data;
         if (!row || Number(row.brand_id) !== Number(Admin?.id)) {
-          alert("Product not found.");
+          toast.error("Product not found.");
           router.push("/app/inventory");
           return;
         }
         setProduct(row);
-        form.setFieldsValue({
-          name: row.name,
-          price: Number(row.price),
-          category: row.category,
-          description: row.description,
-          is_active: row.is_active,
-        });
       } catch (err: unknown) {
         console.error("Failed to load product", err);
 
@@ -92,41 +82,40 @@ export default function ProductDetailsPage() {
     };
 
     fetchProduct();
-  }, [id, isInitialized, isLoggedIn, Admin, router, form]);
+  }, [id, isInitialized, isLoggedIn, Admin, router]);
 
-  const handleUpdate = async (values: Record<string, unknown>) => {
+  /** Server error text if it sent one (e.g. a duplicate name), else ours. */
+  const errorMessage = (err: unknown, fallback: string) =>
+    axios.isAxiosError(err) && typeof err.response?.data?.error === "string"
+      ? err.response.data.error
+      : fallback;
+
+  const handleUpdate = async (draft: ProductDraft) => {
+    if (Number(Admin?.id) !== Number(product?.brand_id)) {
+      toast.error("You are not authorized to update this product.");
+      return;
+    }
     setUpdating(true);
     try {
       const formData = new FormData();
-
-      Object.entries(values).forEach(([key, value]) => {
-        if (value !== undefined) formData.append(key, value as string | Blob);
-      });
-
-      if (
-        values.image &&
-        typeof values.image === "object" &&
-        (values.image as Record<string, unknown>).file
-      ) {
-        formData.append(
-          "image",
-          (values.image as Record<string, unknown>).file as Blob,
-        );
-      }
-
-      if (Number(Admin?.id) !== Number(product?.brand_id)) {
-        alert("You are not authorized to update this product.");
-        return;
-      }
+      formData.append("name", draft.name);
+      formData.append("price", draft.price);
+      formData.append("category", draft.category);
+      formData.append("description", draft.description);
+      formData.append("is_active", String(draft.is_active));
+      // Only a newly picked file. The old code also appended the upload
+      // widget's state object under "image", which arrived as the text
+      // "[object Object]".
+      if (draft.image) formData.append("image", draft.image);
 
       const response = await updateProduct(id as string, formData);
-
-      if (response.data?.data) {
-        setProduct(response.data.data);
-      }
+      if (response.data?.data) setProduct(response.data.data);
       setEditing(false);
-    } catch {
-      //   message.error("Update failed");
+      toast.success("Product updated.");
+    } catch (err: unknown) {
+      console.error("Product update failed", err);
+      // This used to fail silently: the drawer just stayed open.
+      toast.error(errorMessage(err, "Couldn't save your changes. Please try again."));
     } finally {
       setUpdating(false);
     }
@@ -136,13 +125,15 @@ export default function ProductDetailsPage() {
     setDeleting(true);
     try {
       if (Number(Admin?.id) !== Number(product?.brand_id)) {
-        alert("You are not authorized to delete this product.");
+        toast.error("You are not authorized to delete this product.");
         return;
       }
       await deleteProduct(id as string);
+      toast.success("Product deleted.");
       router.push("/app/inventory");
-    } catch {
-      //   message.error("Delete failed");
+    } catch (err: unknown) {
+      console.error("Product delete failed", err);
+      toast.error(errorMessage(err, "Couldn't delete the product. Please try again."));
     } finally {
       setDeleting(false);
     }
@@ -154,7 +145,7 @@ export default function ProductDetailsPage() {
 
   const handleDownloadQR = async () => {
     if (!product?.qr_code_url) {
-      alert("QR code is not available");
+      toast.error("The QR code isn't ready yet.");
       return;
     }
 
@@ -171,7 +162,7 @@ export default function ProductDetailsPage() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Failed to download QR code", error);
-      alert("Failed to download QR code");
+      toast.error("Couldn't download the QR code.");
     }
   };
 
@@ -186,9 +177,11 @@ export default function ProductDetailsPage() {
     }
   };
 
-  if (loading) {
+  if (loading || !product) {
     return (
-      <SpinnerBlock label="Loading product…" />
+      <AdminPage>
+        <ProductDetailSkeleton />
+      </AdminPage>
     );
   }
 
@@ -208,17 +201,18 @@ export default function ProductDetailsPage() {
           product={product}
           onEdit={() => setEditing(true)}
           onViewQR={() => setShowQRModal(true)}
+          onDownloadQR={handleDownloadQR}
           onCopyUrl={handleCopyUrl}
           onDelete={confirmDelete}
           deleting={deleting}
         />
 
-        <EditProductModal
-          visible={editing}
-          onCancel={() => setEditing(false)}
-          onUpdate={handleUpdate}
-          updating={updating}
-          form={form}
+        <EditProductDrawer
+          open={editing}
+          product={product}
+          saving={updating}
+          onClose={() => setEditing(false)}
+          onSave={handleUpdate}
         />
 
         <QRCodeModal

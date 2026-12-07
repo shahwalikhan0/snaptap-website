@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
+import { Button } from "@/app/app/components/ui";
 
 export type SignupConflictVariant =
   /** A usable, verified account already owns this email. */
@@ -26,7 +27,7 @@ export interface SignupConflictNoticeProps {
 }
 
 const linkClass =
-  "font-bold text-snaptap-blue-dark hover:text-snaptap-blue-deep underline underline-offset-4 transition-colors";
+  "font-medium text-brand-text hover:underline underline-offset-4";
 
 /**
  * Panel shown when `POST /brand/create` returns 409 for an email that is
@@ -49,32 +50,32 @@ export const SignupConflictNotice = ({
   return (
     <div
       role="alert"
-      className={`mb-8 rounded-brand border p-5 ${
+      className={`mb-6 rounded-brand border p-4 ${
         verified
-          ? "border-surface-line bg-surface-inset"
-          : "border-amber-200 bg-amber-50"
+          ? "border-info-line bg-info-subtle"
+          : "border-warning-line bg-warning-subtle"
       }`}
     >
       <div className="flex items-start gap-3">
         <Icon
-          icon={verified ? "mdi:account-check-outline" : "mdi:email-alert-outline"}
-          className={`shrink-0 mt-0.5 ${
-            verified ? "text-snaptap-blue-dark" : "text-amber-600"
+          icon={verified ? "solar:user-check-linear" : "solar:letter-unread-linear"}
+          className={`mt-0.5 shrink-0 ${
+            verified ? "text-info-text" : "text-warning-text"
           }`}
-          width={22}
+          width={20}
         />
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           {verified ? (
             <>
-              <p className="font-bold text-[#2e2e2e] text-sm mb-1">
+              <p className="text-sm font-semibold text-content">
                 You already have an account
               </p>
-              <p className="text-[#555555] text-sm leading-relaxed">
-                <span className="font-semibold">{email}</span> is already
+              <p className="mt-1 text-sm leading-relaxed text-content-muted">
+                <span className="font-medium text-content">{email}</span> is already
                 registered and verified. Sign in with it instead — no new
                 account was created.
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-5">
+              <div className="mt-3 flex flex-wrap items-center gap-4">
                 <Link href="/app/login" className={linkClass}>
                   Sign in
                 </Link>
@@ -85,30 +86,30 @@ export const SignupConflictNotice = ({
             </>
           ) : (
             <>
-              <p className="font-bold text-[#2e2e2e] text-sm mb-1">
+              <p className="text-sm font-semibold text-content">
                 {variant === "unverified-resent"
                   ? "We've sent a new verification link"
                   : "A verification link is already on its way"}
               </p>
-              <p className="text-[#555555] text-sm leading-relaxed">
+              <p className="mt-1 text-sm leading-relaxed text-content-muted">
                 {variant === "unverified-resent" ? (
                   <>
                     You started signing up with{" "}
-                    <span className="font-semibold">{email}</span> before but
+                    <span className="font-medium text-content">{email}</span> before but
                     never confirmed it. We&apos;ve sent a new verification link
                     to that address — check your inbox.
                   </>
                 ) : (
                   <>
                     You started signing up with{" "}
-                    <span className="font-semibold">{email}</span> before but
+                    <span className="font-medium text-content">{email}</span> before but
                     never confirmed it. A link was sent very recently, so we
                     didn&apos;t send another — check your inbox and spam folder.
                   </>
                 )}
               </p>
-              <p className="text-[#555555] text-sm leading-relaxed mt-2">
-                <span className="font-semibold">
+              <p className="mt-2 text-sm leading-relaxed text-content-muted">
+                <span className="font-medium text-content">
                   No new account was created
                 </span>{" "}
                 and the details you just entered were not saved — your original
@@ -120,19 +121,17 @@ export const SignupConflictNotice = ({
                 once your email is verified.
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-5">
-                <button
+              <div className="mt-3 flex flex-wrap items-center gap-4">
+                <Button
                   type="button"
+                  size="sm"
+                  variant="secondary"
                   onClick={onResend}
-                  disabled={resending || isCoolingDown}
-                  className="rounded-full bg-snaptap-blue-dark px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-snaptap-blue-deep active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed"
+                  loading={resending}
+                  disabled={isCoolingDown}
                 >
-                  {isCoolingDown
-                    ? `Resend in ${secondsLeft}s`
-                    : resending
-                      ? "Sending…"
-                      : "Resend verification link"}
-                </button>
+                  {isCoolingDown ? `Resend in ${secondsLeft}s` : "Resend link"}
+                </Button>
                 <Link href="/app/login" className={linkClass}>
                   Go to sign in
                 </Link>
@@ -141,16 +140,18 @@ export const SignupConflictNotice = ({
           )}
 
           {serverMessage && (
-            <p className="mt-3 text-xs text-[#888888]">{serverMessage}</p>
+            <p className="mt-3 text-xs text-content-subtle">{serverMessage}</p>
           )}
 
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="ghost"
             onClick={onDismiss}
-            className="mt-4 block text-xs font-semibold text-[#888888] hover:text-[#555555] transition-colors"
+            className="mt-2 -ml-3"
           >
             Dismiss
-          </button>
+          </Button>
         </div>
       </div>
     </div>

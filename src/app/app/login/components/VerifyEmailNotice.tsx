@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Icon } from "@iconify/react";
+import { Button } from "@/app/app/components/ui";
 
 export interface VerifyEmailNoticeProps {
   /** The username the user typed — sent as the resend `identifier`. */
@@ -35,60 +36,54 @@ export const VerifyEmailNotice = ({
 }: VerifyEmailNoticeProps) => (
   <div
     role="alert"
-    className="mb-6 rounded-brand border border-amber-200 bg-amber-50 p-5"
+    className="mb-6 rounded-brand border border-warning-line bg-warning-subtle p-4"
   >
     <div className="flex items-start gap-3">
       <Icon
-        icon="mdi:email-alert-outline"
-        className="text-amber-600 shrink-0 mt-0.5"
-        width={22}
+        icon="solar:letter-unread-linear"
+        className="mt-0.5 shrink-0 text-warning-text"
+        width={20}
       />
-      <div className="flex-1">
-        <p className="font-bold text-[#2e2e2e] text-sm mb-1">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-content">
           Verify your email to sign in
         </p>
-        <p className="text-[#555555] text-sm leading-relaxed">
-          The account <span className="font-semibold">{identifier}</span> hasn
-          &apos;t confirmed its email address yet. Open the verification link we
-          emailed you, then sign in again.
+        <p className="mt-1 text-sm leading-relaxed text-content-muted">
+          <span className="font-medium text-content">{identifier}</span>{" "}
+          hasn&apos;t confirmed its email address yet. Open the link we emailed
+          you, then sign in again.
         </p>
 
         {sentMessage && (
-          <p className="mt-3 text-sm text-emerald-700 font-medium">
+          <p className="mt-2 text-sm font-medium text-success-text">
             {sentMessage}
           </p>
         )}
         {cooldownMessage && !sentMessage && (
-          <p className="mt-3 text-sm text-amber-700 font-medium">
+          <p className="mt-2 text-sm font-medium text-warning-text">
             {cooldownMessage}
           </p>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          <button
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button
             type="button"
+            size="sm"
+            variant="secondary"
             onClick={onResend}
-            disabled={resending || isCoolingDown}
-            className="rounded-full bg-snaptap-blue-dark px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-snaptap-blue-deep active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed"
+            loading={resending}
+            disabled={isCoolingDown}
           >
-            {isCoolingDown
-              ? `Resend in ${secondsLeft}s`
-              : resending
-                ? "Sending…"
-                : "Resend verification link"}
-          </button>
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="text-xs font-semibold text-[#888888] hover:text-[#555555] transition-colors"
-          >
+            {isCoolingDown ? `Resend in ${secondsLeft}s` : "Resend link"}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={onDismiss}>
             Dismiss
-          </button>
+          </Button>
         </div>
 
-        <p className="mt-3 text-xs text-[#888888]">
-          Nothing in your inbox? Check the spam folder — the link may take a
-          minute to arrive.
+        <p className="mt-3 text-xs text-content-subtle">
+          Nothing there? Check your spam folder. The link can take a minute to
+          arrive.
         </p>
       </div>
     </div>

@@ -19,13 +19,16 @@ interface EmptyStateProps {
  * telling a seller with forty products that they have none, because the
  * Inactive tab happens to be empty, reads as data loss.
  */
+/** The tab's name as the seller sees it: "active" is shown as "Live". */
+const LABEL = { all: "", active: "live", inactive: "inactive" } as const;
+
 export function EmptyState({ status = "all", search = "" }: EmptyStateProps) {
   if (search) {
     return (
       <UIEmptyState
         icon="solar:magnifer-linear"
         title="No matching products"
-        description={`Nothing matches “${search}”${status === "all" ? "" : ` in ${status} products`}. Try a different name or category.`}
+        description={`Nothing matches “${search}”${status === "all" ? "" : ` in ${LABEL[status]} products`}. Try a different name or category.`}
       />
     );
   }
@@ -33,10 +36,10 @@ export function EmptyState({ status = "all", search = "" }: EmptyStateProps) {
     return (
       <UIEmptyState
         icon="solar:box-minimalistic-linear"
-        title={`No ${status} products`}
+        title={`No ${LABEL[status]} products`}
         description={
           status === "active"
-            ? "Products you switch on appear here. Customers can only see active products."
+            ? "Products you switch on appear here. Customers can only see live products."
             : "Products you switch off appear here, hidden from customers until you turn them back on."
         }
       />

@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "antd";
 import { Icon } from "@iconify/react";
 
 import type { AdminDataType } from "@/app/app/types/admin-data";
@@ -9,14 +10,18 @@ import {
   SegmentedControl,
   type SegmentedItem,
 } from "@/app/app/components/ui";
-
-type StatusFilter = "all" | "active" | "inactive";
+import type { SortKey, StatusFilter, ViewMode } from "../types";
+import { SORT_OPTIONS } from "../utils";
 
 interface InventoryHeaderProps {
   search: string;
   setSearch: (val: string) => void;
   statusFilter: StatusFilter;
   setStatusFilter: (val: StatusFilter) => void;
+  sort: SortKey;
+  setSort: (val: SortKey) => void;
+  view: ViewMode;
+  setView: (val: ViewMode) => void;
   /** Server totals per tab; `null` until they arrive. */
   counts: Record<StatusFilter, number> | null;
   Admin: AdminDataType | null;
@@ -24,29 +29,42 @@ interface InventoryHeaderProps {
 
 const STATUS_TABS: SegmentedItem<StatusFilter>[] = [
   { id: "all", label: "All" },
-  { id: "active", label: "Active" },
+  { id: "active", label: "Live" },
   { id: "inactive", label: "Inactive" },
 ];
 
+const VIEW_ITEMS: SegmentedItem<ViewMode>[] = [
+  { id: "grid", icon: "solar:widget-4-linear", ariaLabel: "Grid view" },
+  { id: "list", icon: "solar:list-linear", ariaLabel: "List view" },
+];
+
+/**
+ * Title, then one toolbar that holds everything that shapes the list below
+ * it — Shopify's index layout: status tabs on the left; search, sort and the
+ * grid/list switch on the right. Every control is 40px tall so the bar reads
+ * as one row.
+ */
 export function InventoryHeader({
   search,
   setSearch,
   statusFilter,
   setStatusFilter,
+  sort,
+  setSort,
+  view,
+  setView,
   counts,
   Admin,
 }: InventoryHeaderProps) {
   // Counts live on the tabs rather than in a separate stat strip — three
   // numbers do not earn three cards, and on the tab they label the thing
   // they count.
-  const tabs = STATUS_TABS.map((tab) => ({
-    ...tab,
-    count: counts?.[tab.id],
-  }));
+  const tabs = STATUS_TABS.map((tab) => ({ ...tab, count: counts?.[tab.id] }));
   const total = counts?.all;
+  const sortLabel = SORT_OPTIONS.find((o) => o.key === sort)?.label ?? "Sort";
 
   return (
-    <div className="mb-8">
+    <div className="mb-6">
       <PageHeader
         title="Inventory"
         subtitle={
@@ -61,17 +79,16 @@ export function InventoryHeader({
             href={`/app/showcase/${Admin?.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-surface-line bg-surface-card px-4 py-2.5 text-sm font-semibold text-content transition-colors hover:border-surface-line-strong hover:bg-surface-card-hover sm:w-auto"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-surface-line-strong bg-surface-card px-4 text-sm font-semibold text-content transition-colors hover:bg-surface-card-hover sm:w-auto"
           >
             <Icon icon="solar:eye-linear" width={18} />
-            View Public Showcase
+            View public showcase
             <Icon icon="mdi:open-in-new" width={14} className="opacity-50" />
           </a>
         }
       />
 
-      {/* Control bar: status tabs (left) + search (right) */}
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <SegmentedControl
           items={tabs}
           value={statusFilter}
@@ -80,23 +97,61 @@ export function InventoryHeader({
           className="self-start"
         />
 
-        <div className="w-full md:w-72">
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or category…"
-            leading={<Icon icon="solar:magnifer-linear" width={17} />}
-            trailing={
-              search ? (
-                <button
-                  onClick={() => setSearch("")}
-                  aria-label="Clear search"
-                  className="pointer-events-auto transition-colors hover:text-content"
-                >
-                  <Icon icon="lucide:x" width={14} />
-                </button>
-              ) : undefined
-            }
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 lg:w-72 lg:flex-none">
+            <Input
+              type="search"
+              aria-label="Search products"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name or category"
+              leading={<Icon icon="solar:magnifer-linear" width={17} />}
+              trailing={
+                search ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className="pointer-events-auto flex size-6 items-center justify-center rounded-full transition-colors hover:bg-surface-card-hover hover:text-content"
+                  >
+                    <Icon icon="lucide:x" width={14} />
+                  </button>
+                ) : undefined
+              }
+              // The native clear "x" would sit beside ours.
+              className="[&::-webkit-search-cancel-button]:appearance-none"
+            />
+          </div>
+
+          <Dropdown
+            trigger={["click"]}
+            placement="bottomRight"
+            menu={{
+              selectable: true,
+              selectedKeys: [sort],
+              items: [
+                { type: "group", label: "Sort by", children: SORT_OPTIONS.map((o) => ({ key: o.key, label: o.label })) },
+              ],
+              onClick: ({ key }) => setSort(key as SortKey),
+            }}
+          >
+            <button
+              type="button"
+              aria-label={`Sort: ${sortLabel}`}
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-surface-line-strong bg-surface-card px-3 text-sm font-medium text-content transition-colors hover:bg-surface-card-hover [&.ant-dropdown-open]:bg-surface-card-hover sm:px-4"
+            >
+              <Icon icon="solar:sort-vertical-linear" width={17} className="text-content-muted" />
+              <span className="hidden sm:inline">{sortLabel}</span>
+            </button>
+          </Dropdown>
+
+          <SegmentedControl
+            items={VIEW_ITEMS}
+            value={view}
+            onChange={setView}
+            kind="options"
+            ariaLabel="Layout"
+            className="shrink-0"
           />
         </div>
       </div>

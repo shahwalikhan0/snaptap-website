@@ -52,7 +52,7 @@ export function QRCodeModal({
     >
       {qrCodeUrl ? (
         <div className="flex flex-col items-center justify-center p-8 bg-surface-inset rounded-brand border border-surface-line mt-4">
-          <div className="bg-surface-card p-5 rounded-brand border border-surface-line mb-5">
+          <div className="bg-white p-5 rounded-brand border border-surface-line mb-5">
             <img
               src={qrCodeUrl}
               alt={`QR code for ${productName}`}
