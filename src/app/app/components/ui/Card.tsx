@@ -11,20 +11,27 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Variants deliberately mirror the three surface treatments already in the
- * codebase, so adopting Card in an existing view is a visually neutral
- * refactor rather than a silent restyle:
- *   flat        → solara, SellerWorkflow, billing-history  (shadow-sm)
- *   raised      → OverviewSection, contact form shell      (shadow-lg)
- *   elevated    → insights StatsCards / ChartsSection      (layered shadow-card token)
- *   interactive → raised + the hover lift used on clickable feature cards
+ * A card is defined by its border, not by a shadow. The variants used to be
+ * three rungs of drop shadow (sm / lg / card), which is why every surface in
+ * the app looked like it was hovering a centimetre off the page; they are now
+ * three degrees of *emphasis* on a flat surface, and only `interactive`
+ * changes on hover.
+ *
+ *   flat        → the default; a hairline on the page
+ *   raised      → same, plus a whisper of shadow to lift it off a busy area
+ *   elevated    → a stronger edge, for the primary panel on a screen
+ *   interactive → clickable: the border and fill respond, nothing moves
+ *
+ * `interactive` deliberately no longer translates on hover. A card that jumps
+ * 4px under the cursor costs a frame of layout work and makes a grid of them
+ * feel unsteady; tinting the surface reads as responsive and stays still.
  */
 const VARIANT_CLASSES: Record<Variant, string> = {
-  flat: "border-slate-100 shadow-sm",
-  raised: "border-slate-100 shadow-lg",
-  elevated: "border-slate-200 shadow-card",
+  flat: "border-surface-line",
+  raised: "border-surface-line shadow-card",
+  elevated: "border-surface-line-strong shadow-card",
   interactive:
-    "border-slate-100 shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl",
+    "border-surface-line transition-colors hover:border-surface-line-strong hover:bg-surface-card-hover",
 };
 
 const PADDING_CLASSES: Record<Padding, string> = {
@@ -48,7 +55,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-brand border bg-surface-card",
+        "rounded-card border bg-surface-card",
         VARIANT_CLASSES[variant],
         PADDING_CLASSES[padding],
         className,
@@ -67,7 +74,7 @@ export function CardHeader({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("mb-4 border-b border-slate-100 pb-4", className)}
+      className={cn("mb-4 border-b border-surface-line pb-4", className)}
       {...rest}
     >
       {children}
@@ -82,7 +89,7 @@ export function CardTitle({
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-title font-bold text-slate-900", className)}
+      className={cn("text-title font-bold text-content", className)}
       {...rest}
     >
       {children}
@@ -98,7 +105,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        "mt-4 flex items-center gap-3 border-t border-slate-100 pt-4",
+        "mt-4 flex items-center gap-3 border-t border-surface-line pt-4",
         className,
       )}
       {...rest}

@@ -4,12 +4,29 @@
  *
  * See DESIGN_SYSTEM.md for tokens and conventions.
  */
+
+// ── Controls ──
 export { Button } from "./Button";
 export { Input, type InputProps } from "./Input";
 export { Textarea, type TextareaProps } from "./Textarea";
 export { Select, type SelectProps, type SelectOption } from "./Select";
+export { Tabs, type TabItem } from "./Tabs";
+
+// ── Surfaces ──
 export { Card, CardHeader, CardTitle, CardFooter } from "./Card";
+export { PageHeader } from "./PageHeader";
+
+// ── Feedback & status ──
 export { Badge } from "./Badge";
+export { Alert } from "./Alert";
+export { EmptyState } from "./EmptyState";
+export { Spinner, SpinnerBlock } from "./Spinner";
+export { Skeleton, SkeletonList } from "./Skeleton";
+
+// ── Media ──
+export { Avatar } from "./Avatar";
+
+// ── Shared styling ──
 export {
   controlClasses,
   labelClasses,

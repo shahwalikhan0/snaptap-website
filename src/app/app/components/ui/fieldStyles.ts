@@ -8,19 +8,23 @@ import { cn } from "@/app/utils/cn";
  */
 export function controlClasses(hasError: boolean, className?: string) {
   return cn(
-    "w-full rounded-brand border bg-surface-inset px-4 py-3 text-sm text-slate-800 outline-none transition",
-    "placeholder:text-slate-400",
-    "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400",
+    // `outline` rather than `border` for the focus ring: an outline is drawn
+    // outside the box and does not participate in layout, so focusing a field
+    // cannot shift the row it sits in. A border that thickens on focus does.
+    "w-full rounded-control bg-surface-inset px-4 py-3 text-sm text-content transition-colors",
+    "outline outline-1 -outline-offset-1",
+    "placeholder:text-content-placeholder",
+    "disabled:cursor-not-allowed disabled:bg-surface-card-hover disabled:text-content-disabled",
     hasError
-      ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
-      : "border-slate-200 focus:border-snaptap-blue-dark focus:ring-2 focus:ring-snaptap-blue-dark/20",
+      ? "outline-danger focus:outline-2 focus:outline-danger"
+      : "outline-surface-line-strong hover:outline-content-subtle focus:outline-2 focus:outline-brand",
     className,
   );
 }
 
 export const labelClasses =
-  "mb-1.5 block text-sm font-semibold text-snaptap-gray-dark";
+  "mb-1.5 block text-sm font-semibold text-content-muted";
 
-export const hintClasses = "mt-1.5 text-xs text-slate-500";
+export const hintClasses = "mt-1.5 text-xs text-content-subtle";
 
-export const errorClasses = "mt-1.5 text-xs font-medium text-red-600";
+export const errorClasses = "mt-1.5 text-xs font-medium text-danger-text";

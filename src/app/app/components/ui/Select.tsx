@@ -48,7 +48,7 @@ export function Select({
       {label && (
         <label htmlFor={id} className={labelClasses}>
           {label}
-          {required && <span className="ml-0.5 text-red-500">*</span>}
+          {required && <span className="ml-0.5 text-danger">*</span>}
         </label>
       )}
       <div className="relative">
@@ -78,7 +78,7 @@ export function Select({
           icon="lucide:chevron-down"
           width={16}
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-content-subtle"
         />
       </div>
       {error ? (

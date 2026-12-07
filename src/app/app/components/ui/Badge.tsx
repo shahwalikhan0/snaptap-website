@@ -5,17 +5,27 @@ type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
-  /** Pill shape, for promo/marketing labels. Default is the brand 6px radius. */
+  /**
+   * Badges are pills by default. Pass `pill={false}` for the rare case where
+   * a label has to sit flush in a rounded-rect slot (e.g. a corner ribbon on
+   * a thumbnail) and a capsule would leave visible gaps.
+   */
   pill?: boolean;
   children: ReactNode;
 }
 
+/**
+ * Tinted fill, saturated text, no border. A badge is small enough that a
+ * border plus a fill plus text gives it three competing edges at 12px — the
+ * fill alone separates it, and dropping the stroke is what makes a status
+ * chip look printed on rather than boxed in.
+ */
 const TONE_CLASSES: Record<Tone, string> = {
-  neutral: "bg-surface-line/60 text-slate-600 border-slate-300",
-  info: "bg-snaptap-blue/10 text-snaptap-blue-dark border-snaptap-blue/20",
-  success: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  warning: "bg-amber-50 text-amber-700 border-amber-200",
-  danger: "bg-red-50 text-red-600 border-red-200",
+  neutral: "bg-surface-inset text-content-muted",
+  info: "bg-info-subtle text-info-text",
+  success: "bg-success-subtle text-success-text",
+  warning: "bg-warning-subtle text-warning-text",
+  danger: "bg-danger-subtle text-danger-text",
 };
 
 /**
@@ -25,7 +35,7 @@ const TONE_CLASSES: Record<Tone, string> = {
  */
 export function Badge({
   tone = "neutral",
-  pill = false,
+  pill = true,
   className,
   children,
   ...rest
@@ -33,8 +43,8 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 border px-2.5 py-0.5 text-xs font-bold",
-        pill ? "rounded-full" : "rounded-brand",
+        "inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold",
+        pill ? "rounded-full" : "rounded-control",
         TONE_CLASSES[tone],
         className,
       )}

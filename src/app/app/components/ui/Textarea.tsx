@@ -36,7 +36,7 @@ export function Textarea({
       {label && (
         <label htmlFor={id} className={labelClasses}>
           {label}
-          {required && <span className="ml-0.5 text-red-500">*</span>}
+          {required && <span className="ml-0.5 text-danger">*</span>}
         </label>
       )}
       <textarea
