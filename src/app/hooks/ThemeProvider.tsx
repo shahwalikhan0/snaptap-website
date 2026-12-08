@@ -61,9 +61,16 @@ const systemTheme = (): ResolvedTheme =>
  * Holds the theme preference. It does **not** apply it — `useApplyTheme()`
  * does, from inside the admin shell.
  *
- * The split matters: the marketing pages still carry 644 `slate-*` literals
- * that do not follow a theme, so a dark preference must not reach them. Only
- * screens that have been migrated onto the semantic roles opt in.
+ * The split matters: a few pages outside the shell still carry raw `slate-*`
+ * literals that do not follow a theme, so a dark preference must not reach
+ * them. Only screens migrated onto the semantic roles opt in.
+ *
+ * As of 2026-12-08 that is 11 literals in three places, all of them light by
+ * intent: the docs code sample (styled like a terminal), the reactivate page,
+ * and the drawer scrim in AdminShell, which should stay dark in either theme.
+ * Count them with `grep -roE '\bslate-[0-9]+'` — a plain `slate-` search also
+ * matches Tailwind's `translate-*` utilities and reports several times too
+ * many, which is how earlier figures here got so large.
  */
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   // Always start at the SSR value. Reading localStorage during the first

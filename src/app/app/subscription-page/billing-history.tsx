@@ -313,7 +313,7 @@ export default function BillingHistory() {
           rowKey="id"
           loading={loading}
           pagination={false}
-          className="[&_.ant-table-thead>tr>th]:!bg-surface-inset [&_.ant-table-thead>tr>th]:!text-content-muted [&_.ant-table-thead>tr>th]:!font-bold [&_.ant-table-thead>tr>th]:!border-b-slate-100 [&_.ant-table-tbody>tr>td]:!border-b-slate-50"
+          className="[&_.ant-table-thead>tr>th]:!bg-surface-inset [&_.ant-table-thead>tr>th]:!text-content-muted [&_.ant-table-thead>tr>th]:!font-bold [&_.ant-table-thead>tr>th]:!border-b-surface-line [&_.ant-table-tbody>tr>td]:!border-b-surface-line"
         />
       </div>
     </div>

@@ -1157,7 +1157,7 @@ in place; shape, elevation and type were already migrated.
 | `[&_.ant-modal-content]:!rounded-[6px]` | 7 | **0** |
 | Generic box-shadows (`shadow-sm` … `shadow-2xl`) | 87 | **0** |
 | Arbitrary `shadow-[…]` literals | 4 | **0** |
-| `border-slate-100/200/300` | 153 | **0** |
+| `border-slate-*` (incl. `border-b-slate-*`) | 153 | **0** |
 | `font-black` | 31 | **0** |
 | Ad-hoc radii (`rounded-lg/md/[8px]/[11px]/…`) | 18 | **0** |
 | Themes | 1 | **2 + system** |
