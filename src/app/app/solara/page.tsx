@@ -1,121 +1,93 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { motion } from "framer-motion";
+import { ButtonLink } from "../components/ui";
+import { pageContainer } from "../components/marketing/SectionHeading";
+import { DUNS_NUMBER, LEGAL_BUSINESS_NAME, REGISTERED_ADDRESS } from "@/app/utils/site";
 
+const FACTS = [
+  { label: "Registered name", value: LEGAL_BUSINESS_NAME },
+  { label: "D-U-N-S number", value: DUNS_NUMBER },
+  { label: "Registered office", value: REGISTERED_ADDRESS },
+];
+
+/**
+ * About Solara, the company behind SnapTap.
+ *
+ * Same words as before, new frame. It had blurred colour blobs, a dash and
+ * spaced capitals over a two-colour headline split across lines, the product
+ * described in an italic quote, a black pill for the registration number and
+ * "SERVING GLOBALLY" as a closing line, all fading in on load. Now: the
+ * headline, two short columns of story, the mission, and the registration
+ * details as a plain list a partner can copy from.
+ */
 export default function AboutUsPage() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pt-32 sm:pt-40 pb-20 px-6 sm:px-12 md:px-24 relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-snaptap-blue/5 rounded-full blur-3xl -translate-y-1/3 translate-x-1/3" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-snaptap-blue/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3" />
-
-      <div className="max-w-4xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="flex items-center gap-2 text-snaptap-blue-dark mb-4">
-            <div className="w-10 h-[2px] bg-snaptap-blue-dark" />
-            <span className="font-bold uppercase tracking-[0.3em] text-xs">
-              Who we are
-            </span>
-          </div>
-
-          <h1 className="text-4xl sm:text-6xl font-bold text-slate-900 leading-[1.1] tracking-tight mb-8">
-            Solara: <br />
-            <span className="text-snaptap-blue-dark">
-              Making digital feel real.
-            </span>
+    <div className="bg-surface-card pb-20 pt-28 sm:pb-28 sm:pt-36">
+      <div className={pageContainer}>
+        <header className="max-w-3xl">
+          <p className="mb-3 text-sm font-semibold text-brand-text">About</p>
+          <h1 className="text-4xl font-semibold tracking-tight text-content sm:text-5xl">
+            We&apos;re Solara. We make digital products feel real.
           </h1>
+        </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16 pb-16 border-b border-surface-line">
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold text-slate-800">
-                Hi, We&apos;re Solara.
-              </h2>
-              <p className="text-slate-600 leading-relaxed font-medium text-lg">
-                We aren&apos;t just another IT firm. At our core, we are a group
-                of builders and problem-solvers who believe that technology
-                should actually solve something, not just look fancy.
-              </p>
-              <p className="text-slate-500 leading-relaxed font-medium">
-                Shopping online has always had one big flaw: you can&apos;t
-                touch, feel, or see the scale of what you&apos;re buying. We
-                started Solara to fix that gap using the best of 3D engineering
-                and modern code.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center">
-              <div className="relative p-1 bg-gradient-to-br from-slate-100 to-slate-200 rounded-brand shadow-inner">
-                <div className="bg-white p-8 rounded-card shadow-card max-w-sm">
-                  <Icon
-                    icon="solar:star-fall-bold-duotone"
-                    className="text-snaptap-blue mb-4"
-                    width={48}
-                  />
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">
-                    The Mission
-                  </h3>
-                  <p className="text-slate-500 text-sm font-medium leading-relaxed">
-                    Our goal is simple: Help brands move past flat photos and
-                    give their customers the confidence to buy by seeing
-                    products in their own space.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="py-16">
-            <div className="flex flex-col md:flex-row items-center gap-12">
-              <div className="lg:w-1/3">
-                <h2 className="text-2xl font-bold text-slate-800 mb-4">
-                  Meet SnapTap
-                </h2>
-                <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mb-4">
-                  Our Flagship Project
-                </p>
-              </div>
-              <div className="flex-1">
-                <p className="text-slate-600 leading-relaxed font-medium text-lg italic">
-                  &quot;SnapTap is how we bring this vision to life. It&apos;s a
-                  platform that takes the complexity out of 3D modeling. You
-                  scan it, we handle the heavy lifting, and your customers get
-                  to see it in AR within minutes.&quot;
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 p-8 sm:p-12 bg-white rounded-card border border-surface-line shadow-card flex flex-col md:flex-row items-center justify-between gap-8">
-            <div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">
-                Official Identity
-              </h3>
-              <p className="text-slate-500 text-sm font-medium">
-                For our partners and enterprise clients, we maintain full
-                transparency.
-              </p>
-            </div>
-            <div className="flex flex-col items-end">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
-                Company Registration
-              </span>
-              <div className="bg-slate-900 text-white px-5 py-2.5 rounded-control font-bold tracking-tight text-lg">
-                DUNS: 77-533-1020
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-20 text-center">
-            <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.2em]">
-              Serving Globally
+        <div className="mt-12 grid gap-10 border-t border-surface-line pt-12 md:grid-cols-2 md:gap-16">
+          <div className="space-y-5 text-lg leading-relaxed text-content-muted">
+            <p>
+              We&apos;re a group of builders and problem-solvers who believe
+              technology should solve something, not just look clever.
+            </p>
+            <p>
+              Shopping online has one big flaw: you can&apos;t touch the thing,
+              or see how big it really is. We started Solara to close that gap
+              with 3D engineering and modern software.
             </p>
           </div>
-        </motion.div>
+          <div className="rounded-card border border-surface-line bg-surface-inset p-6 sm:p-8">
+            <Icon icon="solar:target-linear" width={28} className="text-brand-text" />
+            <h2 className="mt-4 text-xl font-semibold text-content">Our mission</h2>
+            <p className="mt-2 leading-relaxed text-content-muted">
+              Help brands move past flat photos, and give their customers the
+              confidence to buy by seeing products in their own space.
+            </p>
+          </div>
+        </div>
+
+        <section className="mt-16 grid gap-6 border-t border-surface-line pt-12 md:grid-cols-[1fr_2fr] md:gap-16">
+          <div>
+            <p className="text-sm font-semibold text-brand-text">Our product</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-content">SnapTap</h2>
+          </div>
+          <div>
+            <p className="text-lg leading-relaxed text-content-muted">
+              SnapTap is how we bring this to life. It takes the complexity out
+              of 3D: you scan a product with an iPhone, we handle the heavy
+              lifting, and your customers see it in AR within minutes.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/app/product">See how it works</ButtonLink>
+              <ButtonLink href="/navigations/contact" variant="secondary">
+                Contact us
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-16 border-t border-surface-line pt-12">
+          <h2 className="text-lg font-semibold text-content">Company details</h2>
+          <p className="mt-1 text-sm text-content-muted">
+            For partners and enterprise customers.
+          </p>
+          <dl className="mt-6 grid gap-px overflow-hidden rounded-card border border-surface-line bg-surface-line sm:grid-cols-3">
+            {FACTS.map((f) => (
+              <div key={f.label} className="bg-surface-card p-5">
+                <dt className="text-sm text-content-muted">{f.label}</dt>
+                <dd className="mt-1 font-medium text-content">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </div>
   );

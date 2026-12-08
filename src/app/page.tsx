@@ -1,11 +1,14 @@
-"use client";
-
+import type { Metadata } from "next";
 import { MainScreen } from "./app/home/components/main-screen";
 import { SITE_URL, absoluteUrl } from "./utils/site";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
+    <>
       {/* Organization Schema */}
       <script
         type="application/ld+json"
@@ -17,9 +20,12 @@ export default function Home() {
             alternateName: "Snaptap",
             url: SITE_URL,
             logo: absoluteUrl("/assets/icon.png"),
-            sameAs: ["https://www.instagram.com/gosnaptap/"],
+            sameAs: [
+              "https://www.instagram.com/gosnaptap/",
+              "https://www.linkedin.com/company/gosnaptap",
+            ],
             description:
-              "SnapTap provides immersive 3D and Augmented Reality e-commerce solutions.",
+              "SnapTap turns an iPhone scan of a product into an AR experience customers open from a QR code or a link.",
           }),
         }}
       />
@@ -38,25 +44,7 @@ export default function Home() {
           }),
         }}
       />
-      {/* SoftwareApplication Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "SoftwareApplication",
-            name: "SnapTap",
-            applicationCategory: "BusinessApplication",
-            operatingSystem: "Web",
-            offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "USD",
-            },
-          }),
-        }}
-      />
       <MainScreen />
-    </div>
+    </>
   );
 }

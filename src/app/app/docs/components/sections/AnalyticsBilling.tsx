@@ -18,12 +18,12 @@ export function AnalyticsBilling() {
       <SectionHeading>Analytics & Billing</SectionHeading>
 
       <SubHeading id="ana-views">AR View Tracking</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Every time a customer opens your product's AR viewer page (via QR scan
         or direct link), it is recorded as a <strong>model view</strong>. Views
         are tracked per product and per month.
       </p>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         The Insights section of your dashboard shows:
       </p>
       <CheckList
@@ -37,7 +37,7 @@ export function AnalyticsBilling() {
       />
 
       <SubHeading id="ana-billing">How Billing Works</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         SnapTap uses a <strong>two-part billing model</strong>:
       </p>
       <div className="space-y-3 mb-4">
@@ -53,18 +53,18 @@ export function AnalyticsBilling() {
         ].map((item, i) => (
           <div
             key={i}
-            className="flex gap-3 p-4 bg-snaptap-blue-dark/5 rounded-brand border border-snaptap-blue-dark/15"
+            className="flex gap-3 p-4 bg-brand-subtle rounded-brand border border-brand-line"
           >
             <Icon
               icon="mdi:receipt-text-outline"
-              className="text-snaptap-blue-dark shrink-0 mt-0.5"
+              className="text-brand-text shrink-0 mt-0.5"
               width={18}
             />
             <div>
-              <p className="font-bold text-snaptap-blue-dark text-sm mb-1">
+              <p className="font-bold text-brand-text text-sm mb-1">
                 {item.title}
               </p>
-              <p className="text-slate-600 text-xs leading-relaxed">
+              <p className="text-content-muted text-xs leading-relaxed">
                 {item.desc}
               </p>
             </div>

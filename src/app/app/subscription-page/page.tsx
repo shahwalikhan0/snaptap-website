@@ -10,7 +10,7 @@ import BillingHistory from "./billing-history";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { PlanType } from "../types/plan";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { fetchAllPlans } from "../pricing/services/pricingApi";
 import { completeSetupSession } from "./services/paymentApi";
 import { AdminPage } from "@/app/app/components/admin/AdminPage";

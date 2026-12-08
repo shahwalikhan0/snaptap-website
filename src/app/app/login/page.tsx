@@ -6,7 +6,7 @@ import axios from "axios";
 import Link from "next/link";
 import { Form, Input } from "antd";
 import { useAdmin } from "../../hooks/useAdminContext";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import {
   loginBrand,
   fetchBrandDetail,

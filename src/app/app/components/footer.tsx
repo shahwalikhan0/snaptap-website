@@ -1,236 +1,147 @@
 "use client";
 
-import { motion } from "framer-motion";
-import {
-  MailOutlined,
-  InstagramOutlined,
-  LinkedinOutlined,
-  ArrowRightOutlined,
-} from "@ant-design/icons";
-import { FaApple } from "react-icons/fa";
 import Image from "next/image";
+import Link from "next/link";
+import { Icon } from "@iconify/react";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import {
+  DUNS_NUMBER,
   LEGAL_BUSINESS_NAME,
   REGISTERED_ADDRESS_SHORT,
   SUPPORT_EMAIL,
 } from "@/app/utils/site";
+import { pageContainer } from "./marketing/SectionHeading";
 
+const APP_STORE_URL = "https://apps.apple.com/pk/app/snaptap-admin/id6759855355";
+
+const SOCIAL = [
+  { label: "Instagram", icon: "mdi:instagram", href: "https://www.instagram.com/gosnaptap/" },
+  { label: "LinkedIn", icon: "mdi:linkedin", href: "https://www.linkedin.com/company/gosnaptap" },
+  { label: "Email", icon: "solar:letter-linear", href: `mailto:${SUPPORT_EMAIL}` },
+];
+
+/**
+ * The site footer: a light band on the page's own surface, three columns of
+ * links, and the legal entity.
+ *
+ * It used to be a near-black block with blurred glows, a gradient wordmark, a
+ * shimmering card with an italic quote, all-caps headings and copyright, and
+ * the whole thing faded in on scroll, so a quick scroll to the bottom met an
+ * empty dark box (NN/g: content that animates in after scrolling slows
+ * people down). The home page now ends on a brand-blue call to action, and a
+ * black slab under it read as a second, heavier ending.
+ *
+ * The legal name and registered address stay visible site-wide: payment
+ * gateway review expects them on every page, not only on the legal ones.
+ */
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
   const { isLoggedIn } = useAdmin();
 
-  // The dashboard only exists behind auth — sending a signed-out visitor to
-  // /app/inventory dead-ends on a spinner and an error toast, so point them at
-  // the login screen (which returns them here) instead.
-  const dashboardHref = isLoggedIn ? "/app/inventory" : "/app/login";
+  // The dashboard exists only behind auth; a signed-out visitor goes to sign
+  // in rather than to a dead end.
+  const columns = [
+    {
+      title: "Product",
+      links: [
+        { label: "How it works", href: "/app/product" },
+        { label: "Pricing", href: "/app/pricing" },
+        { label: "Docs", href: "/app/docs" },
+        isLoggedIn
+          ? { label: "Dashboard", href: "/app/inventory" }
+          : { label: "Sign in", href: "/app/login" },
+      ],
+    },
+    {
+      title: "Company",
+      links: [
+        { label: "About", href: "/app/solara" },
+        { label: "Contact", href: "/navigations/contact" },
+        { label: "iPhone app", href: APP_STORE_URL, external: true },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { label: "Terms & Conditions", href: "/navigations/terms" },
+        { label: "Privacy Policy", href: "/navigations/privacy" },
+        { label: "Refunds & Cancellation", href: "/navigations/refunds" },
+      ],
+    },
+  ];
 
   return (
-    <footer className="w-full bg-[#0a0f18] text-slate-300 overflow-hidden relative">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/4 w-96 h-96 bg-snaptap-blue-dark/5 rounded-full blur-3xl -translate-y-1/2"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-1/4 w-64 h-64 bg-snaptap-blue-dark/5 rounded-full blur-3xl translate-y-1/2"
-      />
-
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        viewport={{ once: true }}
-        className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 pt-12 pb-8"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 mb-10">
-          {/* Brand Identity */}
-          <div className="lg:col-span-4 flex flex-col gap-4">
-            <a href="/" className="flex items-center gap-2 group w-fit">
-              <div className="relative w-8 h-8">
-                <Image
-                  src="/assets/icon.png"
-                  alt="SnapTap"
-                  fill
-                  className="object-contain brightness-0 invert opacity-90 group-hover:opacity-100 transition-opacity"
-                />
-              </div>
-              <span className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 group-hover:to-snaptap-blue transition-all duration-500 tracking-tight">
-                SnapTap
-              </span>
-            </a>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-sm leading-relaxed">
-              Transforming physical retail through immersive AR experiences.
-              <span className="text-slate-200 block mt-1 font-medium">
-                You scan, we process — your customers experience.
-              </span>
+    <footer className="w-full border-t border-surface-line bg-surface-inset text-content-muted">
+      <div className={`${pageContainer} py-14 sm:py-16`}>
+        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-8">
+          <div className="max-w-xs">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+            >
+              <Image src="/assets/icon.png" alt="" width={28} height={28} className="size-7 object-contain" />
+              <span className="text-[17px] font-semibold tracking-tight text-content">SnapTap</span>
+            </Link>
+            <p className="mt-4 text-sm leading-relaxed">
+              Scan a product with your iPhone. Your customers see it in their own
+              space, from a QR code or a link.
             </p>
-            <div className="flex items-center gap-3 text-lg mt-2">
-              <a
-                href="https://www.instagram.com/gosnaptap/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300"
-              >
-                <InstagramOutlined />
-              </a>
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300"
-              >
-                <MailOutlined />
-              </a>
-              <a
-                href="https://www.linkedin.com/company/gosnaptap"
-                target="_blank"
-                className="w-8 h-8 rounded-brand bg-white/5 border border-white/10 flex items-center justify-center hover:bg-snaptap-blue-dark hover:border-snaptap-blue-dark hover:text-white transition-all duration-300"
-              >
-                <LinkedinOutlined />
-              </a>
+            <div className="mt-5 flex gap-2">
+              {SOCIAL.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  aria-label={s.label}
+                  {...(s.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                  className="flex size-9 items-center justify-center rounded-full border border-surface-line bg-surface-card text-content-muted transition-colors hover:border-surface-line-strong hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+                >
+                  <Icon icon={s.icon} width={18} />
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Navigation Columns */}
-          <div className="lg:col-span-2 flex flex-col gap-4">
-            <h3 className="text-[11px] font-bold text-white uppercase tracking-widest">
-              Product
-            </h3>
-            <ul className="flex flex-col gap-2.5 text-xs font-medium">
-              <li>
-                <a
-                  href="/app/product"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Platform
-                </a>
-              </li>
-              <li>
-                <a
-                  href={dashboardHref}
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Dashboard
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/app/pricing"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Pricing
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/app/docs"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Documentation
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-2 flex flex-col gap-4">
-            <h3 className="text-[11px] font-bold text-white uppercase tracking-widest">
-              Company
-            </h3>
-            <ul className="flex flex-col gap-2.5 text-xs font-medium">
-              <li>
-                <a
-                  href="/app/solara"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  About Us
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/navigations/contact"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Contact Us
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/navigations/privacy"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Privacy Policy
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/navigations/terms"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Terms &amp; Conditions
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/navigations/refunds"
-                  className="hover:text-snaptap-blue transition-colors"
-                >
-                  Refund &amp; Cancellation
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Call to Action */}
-          <div className="lg:col-span-4 flex flex-col gap-4">
-            <h3 className="text-[11px] font-bold text-white uppercase tracking-widest">
-              Get Started
-            </h3>
-            <div className="bg-gradient-to-br from-white/10 to-white/5 border border-white/10 p-5 rounded-brand backdrop-blur-md shadow-popover relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-r from-snaptap-blue/0 via-snaptap-blue/10 to-snaptap-blue/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-              <p className="text-xs text-slate-300 mb-4 font-medium italic relative z-10">
-                &quot;Bring your products to life in minutes.&quot;
-              </p>
-              <div className="flex flex-col gap-2 relative z-10">
-                <a
-                  href="https://apps.apple.com/pk/app/snaptap-admin/id6759855355"
-                  target="_blank"
-                  className="flex items-center justify-center gap-2 bg-white text-[#0a0f18] py-2.5 rounded-brand text-sm font-bold hover:bg-slate-200 transition-colors shadow-card"
-                >
-                  <FaApple className="text-lg" />
-                  Download on App Store
-                </a>
-                <a
-                  href="/app/sign-up"
-                  className="flex items-center justify-center gap-2 text-snaptap-blue text-sm font-bold px-3 py-1.5 hover:text-white transition-colors group/link"
-                >
-                  Seller Registration{" "}
-                  <ArrowRightOutlined className="text-xs group-hover/link:translate-x-1 transition-transform" />
-                </a>
-              </div>
-            </div>
-
-            {/* Registered identity — payment-gateway review expects the legal
-                entity and its registered address to be visible site-wide, not
-                only on the legal pages. */}
-            <div className="flex items-start gap-2 mt-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-snaptap-blue-dark flex-shrink-0 mt-1.5" />
-              <p className="text-[11px] text-slate-400 flex-1 leading-relaxed">
-                <span className="block font-semibold text-slate-300">
-                  {LEGAL_BUSINESS_NAME}
-                </span>
-                {REGISTERED_ADDRESS_SHORT}
-              </p>
-            </div>
-          </div>
+          {columns.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="text-sm font-semibold text-content">{col.title}</h2>
+              <ul className="mt-4 space-y-3 text-sm">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    {"external" in l && l.external ? (
+                      <a
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 transition-colors hover:text-content"
+                      >
+                        {l.label}
+                        <Icon icon="solar:arrow-right-up-linear" width={14} aria-hidden />
+                      </a>
+                    ) : (
+                      <Link href={l.href} className="transition-colors hover:text-content">
+                        {l.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-6 border-t border-white/5">
-          <p className="text-xs font-medium text-slate-500 tracking-wide text-center sm:text-left">
-            © {currentYear} {LEGAL_BUSINESS_NAME} — SNAPTAP. ALL RIGHTS
-            RESERVED.
+        <div className="mt-12 flex flex-col items-center gap-1.5 border-t border-surface-line pt-6 text-center text-xs text-content-subtle">
+          <p>
+            © {new Date().getFullYear()} SnapTap, a product of {LEGAL_BUSINESS_NAME}.
+          </p>
+          <p>
+            {/* Each part stays whole, so a phone breaks between them, not mid-address. */}
+            <span className="whitespace-nowrap">{LEGAL_BUSINESS_NAME}</span>
+            {" · "}
+            <span className="whitespace-nowrap">D-U-N-S {DUNS_NUMBER}</span>
+            {" · "}
+            <span className="whitespace-nowrap">{REGISTERED_ADDRESS_SHORT}</span>
           </p>
         </div>
-      </motion.div>
+      </div>
     </footer>
   );
 }

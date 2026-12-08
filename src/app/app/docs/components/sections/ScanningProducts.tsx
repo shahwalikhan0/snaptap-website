@@ -13,7 +13,7 @@ export function ScanningProducts() {
   return (
     <section id="scanning" className="mb-16 scroll-mt-28">
       <SectionHeading>Scanning Products</SectionHeading>
-      <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+      <p className="text-content-muted text-sm sm:text-base leading-relaxed mb-6">
         The quality of your final AR product is determined by how you scan it.
         Follow these guidelines to get accurate, photorealistic 3D models.
       </p>
@@ -53,11 +53,11 @@ export function ScanningProducts() {
           <div key={i} className={`${box.color} border rounded-brand p-4`}>
             <div className="flex items-center gap-2 mb-3">
               <Icon icon={box.icon} className={box.iconColor} width={18} />
-              <p className="font-bold text-slate-800 text-sm">{box.title}</p>
+              <p className="font-bold text-content text-sm">{box.title}</p>
             </div>
             <ul className="space-y-1">
               {box.items.map((item, j) => (
-                <li key={j} className="text-xs text-slate-600">
+                <li key={j} className="text-xs text-content-muted">
                   • {item}
                 </li>
               ))}
@@ -99,14 +99,14 @@ export function ScanningProducts() {
             key={i}
             className="flex gap-4 p-4 bg-surface-inset rounded-brand border border-surface-line"
           >
-            <div className="w-9 h-9 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center shrink-0">
-              <Icon icon={tip.icon} className="text-snaptap-blue-dark" width={18} />
+            <div className="w-9 h-9 rounded-brand bg-brand-subtle flex items-center justify-center shrink-0">
+              <Icon icon={tip.icon} className="text-brand-text" width={18} />
             </div>
             <div>
-              <p className="font-bold text-slate-800 text-sm mb-1">
+              <p className="font-bold text-content text-sm mb-1">
                 {tip.title}
               </p>
-              <p className="text-slate-500 text-xs leading-relaxed">
+              <p className="text-content-muted text-xs leading-relaxed">
                 {tip.desc}
               </p>
             </div>
@@ -115,7 +115,7 @@ export function ScanningProducts() {
       </div>
 
       <SubHeading id="scan-upload">Uploading to SnapTap</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Once you finish scanning in the iOS app, you'll upload the model along
         with a product image and details.
       </p>
@@ -146,7 +146,7 @@ export function ScanningProducts() {
       </InfoBox>
 
       <SubHeading id="scan-area-mode">Area Mode Functionality (New)</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         SnapTap now supports <strong>Area Mode</strong>, designed specifically
         for scanning rooms, portions of rooms, and large objects (like furniture
         or outdoor setups) that don't fit into a standard object scan.

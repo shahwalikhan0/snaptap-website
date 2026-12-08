@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Dropdown, type MenuProps } from "antd";
 import { Icon } from "@iconify/react";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 
 import { cn } from "@/app/utils/cn";
 import type { Product } from "../types";

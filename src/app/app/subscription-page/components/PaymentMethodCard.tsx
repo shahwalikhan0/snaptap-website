@@ -5,7 +5,7 @@ import { Modal } from "antd";
 import { Button } from "@/app/app/components/ui";
 import { Icon } from "@iconify/react";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import {
   completeSetupSession,
   createSetupSession,

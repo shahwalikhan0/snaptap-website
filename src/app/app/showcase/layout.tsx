@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Product Showcase | SnapTap",
+  title: { absolute: "Product Showcase | SnapTap" },
   description:
     "Browse and experience products in Augmented Reality with SnapTap.",
 };

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
 import { useAdmin } from "@/app/hooks/useAdminContext";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 
 import {
   fetchProductDetail,

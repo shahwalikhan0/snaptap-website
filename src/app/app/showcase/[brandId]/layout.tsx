@@ -31,7 +31,7 @@ export async function generateMetadata({
       `Browse ${name}'s products and see them in your own space in AR.`;
     const logo = data.brand?.logo_url;
     return {
-      title: `${name} | SnapTap`,
+      title: { absolute: `${name} | SnapTap` },
       description,
       alternates: { canonical: absoluteUrl(`/app/showcase/${brandId}`) },
       openGraph: {

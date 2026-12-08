@@ -56,13 +56,13 @@ export function FAQSection() {
         ))}
       </div>
 
-      <div className="mt-10 p-6 bg-snaptap-blue-dark/5 border border-snaptap-blue-dark/20 rounded-brand text-center">
-        <p className="text-slate-600 text-sm mb-4">
+      <div className="mt-10 p-6 bg-brand-subtle border border-brand-line rounded-brand text-center">
+        <p className="text-content-muted text-sm mb-4">
           Still have questions? We're happy to help.
         </p>
         <button
           onClick={() => router.push("/navigations/contact")}
-          className="bg-snaptap-blue-dark text-white font-bold px-8 py-3 rounded-full hover:bg-snaptap-blue-deep transition-colors text-sm"
+          className="bg-brand text-content-on-brand font-bold px-8 py-3 rounded-full hover:bg-brand-hover transition-colors text-sm"
         >
           Contact Support
         </button>

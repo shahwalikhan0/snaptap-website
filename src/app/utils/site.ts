@@ -29,6 +29,13 @@ export const absoluteUrl = (path = "/") =>
  */
 export const LEGAL_BUSINESS_NAME = "M/S SOLARA";
 
+/**
+ * Dun & Bradstreet D-U-N-S number for the legal entity. Shown wherever the
+ * company identity is (footer, Terms, About) so partners, enterprise buyers
+ * and payment or app-store reviewers can verify the business.
+ */
+export const DUNS_NUMBER = "77-533-1020";
+
 /** Registered office — also the principal place of business. */
 export const REGISTERED_ADDRESS = "162, Ali Town, Lahore, 54000, Punjab, Pakistan";
 

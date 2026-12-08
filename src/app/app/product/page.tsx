@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/utils/metadata";
 
 import { ClosingCtaSection } from "../components/marketing/ClosingCtaSection";
 import { ProductHero } from "./components/ProductHero";
@@ -9,11 +10,11 @@ import { CustomerSection } from "./components/CustomerSection";
 import { RequirementsSection } from "./components/RequirementsSection";
 import { PricingOverview } from "./components/PricingOverview";
 
-export const metadata: Metadata = {
-  title: "Product | SnapTap",
-  description:
-    "Scan products with the SnapTap iPhone app, manage them from one dashboard, and share them with a QR code, a link or an embed. Customers open them in AR on iPhone and Android with nothing to install.",
-};
+export const metadata: Metadata = pageMetadata(
+  "How it works",
+  "Scan products with the SnapTap iPhone app, manage them from one dashboard, and share them with a QR code, a link or an embed. Customers open them in AR on iPhone and Android with nothing to install.",
+  "/app/product",
+);
 
 /**
  * The product tour. The home page answers "what is it and is it for me";

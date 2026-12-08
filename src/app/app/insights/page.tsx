@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 
 import { useAdmin } from "../../hooks/useAdminContext";
 import { AdminPage } from "@/app/app/components/admin/AdminPage";

@@ -1,81 +1,31 @@
-"use client";
-
 import { Icon } from "@iconify/react";
-import { useRouter } from "next/navigation";
-import { CURRENCY_CODE } from "@/app/utils/currency";
+import { ButtonLink } from "@/app/app/components/ui";
+import { pageContainer } from "@/app/app/components/marketing/SectionHeading";
 
+/**
+ * The route for catalogues that don't fit a plan. It was a two-column block
+ * with a second "Ready to transform…" pitch and a "Get Started as Seller"
+ * button beside it; the plans above already carry the trial button, so only
+ * the enterprise card stays, as one line with one action.
+ */
 export function PricingCTA() {
-  const router = useRouter();
-
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-surface-inset border-t border-surface-line">
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
-        {/* Left: Start Free Trial */}
-        <div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-            Ready to transform how customers see your products?
-          </h2>
-          <p className="text-lg text-slate-600 mb-8">
-            Join businesses using SnapTap to create immersive AR experiences
-            that remove guesswork from shopping.
-          </p>
-          <button
-            onClick={() => router.push("/app/sign-up")}
-            className="bg-snaptap-blue-dark text-white font-semibold px-10 py-4 rounded-full hover:bg-snaptap-blue-deep transition-colors"
-          >
-            Get Started as Seller
-          </button>
-
-          {/* Currency and policy disclosure. Prices render as "$19" via
-              Intl.NumberFormat, which is ambiguous on its own — spell the
-              currency out and point at the terms that govern the charge. */}
-          <p className="mt-6 text-sm text-slate-500 leading-relaxed">
-            All plan prices and per-view rates are shown in{" "}
-            <strong className="text-slate-700">
-              US Dollars ({CURRENCY_CODE})
-            </strong>{" "}
-            and are billed monthly. Subscriptions are governed by our{" "}
-            <a
-              href="/navigations/terms"
-              className="text-snaptap-blue-dark font-semibold hover:underline"
-            >
-              Terms &amp; Conditions
-            </a>{" "}
-            and{" "}
-            <a
-              href="/navigations/refunds"
-              className="text-snaptap-blue-dark font-semibold hover:underline"
-            >
-              Refund &amp; Cancellation Policy
-            </a>
-            . You can cancel at any time from your dashboard; fees already
-            charged are non-refundable.
-          </p>
-        </div>
-
-        {/* Right: Enterprise card */}
-        <div className="bg-white rounded-card p-6 sm:p-8 border border-surface-line shadow-card">
-          <div className="w-12 h-12 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-5">
-            <Icon
-              icon="mdi:office-building-outline"
-              className="text-snaptap-blue-dark"
-              width={26}
-            />
+    <section className="pb-20 sm:pb-28">
+      <div className={pageContainer}>
+        <div className="flex flex-col items-start gap-6 rounded-card border border-surface-line bg-surface-inset p-8 sm:p-10 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-content">
+              More than a plan can hold?
+            </h2>
+            <p className="mt-2 text-content-muted">
+              For large catalogues, white-label setups or custom integrations,
+              we&apos;ll put together a plan with you.
+            </p>
           </div>
-          <h3 className="text-2xl font-bold text-slate-900 mb-3">
-            Need enterprise or custom solutions?
-          </h3>
-          <p className="text-slate-600 mb-6">
-            For large catalogs, white-label solutions, or custom integrations,
-            our team can build a tailored AR solution for your business.
-          </p>
-          <button
-            onClick={() => router.push("/navigations/contact")}
-            className="inline-flex items-center gap-2 border border-snaptap-blue-dark text-snaptap-blue-dark font-semibold px-8 py-3 rounded-full hover:bg-snaptap-blue-dark hover:text-white transition-all"
-          >
-            Contact Our Team
-            <Icon icon="mdi:arrow-right" width={18} />
-          </button>
+          <ButtonLink href="/navigations/contact" variant="secondary" className="shrink-0">
+            Talk to us
+            <Icon icon="solar:arrow-right-linear" width={18} />
+          </ButtonLink>
         </div>
       </div>
     </section>

@@ -26,7 +26,7 @@ export function DocsSidebar({
     <>
       <button
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 bg-snaptap-blue-dark text-white p-3.5 rounded-full shadow-popover hover:bg-snaptap-blue-deep transition"
+        className="lg:hidden fixed bottom-6 right-6 z-50 bg-brand text-content-on-brand p-3.5 rounded-full shadow-popover hover:bg-brand-hover transition"
         aria-label="Open docs navigation"
       >
         <Icon icon={isSidebarOpen ? "mdi:close" : "mdi:menu"} width={22} />
@@ -50,10 +50,10 @@ export function DocsSidebar({
         <div className="flex items-center gap-2 mb-6">
           <Icon
             icon="mdi:book-open-outline"
-            className="text-snaptap-blue-dark"
+            className="text-brand-text"
             width={22}
           />
-          <h2 className="text-lg font-extrabold text-slate-900">Docs</h2>
+          <h2 className="text-lg font-extrabold text-content">Docs</h2>
         </div>
         <nav className="space-y-1">
           {sections.map((section) => (
@@ -67,10 +67,10 @@ export function DocsSidebar({
                   w-full text-left px-3 py-2 rounded-brand transition-all flex items-center gap-2.5 text-sm
                   ${
                     isActive(section.id) && activeSection === section.id
-                      ? "bg-snaptap-blue-dark text-white font-semibold"
+                      ? "bg-brand text-content-on-brand font-semibold"
                       : isActive(section.id)
-                        ? "bg-snaptap-blue-dark/10 text-snaptap-blue-dark font-semibold"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-brand-subtle text-brand-text font-semibold"
+                        : "text-content-muted hover:bg-surface-inset"
                   }
                 `}
               >
@@ -99,8 +99,8 @@ export function DocsSidebar({
                         w-full text-left px-2 py-1.5 rounded-control text-xs transition-all
                         ${
                           activeSection === child.id
-                            ? "text-snaptap-blue-dark font-bold"
-                            : "text-slate-500 hover:text-slate-800"
+                            ? "text-brand-text font-bold"
+                            : "text-content-muted hover:text-content"
                         }
                       `}
                     >

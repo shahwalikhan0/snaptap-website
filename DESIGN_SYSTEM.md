@@ -635,6 +635,13 @@ defines the resource (media, description); the sidebar holds what describes
 or acts on it (price, status, facts, sharing). Each block is a titled card
 whose own actions sit in its header. See `inventory/[id]`.
 
+The page skeleton waits for the resource's data only, never its images. Once
+the data is in, the whole page renders and the photo downloads on its own. The
+Media box pulses with `Skeleton` until the photo's `onLoad`, then the photo
+fades in; a failed load shows "No image yet". Load and failure are tracked per
+URL, so a replaced photo starts afresh. A cached photo skips the skeleton,
+because `complete` is checked when the element mounts.
+
 Editing opens in a right-hand antd `Drawer` (`min(520px, 100vw)`), not a
 centred modal: the page stays visible, the form gets the full height, and
 the save bar is pinned in the footer. The drawer keeps a local draft reset
@@ -711,6 +718,48 @@ cannot land on an unchecked colour pair. It renders `role="status"`, not
 `role="alert"` — `alert` interrupts a screen reader mid-sentence and is for
 something that needs attention *right now*, not for the result of the action
 the user just took.
+
+### Toast
+
+```tsx
+import { toast } from "@/app/utils/toast";   // never straight from react-toastify
+toast.success("Saved.");
+toast.error("Could not remove the card.");
+```
+
+The wrapper keeps react-toastify's API and adds a default per kind: how long
+it stays and how a screen reader hears it.
+
+| Kind | Stays | Role |
+|---|---|---|
+| `success` | 4 s | `status` |
+| `info` | 5 s | `status` |
+| `warn` / `warning` | 7 s | `alert` |
+| `error` | 8 s | `alert` |
+
+A call's own `autoClose` or `role` wins. Every toast pauses while hovered, while
+focused, or while the window is in the background, and has a close button. That
+makes the timer a ceiling, not a race (WCAG 2.2.1). The look is in
+`globals.css` under "Toasts", all on role variables:
+- a `surface-card` card with a hairline border and the popover shadow, in the
+  page's own font;
+- the kind shown only by a tinted icon chip (`-subtle` fill, `-line` ring,
+  solid glyph), with the text always `content`;
+- a short rise-and-fade, reduced to a fade under reduced motion;
+- inset cards on phones, never edge-to-edge.
+
+It follows dark mode wherever the admin shell is mounted. The glyphs are inline
+SVG, not iconify: "Server unreachable" is the toast that must render with no
+network.
+
+Before this it was the library's stock box: a generic sans-serif, its own
+off-palette colours, white in dark mode, a bounce-in, edge-to-edge with square
+corners on phones, and one 3-second timer for everything. That was too short
+for a sentence like "We could not confirm your card with Safepay."
+
+Don't use a toast for something the user must act on, or must still be able
+to see after it closes. That is an inline `Alert`, a field error, or a panel,
+as the sign-up conflict notice already is.
 
 ### EmptyState
 
@@ -1012,6 +1061,38 @@ Why, briefly:
 - **The brand's identity, not ours.** Brands upload a logo at sign-up; the
   page used to show their initials. "Powered by SnapTap" stays one quiet line.
 
+### The rest of the public site
+
+The pages around the home and product pages, audited together. Every one now
+uses `pageContainer`, the eyebrow + sentence-case `h1` opening, and role
+tokens; none fades content in on scroll.
+
+| Page / part | What changed, and why |
+|---|---|
+| `Footer` | A light band (`surface-inset`, hairline top) with Product / Company / Legal columns. It was near-black with blurred glows, a gradient wordmark, a shimmering quote card, all-caps headings and copyright, and it faded in on scroll, so a fast scroll met an empty dark block (NN/g: main content animating in after scrolling slows people down). The legal name and registered address stay on every page for payment-gateway review. |
+| Pricing | Plans first: a two-line heading sits over the cards. The full-screen hero whose only button was "See All Plans" is gone, the cards no longer fade in, a short FAQ (views, trial end, changing/cancelling, currency) follows them, and the closing block is one enterprise line, "More than a plan can hold?". The FAQ quotes no figures; the cards read them from the server. |
+| `LegalLayout` (`navigations/components/`) | Terms, Privacy and Refunds: heading + "Last updated", then the text at ~70ch beside a table of contents built from the page's own `h2`s (sticky from `lg`, collapsible above the text on a phone, current section highlighted). The policy text itself is unchanged. |
+| Contact | Two columns: contact rows on the left, the form on the right. The form is a `mailto:`, so its button says **Open in email app**; it said "Send Message" and then opened a mail app. |
+| About (`/app/solara`) | Same story and facts; the blobs, dash eyebrow, split two-colour headline, italic quote and black DUNS pill are gone. Company details are a plain `dl`. |
+| `not-found.tsx` | A branded 404 with the logo, a plain sentence, a home button and the four likeliest destinations. Next's default was white-on-black text with no way back. |
+| `verify-email` | In `AuthLayout`, like the rest of sign-up. It had an indigo gradient and an indigo button, colours SnapTap doesn't use. |
+| `loading.tsx` | A spinner in the page's space. It was a full-screen `z-[9999]` takeover with a bouncing gradient cube and spaced capitals, covering the navbar on every slow navigation. |
+| Docs | Moved onto role tokens without a visual change; the one code sample stays deliberately dark. |
+
+**Metadata.** Each public route sets its own title, description and canonical
+through `utils/metadata.ts` (`pageMetadata`), with the root's
+`"%s | SnapTap"` template. The root used to set `canonical: "/"`, which every
+page inherited, so Pricing, Docs and the legal pages all declared themselves
+copies of the home page. The share image is generated by
+`app/opengraph-image.tsx`; the old one pointed at a file that doesn't exist.
+The home page's `SoftwareApplication` schema, which advertised a price of 0,
+was removed.
+
+**Left as is, on purpose:** the "50% off" badges and struck-through prices on
+the plan cards. That is a pricing decision, not a layout one: a permanent
+"was" price that is never charged is the pattern FTC pricing guidance calls
+fictitious, so it needs an owner's call rather than a redesign.
+
 ### Illustrations
 
 The marketing pages draw themselves with SVG scenes in
@@ -1104,10 +1185,11 @@ resolved values.
 
 ### Known follow-ups
 
-1. **392 `slate-*` literals remain**, 239 of them under `app/app/`. These are
-   the reason the Tailwind palette is deliberately **not** reset
-   (`--color-*: initial`) — doing that today would blank every one of them.
-   Reset it only once the count reaches zero.
+1. **About 10 `slate-*` literals remain** (December 2026): the docs' code
+   sample, which is meant to stay dark, and a handful in `reactivate`,
+   `billing-history`, `Button` and `AdminShell`. They are the reason the
+   Tailwind palette is deliberately **not** reset (`--color-*: initial`) —
+   doing that today would blank them. Reset it once the count reaches zero.
 2. **~25 ad-hoc `<button>` elements** remain in dashboard views (53 `<button>`
    total, most inside primitives). They are pills now, but replacing them with
    `Button` is what makes press feedback and focus rings consistent.

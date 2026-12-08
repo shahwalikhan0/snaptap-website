@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAdmin } from "../../hooks/useAdminContext";
 import { Typography, Result } from "antd";
 import { Button } from "@/app/app/components/ui";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import axios from "axios";
 import {
   reactivateAccount,

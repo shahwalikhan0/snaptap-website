@@ -13,7 +13,7 @@ export function SectionHeading({
   return (
     <h2
       id={id}
-      className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4 scroll-mt-28"
+      className="text-2xl sm:text-3xl font-extrabold text-content mb-4 scroll-mt-28"
     >
       {children}
     </h2>
@@ -30,9 +30,9 @@ export function SubHeading({
   return (
     <h3
       id={id}
-      className="text-lg sm:text-xl font-bold text-snaptap-blue-dark mb-3 mt-10 scroll-mt-28 flex items-center gap-2"
+      className="text-lg sm:text-xl font-bold text-brand-text mb-3 mt-10 scroll-mt-28 flex items-center gap-2"
     >
-      <span className="w-1 h-5 bg-snaptap-blue-dark rounded-brand inline-block" />
+      <span className="w-1 h-5 bg-brand rounded-brand inline-block" />
       {children}
     </h3>
   );
@@ -61,10 +61,10 @@ export function InfoBox({
       label: "Note",
     },
     info: {
-      bg: "bg-snaptap-blue-dark/5 border-snaptap-blue-dark/20",
-      text: "text-slate-700",
+      bg: "bg-brand-subtle border-brand-line",
+      text: "text-content",
       icon: "mdi:information-outline",
-      iconColor: "text-snaptap-blue-dark",
+      iconColor: "text-brand-text",
       label: "Info",
     },
   }[type];
@@ -91,12 +91,12 @@ export function StepList({ steps }: { steps: { title: string; desc: string }[] }
     <ol className="space-y-4 my-4">
       {steps.map((s, i) => (
         <li key={i} className="flex gap-4">
-          <span className="w-7 h-7 rounded-brand bg-snaptap-blue-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-7 h-7 rounded-brand bg-brand text-content-on-brand text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
             {i + 1}
           </span>
           <div>
-            <p className="font-bold text-slate-800 text-sm">{s.title}</p>
-            <p className="text-slate-500 text-sm leading-relaxed">{s.desc}</p>
+            <p className="font-bold text-content text-sm">{s.title}</p>
+            <p className="text-content-muted text-sm leading-relaxed">{s.desc}</p>
           </div>
         </li>
       ))}
@@ -108,10 +108,10 @@ export function CheckList({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2 my-3">
       {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+        <li key={i} className="flex items-start gap-2 text-sm text-content-muted">
           <Icon
             icon="mdi:check-circle"
-            className="text-snaptap-blue-dark mt-0.5 shrink-0"
+            className="text-brand-text mt-0.5 shrink-0"
             width={16}
           />
           {item}
@@ -133,15 +133,15 @@ export function FAQItem({ q, a }: { q: string; a: string }) {
         onClick={() => setOpen(!open)}
         className="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-surface-card-hover transition-colors"
       >
-        <span className="font-semibold text-slate-800 text-sm">{q}</span>
+        <span className="font-semibold text-content text-sm">{q}</span>
         <Icon
           icon={open ? "mdi:chevron-up" : "mdi:chevron-down"}
-          className={`shrink-0 transition-transform ${open ? "text-snaptap-blue-dark" : "text-slate-400"}`}
+          className={`shrink-0 transition-transform ${open ? "text-brand-text" : "text-content-subtle"}`}
           width={18}
         />
       </button>
       {open && (
-        <div className="px-5 pb-4 text-slate-600 text-sm leading-relaxed border-t border-surface-line pt-3">
+        <div className="px-5 pb-4 text-content-muted text-sm leading-relaxed border-t border-surface-line pt-3">
           {a}
         </div>
       )}

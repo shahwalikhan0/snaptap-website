@@ -8,7 +8,7 @@ import { fetchProducts as fetchProductsApi, setProductActive } from "./services/
 import type { Product, SortKey, StatusFilter, ViewMode } from "./types";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 
 import { InventoryHeader } from "./components/InventoryHeader";
 import { EmptyState } from "./components/EmptyState";

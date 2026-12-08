@@ -18,7 +18,7 @@ import { useResendCooldown } from "@/app/hooks/useResendCooldown";
 import { readCooldown } from "@/app/utils/resend";
 import { RcFile } from "antd/es/upload/interface";
 import { SignUpFormValues } from "./types";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { CATEGORIES } from "@/app/constants/categories";
 import { COUNTRIES } from "@/app/constants/countries";
 import { Icon } from "@iconify/react";

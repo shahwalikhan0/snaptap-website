@@ -7,13 +7,13 @@ export function InventoryDashboard() {
   return (
     <section id="inventory" className="mb-16 scroll-mt-28">
       <SectionHeading>Inventory & Dashboard</SectionHeading>
-      <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+      <p className="text-content-muted text-sm sm:text-base leading-relaxed mb-6">
         The SnapTap web dashboard is your control center for managing your AR
         product catalog.
       </p>
 
       <SubHeading id="inv-manage">Managing Products</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Your inventory page lists all your products with their status,
         thumbnail, QR code, and model link.
       </p>
@@ -46,14 +46,14 @@ export function InventoryDashboard() {
           >
             <Icon
               icon={card.icon}
-              className="text-snaptap-blue-dark shrink-0 mt-0.5"
+              className="text-brand-text shrink-0 mt-0.5"
               width={18}
             />
             <div>
-              <p className="font-bold text-slate-800 text-sm mb-1">
+              <p className="font-bold text-content text-sm mb-1">
                 {card.title}
               </p>
-              <p className="text-slate-500 text-xs leading-relaxed">
+              <p className="text-content-muted text-xs leading-relaxed">
                 {card.desc}
               </p>
             </div>
@@ -69,18 +69,18 @@ export function InventoryDashboard() {
       <SubHeading id="inv-embed">
         Embedding the AR Viewer on Your Website
       </SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Every product has a shareable model viewer URL. You can embed it
         directly on your e-commerce website using an{" "}
-        <code className="bg-slate-100 px-1 rounded text-xs">
+        <code className="bg-surface-inset px-1 rounded text-xs">
           &lt;iframe&gt;
         </code>{" "}
         tag.
       </p>
       <div className="bg-slate-900 rounded-brand p-5 font-mono text-xs text-slate-300 overflow-x-auto mb-4">
-        <span className="text-slate-500">{`<!-- Copy this into your product page -->`}</span>
+        <span className="text-content-muted">{`<!-- Copy this into your product page -->`}</span>
         {"\n"}
-        <span className="text-snaptap-blue-dark">&lt;iframe</span>
+        <span className="text-brand-text">&lt;iframe</span>
         {"\n  "}
         <span className="text-green-400">src</span>
         <span className="text-slate-300">=</span>
@@ -104,7 +104,7 @@ export function InventoryDashboard() {
         <span className="text-slate-300">=</span>
         <span className="text-amber-300">"0"</span>
         {"\n"}
-        <span className="text-snaptap-blue-dark">&gt;&lt;/iframe&gt;</span>
+        <span className="text-brand-text">&gt;&lt;/iframe&gt;</span>
       </div>
       <InfoBox type="tip">
         Replace <strong>YOUR_PRODUCT_ID</strong> with the numeric ID shown on

@@ -90,9 +90,15 @@ export function ProductDetailCard({
   onDelete,
   deleting,
 }: ProductDetailCardProps) {
-  const [imgFailed, setImgFailed] = useState(false);
+  // Both are kept per URL, not as booleans: replacing the photo gives a new
+  // URL, which starts loading afresh. A plain `failed` flag would stay true
+  // after a broken image was replaced and hide the new one.
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const arReady = isModelReady(product.model_url);
-  const hasImage = !!product.image_url && !imgFailed;
+  const imageUrl = product.image_url || null;
+  const hasImage = !!imageUrl && failedUrl !== imageUrl;
+  const imageLoaded = hasImage && loadedUrl === imageUrl;
 
   return (
     <div>
@@ -194,13 +200,31 @@ export function ProductDetailCard({
           >
             <div className="relative flex aspect-[4/3] max-h-[480px] w-full items-center justify-center overflow-hidden rounded-control bg-surface-inset">
               {hasImage ? (
-                // eslint-disable-next-line @next/next/no-img-element -- CDN URLs, no loader configured
-                <img
-                  src={product.image_url ?? undefined}
-                  alt={product.name}
-                  onError={() => setImgFailed(true)}
-                  className="size-full object-contain p-6 sm:p-10"
-                />
+                <>
+                  {/* The page renders as soon as the product's data is in;
+                      the photo downloads after. Until it arrives the box
+                      pulses like the page skeleton, so a slow photo reads as
+                      loading, not missing. The photo then fades in over it. */}
+                  {!imageLoaded && <Skeleton className="absolute inset-0" />}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- CDN URLs, no loader configured */}
+                  <img
+                    key={imageUrl}
+                    // A cached photo can finish before React attaches onLoad,
+                    // so check `complete` as the element mounts.
+                    ref={(el) => {
+                      if (el?.complete && el.naturalWidth > 0) setLoadedUrl(imageUrl);
+                    }}
+                    src={imageUrl}
+                    alt={product.name}
+                    decoding="async"
+                    onLoad={() => setLoadedUrl(imageUrl)}
+                    onError={() => setFailedUrl(imageUrl)}
+                    className={cn(
+                      "relative size-full object-contain p-6 transition-opacity duration-200 motion-reduce:transition-none sm:p-10",
+                      imageLoaded ? "opacity-100" : "opacity-0",
+                    )}
+                  />
+                </>
               ) : (
                 <div className="flex flex-col items-center gap-2 text-content-disabled">
                   <Icon icon="solar:gallery-linear" width={44} />

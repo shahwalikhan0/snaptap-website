@@ -7,7 +7,7 @@ export function ModelProcessing() {
   return (
     <section id="processing" className="mb-16 scroll-mt-28">
       <SectionHeading>Model Processing</SectionHeading>
-      <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+      <p className="text-content-muted text-sm sm:text-base leading-relaxed mb-6">
         After you submit a product, SnapTap's backend handles everything
         automatically. Here's exactly what happens behind the scenes.
       </p>
@@ -48,18 +48,18 @@ export function ModelProcessing() {
         ].map((step, i, arr) => (
           <div key={i} className="flex gap-4">
             <div className="flex flex-col items-center">
-              <div className="w-9 h-9 rounded-brand bg-snaptap-blue-dark text-white flex items-center justify-center shrink-0 z-10">
+              <div className="w-9 h-9 rounded-brand bg-brand text-content-on-brand flex items-center justify-center shrink-0 z-10">
                 <Icon icon={step.icon} width={17} />
               </div>
               {i < arr.length - 1 && (
-                <div className="w-px flex-1 bg-snaptap-blue-dark/20 my-1" />
+                <div className="w-px flex-1 bg-brand/20 my-1" />
               )}
             </div>
             <div className="pb-6">
-              <p className="font-bold text-slate-800 text-sm mb-1">
+              <p className="font-bold text-content text-sm mb-1">
                 {step.label}
               </p>
-              <p className="text-slate-500 text-xs leading-relaxed">
+              <p className="text-content-muted text-xs leading-relaxed">
                 {step.desc}
               </p>
             </div>
@@ -74,7 +74,7 @@ export function ModelProcessing() {
       </InfoBox>
 
       <SubHeading id="proc-notifications">Notifications</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         SnapTap sends in-app notifications for key events. You'll see them in
         the notification bell in the navbar.
       </p>
@@ -88,14 +88,14 @@ export function ModelProcessing() {
       />
 
       <SubHeading id="proc-qr">QR Code Generation</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Each product gets a unique QR code that links to its AR viewer page. The
         QR code is created automatically as part of the processing pipeline —
         you don't need to do anything.
       </p>
-      <div className="bg-surface-inset rounded-brand border border-surface-line p-5 my-4 font-mono text-xs text-slate-600 break-all">
+      <div className="bg-surface-inset rounded-brand border border-surface-line p-5 my-4 font-mono text-xs text-content-muted break-all">
         QR Code URL format:{" "}
-        <span className="text-snaptap-blue-dark font-bold">
+        <span className="text-brand-text font-bold">
           https://api.gosnaptap.com/model/name/&#123;productId&#125;
         </span>
       </div>

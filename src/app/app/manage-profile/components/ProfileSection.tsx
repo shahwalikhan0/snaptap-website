@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { Icon } from "@iconify/react";
 
 import { Avatar, Button, Input, Textarea } from "@/app/app/components/ui";

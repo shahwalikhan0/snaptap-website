@@ -1,36 +1,18 @@
-"use client";
+import { Spinner } from "./app/components/ui";
 
-import React from "react";
-import { Icon } from "@iconify/react";
-
+/**
+ * The fallback while a route's code loads.
+ *
+ * It was a full-screen takeover (`fixed inset-0`, z-index 9999) with a
+ * bouncing gradient cube, a progress bar that didn't measure anything and
+ * "SNAPTAP" pulsing in spaced capitals: a splash screen on every slow
+ * navigation, painted over the page's own header. Now it is a spinner in the
+ * page's space, so the navbar stays put and the wait reads as a wait.
+ */
 export default function RootLoading() {
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#F8FAFC]">
-      <div className="flex flex-col items-center">
-        <div className="w-16 h-16 rounded-card bg-gradient-to-br from-snaptap-blue-dark to-snaptap-blue flex items-center justify-center animate-bounce mb-8">
-          <Icon
-            icon="mdi:cube-scan"
-            className="text-white"
-            width={32}
-          />
-        </div>
-        
-        <div className="flex flex-col items-center">
-          <div className="h-1.5 w-48 bg-slate-100 rounded-full overflow-hidden relative">
-            <div className="absolute top-0 left-0 h-full bg-gradient-to-r from-snaptap-blue-dark to-snaptap-blue w-1/3 animate-[loading_1.5s_infinite_ease-in-out]" />
-          </div>
-          <p className="mt-4 text-[11px] font-bold text-snaptap-blue-dark uppercase tracking-[0.4em] animate-pulse">
-            SnapTap
-          </p>
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes loading {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(300%); }
-        }
-      `}</style>
+    <div className="flex min-h-[60vh] w-full items-center justify-center bg-surface-card">
+      <Spinner size="lg" label="Loading" />
     </div>
   );
 }

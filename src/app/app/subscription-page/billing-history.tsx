@@ -5,7 +5,7 @@ import { Table, Tag, Tooltip } from "antd";
 import { Button } from "@/app/app/components/ui";
 import dayjs from "dayjs";
 import { useAdmin } from "@/app/hooks/useAdminContext";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import api from "@/app/utils/api";
 import { ENDPOINTS } from "@/app/utils/endpoints";
 import { Icon } from "@iconify/react";

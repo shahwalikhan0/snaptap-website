@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { Button, Card, SegmentedControl } from "@/app/app/components/ui";
 import { formatCurrency } from "@/app/utils/currency";
 import { PlanType } from "../../types/plan";

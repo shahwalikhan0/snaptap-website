@@ -4,6 +4,7 @@ import { useState } from "react";
 import Navbar from "../../app/components/navbar";
 import Footer from "../../app/components/footer";
 import { Icon } from "@iconify/react";
+import { pageContainer } from "../../app/components/marketing/SectionHeading";
 import {
   LEGAL_BUSINESS_NAME,
   REGISTERED_ADDRESS,
@@ -60,229 +61,161 @@ export default function ContactPage() {
     setSubmitted(true);
   };
 
+  const details = [
+    {
+      icon: "solar:letter-linear",
+      label: "Email",
+      value: SUPPORT_EMAIL,
+      href: `mailto:${SUPPORT_EMAIL}`,
+    },
+    {
+      icon: "solar:phone-linear",
+      label: "Phone, Pakistan",
+      value: SUPPORT_PHONE_PK.display,
+      href: `tel:${SUPPORT_PHONE_PK.tel}`,
+    },
+    {
+      icon: "solar:phone-linear",
+      label: "Phone, United States",
+      value: SUPPORT_PHONE_US.display,
+      href: `tel:${SUPPORT_PHONE_US.tel}`,
+    },
+    {
+      icon: "mdi:instagram",
+      label: "Instagram",
+      value: "@gosnaptap",
+      href: "https://www.instagram.com/gosnaptap/",
+    },
+  ];
+
   return (
-    <div className="bg-white min-h-screen font-sans text-slate-800">
+    <div className="min-h-screen bg-surface-card text-content">
       <Navbar />
 
-      <main className="pt-24 sm:pt-32 pb-20 px-4 sm:px-6 md:px-12 lg:px-24">
-        <div className="max-w-5xl mx-auto">
-          {/* Page Header */}
-          <div className="text-center mb-16">
-            <div className="flex items-center gap-3 justify-center mb-4">
-              <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center">
-                <Icon
-                  icon="mdi:email-fast-outline"
-                  className="text-snaptap-blue-dark"
-                  width={24}
-                />
-              </div>
-              <span className="text-sm font-semibold text-snaptap-blue-dark uppercase tracking-wider">
-                Get in Touch
-              </span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-              Contact Us
+      {/* Two columns, the way most product sites lay out contact: who to
+          reach and how on the left, the form on the right. It was a centred
+          header over four stacked cards, each an icon in a tinted square. */}
+      <main className={`${pageContainer} pb-20 pt-28 sm:pt-36`}>
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+          <div>
+            <p className="mb-3 text-sm font-semibold text-brand-text">Contact</p>
+            <h1 className="text-4xl font-semibold tracking-tight text-content sm:text-5xl">
+              Talk to us.
             </h1>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Have questions, feedback, or need support? We&apos;d love to hear
-              from you. Reach out and our team will get back to you as soon as
-              possible.
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-content-muted">
+              Questions about a plan, help with scanning, or a bigger catalogue
+              in mind. Write, call, or use the form.
             </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-10">
-            {/* Contact Info Cards */}
-            <div className="md:col-span-1 space-y-6">
-              {/* Email */}
-              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
-                <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
-                  <Icon
-                    icon="mdi:email-outline"
-                    className="text-snaptap-blue-dark"
-                    width={22}
-                  />
-                </div>
-                <h3 className="font-bold text-slate-900 mb-1">Email</h3>
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
-                  className="text-snaptap-blue-dark hover:underline text-sm"
-                >
-                  {SUPPORT_EMAIL}
-                </a>
-              </div>
-
-              {/* Phone - Pakistan */}
-              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
-                <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
-                  <Icon
-                    icon="mdi:phone-outline"
-                    className="text-snaptap-blue-dark"
-                    width={22}
-                  />
-                </div>
-                <h3 className="font-bold text-slate-900 mb-1">
-                  🇵🇰 Phone (Pakistan)
-                </h3>
-                <a
-                  href={`tel:${SUPPORT_PHONE_PK.tel}`}
-                  className="text-snaptap-blue-dark hover:underline text-sm"
-                >
-                  {SUPPORT_PHONE_PK.display}
-                </a>
-              </div>
-
-              {/* Phone - USA */}
-              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
-                <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
-                  <Icon
-                    icon="mdi:phone-outline"
-                    className="text-snaptap-blue-dark"
-                    width={22}
-                  />
-                </div>
-                <h3 className="font-bold text-slate-900 mb-1">
-                  🇺🇸 Phone (USA)
-                </h3>
-                <a
-                  href={`tel:${SUPPORT_PHONE_US.tel}`}
-                  className="text-snaptap-blue-dark hover:underline text-sm"
-                >
-                  {SUPPORT_PHONE_US.display}
-                </a>
-              </div>
-
-              {/* Registered office */}
-              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
-                <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
-                  <Icon
-                    icon="mdi:map-marker-outline"
-                    className="text-snaptap-blue-dark"
-                    width={22}
-                  />
-                </div>
-                <h3 className="font-bold text-slate-900 mb-1">
-                  Registered Office
-                </h3>
-                <p className="text-sm font-semibold text-slate-700">
-                  {LEGAL_BUSINESS_NAME}
-                </p>
-                <p className="text-sm text-slate-500 leading-relaxed">
-                  {REGISTERED_ADDRESS}
-                </p>
-                <p className="text-xs text-slate-400 mt-3">
-                  Support hours: Mon–Sat, 10:00–19:00 PKT
-                </p>
-              </div>
-
-              {/* Social */}
-              <div className="bg-surface-inset rounded-brand p-6 border border-surface-line">
-                <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center mb-4">
-                  <Icon
-                    icon="mdi:instagram"
-                    className="text-snaptap-blue-dark"
-                    width={22}
-                  />
-                </div>
-                <h3 className="font-bold text-slate-900 mb-1">Follow Us</h3>
-                <a
-                  href="https://www.instagram.com/gosnaptap/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-snaptap-blue-dark hover:underline text-sm"
-                >
-                  @gosnaptap
-                </a>
-              </div>
-            </div>
-
-            {/* Contact Form */}
-            <div className="md:col-span-2">
-              <Card variant="raised" padding="none" className="p-5 sm:p-8">
-                <h2 className="text-2xl font-bold text-slate-900 mb-6">
-                  Send us a Message
-                </h2>
-
-                {submitted ? (
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 rounded-brand bg-green-100 flex items-center justify-center mx-auto mb-4">
-                      <Icon
-                        icon="mdi:check-circle"
-                        className="text-green-500"
-                        width={36}
-                      />
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-2">
-                      Email client opened!
-                    </h3>
-                    <p className="text-slate-600 mb-4">
-                      Your default email app should have opened with the message
-                      pre-filled. If it didn&apos;t open, please email us
-                      directly at{" "}
-                      <a
-                        href={`mailto:${SUPPORT_EMAIL}`}
-                        className="text-snaptap-blue-dark font-semibold hover:underline"
-                      >
-                        {SUPPORT_EMAIL}
-                      </a>
-                      .
-                    </p>
-                    <button
-                      onClick={() => setSubmitted(false)}
-                      className="text-snaptap-blue-dark font-semibold hover:underline"
-                    >
-                      Send another message
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <Input
-                        label="Your Name"
-                        type="text"
-                        name="name"
-                        required
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="John Doe"
-                      />
-                      <Input
-                        label="Your Email"
-                        type="email"
-                        name="email"
-                        required
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="john@example.com"
-                      />
-                    </div>
-
-                    <Select
-                      label="Subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      placeholder="Select a topic"
-                      options={CONTACT_SUBJECTS}
+            <ul className="mt-10 divide-y divide-surface-line border-y border-surface-line">
+              {details.map((d) => (
+                <li key={d.label}>
+                  <a
+                    href={d.href}
+                    {...(d.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="group flex items-center gap-4 py-4"
+                  >
+                    <Icon icon={d.icon} width={20} className="shrink-0 text-content-subtle" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm text-content-muted">{d.label}</span>
+                      <span className="block font-medium text-content group-hover:text-brand-text">
+                        {d.value}
+                      </span>
+                    </span>
+                    <Icon
+                      icon="solar:arrow-right-linear"
+                      width={18}
+                      className="text-content-subtle transition-transform group-hover:translate-x-0.5"
                     />
+                  </a>
+                </li>
+              ))}
+            </ul>
 
-                    <Textarea
-                      label="Message"
-                      name="message"
-                      required
-                      rows={5}
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="Tell us how we can help..."
-                    />
-
-                    <Button type="submit" fullWidth>
-                      Send Message
-                    </Button>
-                  </form>
-                )}
-              </Card>
+            <div className="mt-8 text-sm text-content-muted">
+              <p className="font-medium text-content">{LEGAL_BUSINESS_NAME}</p>
+              <p className="mt-1 leading-relaxed">{REGISTERED_ADDRESS}</p>
+              <p className="mt-3 text-content-subtle">Support hours: Mon–Sat, 10:00–19:00 PKT</p>
             </div>
           </div>
+
+          <Card variant="raised" padding="none" className="h-fit p-6 sm:p-8">
+            {submitted ? (
+              <div className="py-10 text-center" aria-live="polite">
+                <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full bg-success-subtle text-success">
+                  <Icon icon="solar:check-circle-bold" width={28} />
+                </div>
+                <h2 className="text-xl font-semibold text-content">Your email app should be open</h2>
+                <p className="mx-auto mt-2 max-w-sm text-content-muted">
+                  The message is filled in and ready to send. If nothing opened,
+                  write to us at{" "}
+                  <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-brand-text hover:underline">
+                    {SUPPORT_EMAIL}
+                  </a>
+                  .
+                </p>
+                <Button variant="secondary" size="md" className="mt-6" onClick={() => setSubmitted(false)}>
+                  Write another message
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <h2 className="text-xl font-semibold text-content">Send a message</h2>
+                  {/* Honest about the mechanism: this is a mailto, so the
+                      button used to say "Send Message" and then open a mail
+                      app instead of sending anything. */}
+                  <p className="mt-1 text-sm text-content-muted">
+                    This opens your email app with the message filled in.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <Input
+                    label="Name"
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    required
+                    value={formData.name}
+                    onChange={handleChange}
+                  />
+                  <Input
+                    label="Email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                <Select
+                  label="Topic"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="Choose a topic"
+                  options={CONTACT_SUBJECTS}
+                />
+
+                <Textarea
+                  label="Message"
+                  name="message"
+                  required
+                  rows={5}
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="How can we help?"
+                />
+
+                <Button type="submit" fullWidth>
+                  <Icon icon="solar:letter-linear" width={18} />
+                  Open in email app
+                </Button>
+              </form>
+            )}
+          </Card>
         </div>
       </main>
 

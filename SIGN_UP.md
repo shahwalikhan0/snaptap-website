@@ -626,7 +626,7 @@ No OAuth secrets, NextAuth config, or third-party auth env vars.
 | Billing issue at login | Redirect to `/app/subscription-page` with alert |
 | Session expired (401) | Auto-refresh via interceptor → fallback: redirect to login |
 
-Toast notifications use `react-toastify`.
+Toast notifications use `react-toastify` through `@/app/utils/toast` (per-kind durations and roles; see DESIGN_SYSTEM.md §Toast).
 
 ---
 

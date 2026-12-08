@@ -11,13 +11,13 @@ export function Introduction() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <span className="inline-block text-snaptap-blue-dark text-xs font-extrabold uppercase tracking-widest mb-3">
+        <span className="inline-block text-brand-text text-xs font-extrabold uppercase tracking-widest mb-3">
           Documentation
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-5 leading-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-content mb-5 leading-tight">
           SnapTap Documentation
         </h1>
-        <p className="text-slate-600 text-base sm:text-lg leading-relaxed mb-6">
+        <p className="text-content-muted text-base sm:text-lg leading-relaxed mb-6">
           SnapTap is an augmented reality commerce platform that lets businesses
           transform physical products into web-based 3D AR experiences — and
           lets customers view those products life-size in their real environment
@@ -41,14 +41,14 @@ export function Introduction() {
               key={i}
               className="rounded-brand border border-surface-line p-5 bg-surface-inset flex gap-4"
             >
-              <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center shrink-0">
-                <Icon icon={card.icon} className="text-snaptap-blue-dark" width={20} />
+              <div className="w-10 h-10 rounded-brand bg-brand-subtle flex items-center justify-center shrink-0">
+                <Icon icon={card.icon} className="text-brand-text" width={20} />
               </div>
               <div>
-                <p className="font-bold text-slate-800 text-sm mb-1">
+                <p className="font-bold text-content text-sm mb-1">
                   {card.title}
                 </p>
-                <p className="text-slate-500 text-xs leading-relaxed">
+                <p className="text-content-muted text-xs leading-relaxed">
                   {card.desc}
                 </p>
               </div>
@@ -68,12 +68,12 @@ export function Introduction() {
           ].map((stat, i) => (
             <div
               key={i}
-              className="rounded-brand bg-snaptap-blue-dark/5 border border-snaptap-blue-dark/15 p-4 text-center"
+              className="rounded-brand bg-brand-subtle border border-brand-line p-4 text-center"
             >
-              <p className="text-snaptap-blue-dark font-extrabold text-base">
+              <p className="text-brand-text font-extrabold text-base">
                 {stat.value}
               </p>
-              <p className="text-slate-500 text-xs mt-1">{stat.label}</p>
+              <p className="text-content-muted text-xs mt-1">{stat.label}</p>
             </div>
           ))}
         </div>

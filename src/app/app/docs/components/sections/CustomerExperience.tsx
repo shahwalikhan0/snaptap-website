@@ -7,7 +7,7 @@ export function CustomerExperience() {
   return (
     <section id="customer" className="mb-16 scroll-mt-28">
       <SectionHeading>Customer Experience</SectionHeading>
-      <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+      <p className="text-content-muted text-sm sm:text-base leading-relaxed mb-6">
         From a customer's perspective, SnapTap is completely invisible — they
         just point their camera at a code and the product appears in their
         world.
@@ -48,16 +48,16 @@ export function CustomerExperience() {
         ].map((item, i) => (
           <div
             key={i}
-            className="flex gap-4 p-4 sm:p-5 rounded-brand border border-surface-line bg-surface-inset hover:border-snaptap-blue-dark/20 hover:bg-white transition-all"
+            className="flex gap-4 p-4 sm:p-5 rounded-brand border border-surface-line bg-surface-inset hover:border-brand-line hover:bg-white transition-all"
           >
-            <div className="w-10 h-10 rounded-brand bg-snaptap-blue-dark/10 flex items-center justify-center shrink-0">
-              <Icon icon={item.icon} className="text-snaptap-blue-dark" width={20} />
+            <div className="w-10 h-10 rounded-brand bg-brand-subtle flex items-center justify-center shrink-0">
+              <Icon icon={item.icon} className="text-brand-text" width={20} />
             </div>
             <div>
-              <p className="font-bold text-slate-800 text-sm mb-1">
+              <p className="font-bold text-content text-sm mb-1">
                 {item.title}
               </p>
-              <p className="text-slate-500 text-xs leading-relaxed">
+              <p className="text-content-muted text-xs leading-relaxed">
                 {item.desc}
               </p>
             </div>

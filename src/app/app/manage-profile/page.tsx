@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { AxiosError } from "axios";
 
 import { useAdmin } from "../../hooks/useAdminContext";

@@ -4,7 +4,7 @@ import React, { Suspense, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import { Form, Input } from "antd";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import {
   verifyOtp,
   resetPassword,

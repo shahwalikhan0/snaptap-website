@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useAdmin } from "../../hooks/useAdminContext";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { PlanType } from "../types/plan";
 import { PlanCard } from "@/app/app/components/plans/PlanCard";
 import { PlanDetailsModal } from "@/app/app/components/plans/PlanDetailsModal";
@@ -171,10 +171,8 @@ export default function PricingComponent() {
       : (featuresMap[plan.id] ?? []);
 
   return (
-    <div className="mx-auto max-w-6xl px-2 pb-20 sm:px-4">
-      <h2 className="mb-10 text-center text-heading font-bold text-content">
-        Choose the plan that&apos;s right for you
-      </h2>
+    <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <h2 className="sr-only">Plans</h2>
 
       {/* 1 → 2 → 4 columns. Cards are the plan's key facts only; the full
           feature list is one tap away in a dialog, so every card in the row

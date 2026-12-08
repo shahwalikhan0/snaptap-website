@@ -12,13 +12,13 @@ export function GettingStarted() {
   return (
     <section id="getting-started" className="mb-16 scroll-mt-28">
       <SectionHeading>Getting Started</SectionHeading>
-      <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+      <p className="text-content-muted text-sm sm:text-base leading-relaxed mb-6">
         Follow these steps to go from a new account to your first live AR
         product.
       </p>
 
       <SubHeading id="gs-signup">1. Create a Seller Account</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Sellers register on the SnapTap website. You'll provide your brand name,
         username, email, and password.
       </p>
@@ -48,7 +48,7 @@ export function GettingStarted() {
       </InfoBox>
 
       <SubHeading id="gs-verify">2. Verify Your Email</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Check your inbox for an email from SnapTap with a verification link.
         Click it to activate your account. After verification, you can log in
         immediately.
@@ -58,7 +58,7 @@ export function GettingStarted() {
       </InfoBox>
 
       <SubHeading id="gs-plan">3. Choose a Subscription Plan</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         Each plan includes a monthly quota of <strong>AR product scans</strong>{" "}
         — Products in Inventory. After choosing a plan, your quota is
         immediately applied.
@@ -70,7 +70,7 @@ export function GettingStarted() {
               {["Plan", "Scans / Month", "Best For"].map((h) => (
                 <th
                   key={h}
-                  className="px-4 py-3 font-bold text-slate-600 text-xs uppercase tracking-wider"
+                  className="px-4 py-3 font-bold text-content-muted text-xs uppercase tracking-wider"
                 >
                   {h}
                 </th>
@@ -85,11 +85,11 @@ export function GettingStarted() {
               ["Custom", "> 80 (you choose)", "Agencies & unique requirements"],
             ].map(([plan, scans, best]) => (
               <tr key={plan} className="hover:bg-surface-card-hover transition-colors">
-                <td className="px-4 py-3 font-semibold text-slate-800">
+                <td className="px-4 py-3 font-semibold text-content">
                   {plan}
                 </td>
-                <td className="px-4 py-3 text-snaptap-blue-dark font-bold">{scans}</td>
-                <td className="px-4 py-3 text-slate-500">{best}</td>
+                <td className="px-4 py-3 text-brand-text font-bold">{scans}</td>
+                <td className="px-4 py-3 text-content-muted">{best}</td>
               </tr>
             ))}
           </tbody>
@@ -102,7 +102,7 @@ export function GettingStarted() {
       </InfoBox>
 
       <SubHeading id="gs-ios">4. Set Up the iOS App</SubHeading>
-      <p className="text-slate-600 text-sm leading-relaxed mb-3">
+      <p className="text-content-muted text-sm leading-relaxed mb-3">
         All product scanning is done through the Go SnapTap app available on the
         App Store. The web dashboard is used for management, analytics, and
         settings only.

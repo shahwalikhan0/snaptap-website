@@ -9,7 +9,7 @@ import { PlanCard } from "@/app/app/components/plans/PlanCard";
 import { PlanDetailsModal } from "@/app/app/components/plans/PlanDetailsModal";
 import { Badge, Button } from "@/app/app/components/ui";
 import { CustomPlanSizer, CUSTOM_MIN_PRODUCTS } from "../pricing/components/CustomPlanSizer";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { featuresMap } from "../pricing/constants/data";
 import { fetchPaymentMethod } from "./services/paymentApi";
 import {

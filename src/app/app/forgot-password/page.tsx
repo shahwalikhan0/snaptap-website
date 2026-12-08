@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
 import { Form, Input } from "antd";
-import { toast } from "react-toastify";
+import { toast } from "@/app/utils/toast";
 import { Icon } from "@iconify/react";
 import { sendForgotPasswordEmail } from "./services/forgotPasswordApi";
 import { Button } from "@/app/app/components/ui";
