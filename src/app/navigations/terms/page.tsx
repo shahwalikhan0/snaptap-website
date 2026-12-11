@@ -13,7 +13,7 @@ import {
 
 export default function TermsOfService() {
     return (
-        <LegalLayout title="Terms & Conditions" updated="August 18, 2026">
+        <LegalLayout title="Terms & Conditions" updated="December 12, 2026">
                     {/*
                       Business identity block. Called out as a card rather than buried in
                       prose because payment-gateway review requires the legal name and the
@@ -114,8 +114,8 @@ export default function TermsOfService() {
                             <h2 className="mb-4 text-xl font-semibold tracking-tight text-content sm:text-2xl">5. Subscriptions, Pricing &amp; Payments</h2>
                             <p className="text-content-muted leading-relaxed mb-4">
                                 Some of our Services require a paid subscription. All plans, their scan quotas, and their prices are listed in full on our{" "}
-                                <a href="/app/pricing" className="text-brand-text font-semibold hover:underline">Pricing page</a>{" "}
-                                and are quoted in United States Dollars (USD) unless a different currency is displayed at checkout. Your monthly invoice consists of your plan&apos;s subscription fee plus any usage-based AR view charges accrued during the billing period at your plan&apos;s per-view rate.
+                                <a href="/app/pricing" className="text-brand-text font-semibold hover:underline">Pricing page</a>
+                                . Fees are charged in the currency of the country your business is registered in, as shown on our pricing page and at checkout (US dollars where we do not bill in your local currency). If you change your country, the new currency applies from your next renewal; amounts already charged are not converted. Your monthly invoice consists of your plan&apos;s subscription fee plus any usage-based AR view charges accrued during the billing period at your plan&apos;s per-view rate.
                             </p>
                             <p className="text-content-muted leading-relaxed mb-4">
                                 By selecting a subscription plan, you agree to pay the applicable fees. Subscription fees are billed on a recurring basis according to your chosen plan and are charged automatically to the payment method saved on your account. You may upgrade, downgrade, or cancel your subscription at any time from the Subscription page of your dashboard, subject to the conditions in our Refund &amp; Cancellation Policy.
