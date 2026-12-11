@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { SectionHeading, pageContainer } from "../../components/marketing/SectionHeading";
 
 /**
@@ -11,51 +12,46 @@ import { SectionHeading, pageContainer } from "../../components/marketing/Sectio
 const FEATURES = [
   {
     icon: "solar:ruler-angular-linear",
-    title: "True to scale",
-    text: "Models open at real size, so a customer sees exactly how much room it takes.",
+    key: "scale",
   },
   {
     icon: "solar:smartphone-2-linear",
-    title: "No app to install",
-    text: "AR opens straight from the phone's camera or browser, on iPhone and Android.",
+    key: "noApp",
   },
   {
     icon: "solar:qr-code-linear",
-    title: "A QR code for every product",
-    text: "Made for you with each upload, ready to print on tags, menus and packaging.",
+    key: "qr",
   },
   {
     icon: "solar:link-round-linear",
-    title: "Share or embed",
-    text: "Every product has its own link for your site, social posts, email or WhatsApp.",
+    key: "share",
   },
   {
     icon: "solar:widget-5-linear",
-    title: "One dashboard",
-    text: "Edit products, hide them from customers or make them live again, in one place.",
+    key: "dashboard",
   },
   {
     icon: "solar:chart-2-linear",
-    title: "AR view insights",
-    text: "See how often each product is opened in AR, and how that compares with the period before.",
+    key: "insights",
   },
-];
+] as const;
 
 export function FeaturesSection() {
+  const t = useTranslations("home.features");
   return (
     <section className="border-t border-surface-line bg-surface-card py-20 sm:py-28">
       <div className={pageContainer}>
-        <SectionHeading eyebrow="Features" title="Everything you need to sell in AR" />
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
 
         <dl className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
-            <div key={f.title} className="flex gap-4">
+            <div key={f.key} className="flex gap-4">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-brand bg-brand-subtle text-brand-text">
                 <Icon icon={f.icon} width={22} />
               </div>
               <div>
-                <dt className="font-semibold text-content">{f.title}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-content-muted">{f.text}</dd>
+                <dt className="font-semibold text-content">{t(`items.${f.key}.title`)}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-content-muted">{t(`items.${f.key}.text`)}</dd>
               </div>
             </div>
           ))}

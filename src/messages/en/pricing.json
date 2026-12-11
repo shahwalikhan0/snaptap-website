@@ -1,0 +1,80 @@
+{
+  "hero": {
+    "eyebrow": "Pricing",
+    "title": "Pay for the products you keep in AR.",
+    "subtitle": "Every plan includes views each month and starts with a 7-day free trial. No card required to start."
+  },
+  "plans": {
+    "srHeading": "Plans",
+    "mostPopular": "Most popular",
+    "discount": "50% off",
+    "customName": "Custom",
+    "customDescription": "Custom plan",
+    "cta": {
+      "current": "Current plan",
+      "switch": "Switch to this plan",
+      "trial": "Start free trial"
+    },
+    "trialNote": "7 days free · no card required",
+    "toast": {
+      "serverUnreachable": "Server is not accessible. Please check your connection and try again.",
+      "cannotReach": "Cannot reach the server. Please try again later.",
+      "fetchFailed": "Failed to fetch pricing plans. Please try again.",
+      "subscribeFirst": "Start your subscription from the subscription page first.",
+      "scheduled": "Switching to {plan} at your next renewal.",
+      "switched": "You're on {plan}."
+    }
+  },
+  "card": {
+    "perMonth": "/mo",
+    "perYear": "/yr",
+    "upToProducts": "{n, plural, one {Up to {count} product} other {Up to {count} products}}",
+    "viewsIncluded": "{n, plural, one {{count} view included / month} other {{count} views included / month}}",
+    "thenPerView": "then {rate} per view",
+    "seeEverything": "See everything included"
+  },
+  "details": {
+    "pricePerMonth": "{price}/mo",
+    "thenPerModelView": " · then {rate} per model view"
+  },
+  "features": {
+    "productsInInventory": "{n, plural, one {Up to {count} product in inventory} other {Up to {count} products in inventory}}",
+    "modelGeneration": "3D model generation",
+    "qrCode": "QR code for each product",
+    "shareLinks": "Direct share links for each product",
+    "embeddableViewer": "Web-embeddable AR viewer",
+    "inventoryDashboard": "Inventory dashboard",
+    "inventoryManagement": "Inventory management",
+    "analytics": "Product Analytics",
+    "emailSupport": "Email support"
+  },
+  "sizer": {
+    "label": "Products",
+    "aria": "Number of products"
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Before you choose",
+    "views": {
+      "q": "What counts as a view?",
+      "a": "A view is a customer opening one of your products in the 3D and AR viewer. Each plan includes a number of views a month; past that, each view is billed at the per-view rate on the plan's card."
+    },
+    "trial": {
+      "q": "What happens when the trial ends?",
+      "a": "The trial lasts 7 days and needs no card. To keep your products live after that, add a card and choose a plan from your dashboard."
+    },
+    "change": {
+      "q": "Can I change or cancel my plan?",
+      "a": "Yes, from the subscription page in your dashboard, at any time. Fees already charged aren't refunded; the <link>refund and cancellation policy</link> has the details."
+    },
+    "currency": {
+      "q": "What currency are prices in?",
+      "a": "The currency of the country your business is in, where we bill in it — such as euros or Saudi riyals — and US dollars everywhere else. Plans and per-view rates are charged in that same currency, and the prices above are shown in it. If you move country, billing switches at your next renewal. Subscriptions are governed by our <link>Terms & Conditions</link>."
+    }
+  },
+  "cta": {
+    "title": "More than a plan can hold?",
+    "body": "For large catalogues, white-label setups or custom integrations, we'll put together a plan with you.",
+    "button": "Talk to us"
+  }
+}

@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { LanguageSwitcher } from "../LanguageSwitcher";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { LEGAL_BUSINESS_NAME } from "@/app/utils/site";
@@ -18,10 +20,10 @@ export interface AuthSwitch {
 }
 
 const POINTS = [
-  { icon: "solar:box-minimalistic-linear", text: "Scan a product with the SnapTap iPhone app and it's ready for AR on iPhone and Android" },
-  { icon: "solar:qr-code-linear", text: "Every product gets a QR code and a link you can share anywhere" },
-  { icon: "solar:chart-2-linear", text: "See which products customers open, and how often" },
-];
+  { icon: "solar:box-minimalistic-linear", key: "scan" },
+  { icon: "solar:qr-code-linear", key: "share" },
+  { icon: "solar:chart-2-linear", key: "analytics" },
+] as const;
 
 /**
  * The frame every sign-in, sign-up and password page shares.
@@ -45,6 +47,7 @@ export function AuthLayout({
   switchTo?: AuthSwitch;
   children: ReactNode;
 }) {
+  const t = useTranslations("auth.layout");
   return (
     <div className="grid min-h-dvh bg-surface-card lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col">
@@ -53,14 +56,17 @@ export function AuthLayout({
             <Image src="/assets/icon.png" alt="" width={28} height={28} priority className="size-7 object-contain" />
             <span className="text-[17px] font-semibold tracking-tight text-content">SnapTap</span>
           </Link>
-          {switchTo && (
-            <p className="text-sm text-content-muted">
-              <span className="hidden sm:inline">{switchTo.prompt} </span>
-              <Link href={switchTo.href} className="font-medium text-brand-text hover:underline underline-offset-4">
-                {switchTo.label}
-              </Link>
-            </p>
-          )}
+          <div className="flex items-center gap-2 sm:gap-4">
+            {switchTo && (
+              <p className="text-sm text-content-muted">
+                <span className="hidden sm:inline">{switchTo.prompt} </span>
+                <Link href={switchTo.href} className="font-medium text-brand-text hover:underline underline-offset-4">
+                  {switchTo.label}
+                </Link>
+              </p>
+            )}
+            <LanguageSwitcher compact />
+          </div>
         </header>
 
         <main className="flex flex-1 justify-center px-5 py-8 sm:items-center sm:px-10 sm:py-12">
@@ -69,30 +75,30 @@ export function AuthLayout({
 
         <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-5 pb-6 text-xs text-content-subtle sm:px-10">
           <span>© {new Date().getFullYear()} {LEGAL_BUSINESS_NAME}</span>
-          <Link href="/navigations/terms" className="hover:text-content-muted">Terms</Link>
-          <Link href="/navigations/privacy" className="hover:text-content-muted">Privacy</Link>
-          <Link href="/navigations/contact" className="hover:text-content-muted">Contact</Link>
+          <Link href="/navigations/terms" className="hover:text-content-muted">{t("terms")}</Link>
+          <Link href="/navigations/privacy" className="hover:text-content-muted">{t("privacy")}</Link>
+          <Link href="/navigations/contact" className="hover:text-content-muted">{t("contact")}</Link>
         </footer>
       </div>
 
       {/* The product itself is the pitch: the same viewer a customer gets. */}
-      <aside className="relative hidden overflow-hidden border-l border-surface-line bg-surface-inset lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
+      <aside className="relative hidden overflow-hidden border-s border-surface-line bg-surface-inset lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 size-[28rem] rounded-full bg-brand/10 blur-3xl"
+          className="pointer-events-none absolute -end-24 -top-24 size-[28rem] rounded-full bg-brand/10 blur-3xl"
         />
         <div className="relative mx-auto w-full max-w-lg">
           <div className="aspect-[4/3] w-full">
             <ModelViewer />
           </div>
           <h2 className="mt-6 text-2xl font-semibold tracking-tight text-content xl:text-3xl">
-            Let customers see it in their space before they buy.
+            {t("panelTitle")}
           </h2>
           <ul className="mt-6 space-y-3">
             {POINTS.map((p) => (
-              <li key={p.text} className="flex gap-3 text-sm text-content-muted">
+              <li key={p.key} className="flex gap-3 text-sm text-content-muted">
                 <Icon icon={p.icon} width={20} className="mt-px shrink-0 text-brand-text" />
-                <span>{p.text}</span>
+                <span>{t(`points.${p.key}`)}</span>
               </li>
             ))}
           </ul>

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
 import { Form, Input, Upload, Select } from "antd";
+import { useLocale, useTranslations } from "next-intl";
 import {
   createBrandAccount,
   resendVerificationLink,
@@ -20,7 +21,9 @@ import { RcFile } from "antd/es/upload/interface";
 import { SignUpFormValues } from "./types";
 import { toast } from "@/app/utils/toast";
 import { CATEGORIES } from "@/app/constants/categories";
-import { COUNTRIES } from "@/app/constants/countries";
+import { CountrySelect } from "@/app/app/components/CountrySelect";
+import { useCurrencies, useVisitorCountry } from "@/app/hooks/useCountries";
+import { useMoney } from "@/app/hooks/useMoney";
 import { Icon } from "@iconify/react";
 import { Button } from "@/app/app/components/ui";
 import { AuthHeading, AuthLayout } from "../components/auth/AuthLayout";
@@ -31,6 +34,37 @@ const SignUpPage: React.FC = () => {
   const router = useRouter();
   const [image, setImage] = useState<RcFile | null>(null);
   const [showMore, setShowMore] = useState(false);
+  const money = useMoney();
+  const t = useTranslations("auth");
+  // Server messages are English; outside English the translated line is used.
+  const en = useLocale() === "en";
+
+  // Country: prefilled with the visitor's (the country the pricing page
+  // showed, else the IP guess) and always confirmed by the person signing
+  // up. It decides the billing currency; there is no currency field.
+  const visitor = useVisitorCountry();
+  const country = Form.useWatch("country", form);
+  useEffect(() => {
+    if (visitor.country && !form.getFieldValue("country")) {
+      form.setFieldValue("country", visitor.country);
+    }
+  }, [visitor.country, form]);
+  const billingCurrency = visitor.countries?.find((c) => c.code === country)?.currency;
+
+  // Product price currency: the label on the brand's own product prices,
+  // separate from billing. It follows the country (its billing currency) until
+  // the person picks one themselves; prices are never converted.
+  const { currencies } = useCurrencies();
+  const [productCurrencyTouched, setProductCurrencyTouched] = useState(false);
+  useEffect(() => {
+    if (productCurrencyTouched || !currencies) return;
+    const follow =
+      billingCurrency && currencies.some((c) => c.code === billingCurrency)
+        ? billingCurrency
+        : "USD";
+    form.setFieldValue("product_currency", follow);
+  }, [billingCurrency, currencies, productCurrencyTouched, form]);
+  const productCurrency = Form.useWatch("product_currency", form);
   /** Set once the account exists and a verification link was mailed. */
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -57,24 +91,23 @@ const SignUpPage: React.FC = () => {
       const data = await resendVerificationLink(conflictEmail);
       setConflictVariant("unverified-resent");
       // The 200 body is identical whether or not mail went out — just show it.
-      setConflictMessage(data?.message ?? null);
+      setConflictMessage(en ? (data?.message ?? null) : null);
       start();
-      toast.success("A new verification link is on its way.");
+      toast.success(t("resend.linkOnItsWay"));
     } catch (err: unknown) {
       const cooldown = readCooldown(err);
       if (cooldown.isCooldown) {
         start(cooldown.retryAfterSeconds ?? undefined);
         setConflictVariant("unverified-cooldown");
-        setConflictMessage(cooldown.message);
+        setConflictMessage(en ? cooldown.message : null);
       } else if (axios.isAxiosError(err)) {
         toast.error(
           err.code === "ERR_NETWORK"
-            ? "Server connection failed."
-            : err.response?.data?.error ||
-                "Could not resend the link. Please try again.",
+            ? t("errors.serverConnectionFailed")
+            : err.response?.data?.error || t("errors.resendLinkFailed"),
         );
       } else {
-        toast.error("Could not resend the link. Please try again.");
+        toast.error(t("errors.resendLinkFailed"));
       }
     } finally {
       setResending(false);
@@ -109,6 +142,7 @@ const SignUpPage: React.FC = () => {
       }
 
       if (values.country) formData.append("country", values.country);
+      if (values.product_currency) formData.append("product_currency", values.product_currency);
       if (values.location) formData.append("location", values.location);
       if (values.website_url)
         formData.append("website_url", values.website_url);
@@ -127,7 +161,7 @@ const SignUpPage: React.FC = () => {
         start();
         window.scrollTo({ top: 0 });
       } else {
-        toast.success("Signup successful! Redirecting to login...");
+        toast.success(t("signup.success"));
         setTimeout(() => {
           router.push("/app/login");
         }, 2000);
@@ -139,7 +173,7 @@ const SignUpPage: React.FC = () => {
         if (conflict.emailInUse) {
           const email = String(form.getFieldValue("email") ?? "");
           setConflictEmail(email);
-          setConflictMessage(conflict.error ?? null);
+          setConflictMessage(en ? (conflict.error ?? null) : null);
 
           if (conflict.accountVerified) {
             // A usable account already exists — point at login / reset.
@@ -167,38 +201,45 @@ const SignUpPage: React.FC = () => {
         if (conflict.usernameInUse) {
           fieldErrors.push({
             name: "username",
-            errors: ["That username is taken — try another."],
+            errors: [t("signup.usernameTaken")],
           });
         }
         if (conflict.nameInUse) {
           fieldErrors.push({
             name: "name",
-            errors: ["That brand name is taken — try another."],
+            errors: [t("signup.brandNameTaken")],
           });
         }
         if (fieldErrors.length > 0) {
           form.setFields(fieldErrors);
           form.scrollToField(fieldErrors[0].name);
-          toast.error(
-            conflict.error || "Some of your details are already in use.",
-          );
+          toast.error((en && conflict.error) || t("signup.detailsInUse"));
           return;
         }
 
-        toast.error(conflict.error || "Signup failed. Please try again.");
+        toast.error(conflict.error || t("signup.failed"));
         return;
       }
 
       if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK") {
-          toast.error("Server connection failed.");
+          toast.error(t("errors.serverConnectionFailed"));
+        } else if (
+          err.response?.data?.field === "country" ||
+          err.response?.data?.field === "product_currency"
+        ) {
+          // The server validates both against its own lists; show its answer
+          // on the field rather than as a toast.
+          const field = err.response.data.field as "country" | "product_currency";
+          form.setFields([{ name: field, errors: [String(err.response.data.error)] }]);
+          form.scrollToField(field);
         } else if (err.response?.data?.error) {
           toast.error(err.response.data.error);
         } else {
-          toast.error("Signup failed. Please try again.");
+          toast.error(t("signup.failed"));
         }
       } else if (err instanceof Error && err.name !== "ValidationError") {
-        toast.error("Signup failed. Please try again.");
+        toast.error(t("signup.failed"));
       }
     } finally {
       setLoading(false);
@@ -211,24 +252,32 @@ const SignUpPage: React.FC = () => {
     try {
       await resendVerificationLink(sentTo);
       start();
-      toast.success("A new verification link is on its way.");
+      toast.success(t("resend.linkOnItsWay"));
     } catch (err: unknown) {
       const cooldown = readCooldown(err);
       if (cooldown.isCooldown) {
         start(cooldown.retryAfterSeconds ?? undefined);
-        toast.info(
-          cooldown.message ||
-            "A link was sent very recently. Check your inbox and spam folder.",
-        );
+        toast.info((en && cooldown.message) || t("resend.linkRecent"));
       } else {
-        toast.error("Could not resend the link. Please try again.");
+        toast.error(t("errors.resendLinkFailed"));
       }
     } finally {
       setResending(false);
     }
   };
 
-  const switchTo = { prompt: "Already have an account?", label: "Sign in", href: "/app/login" };
+  const switchTo = { prompt: t("switch.haveAccount"), label: t("switch.signIn"), href: "/app/login" };
+  const strong = (chunks: React.ReactNode) => (
+    <span className="font-medium text-content">{chunks}</span>
+  );
+  const legal = (href: string) => {
+    const LegalLink = (chunks: React.ReactNode) => (
+      <Link href={href} className="underline underline-offset-2 hover:text-content-muted">
+        {chunks}
+      </Link>
+    );
+    return LegalLink;
+  };
 
   // After a successful sign-up that needs verification. This used to be a
   // toast over the still-filled form, which looked like nothing had happened
@@ -239,17 +288,15 @@ const SignUpPage: React.FC = () => {
         <div className="mb-6 flex size-12 items-center justify-center rounded-brand bg-brand-subtle text-brand-text">
           <Icon icon="solar:letter-linear" width={24} />
         </div>
-        <AuthHeading title="Check your email">
-          We sent a verification link to{" "}
-          <span className="font-medium text-content">{sentTo}</span>. Open it to
-          activate your account, then sign in.
+        <AuthHeading title={t("signup.sent.title")}>
+          {t.rich("signup.sent.body", { email: sentTo, strong })}
         </AuthHeading>
         <div className="space-y-3">
           <Link
             href="/app/login"
             className="flex w-full items-center justify-center rounded-full bg-brand px-6 py-3 text-[15px] font-semibold text-content-on-brand transition-colors hover:bg-brand-hover"
           >
-            Go to sign in
+            {t("signup.sent.goToSignIn")}
           </Link>
           <Button
             type="button"
@@ -259,22 +306,26 @@ const SignUpPage: React.FC = () => {
             loading={resending}
             disabled={isCoolingDown}
           >
-            {isCoolingDown ? `Resend link in ${secondsLeft}s` : "Resend link"}
+            {isCoolingDown
+              ? t("resend.resendLinkIn", { seconds: secondsLeft })
+              : t("resend.resendLink")}
           </Button>
         </div>
         <p className="mt-6 text-sm text-content-muted">
-          Nothing there? Check your spam folder, or{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setSentTo(null);
-              reset();
-            }}
-            className="font-medium text-brand-text hover:underline underline-offset-4"
-          >
-            use a different email
-          </button>
-          .
+          {t.rich("signup.sent.spam", {
+            button: (chunks) => (
+              <button
+                type="button"
+                onClick={() => {
+                  setSentTo(null);
+                  reset();
+                }}
+                className="font-medium text-brand-text hover:underline underline-offset-4"
+              >
+                {chunks}
+              </button>
+            ),
+          })}
         </p>
       </AuthLayout>
     );
@@ -282,9 +333,7 @@ const SignUpPage: React.FC = () => {
 
   return (
     <AuthLayout switchTo={switchTo}>
-      <AuthHeading title="Start your free trial">
-        7 days free, no card required. Set up your brand in under a minute.
-      </AuthHeading>
+      <AuthHeading title={t("signup.title")}>{t("signup.subtitle")}</AuthHeading>
 
       {conflictVariant && (
         <SignupConflictNotice
@@ -308,23 +357,23 @@ const SignUpPage: React.FC = () => {
       >
         <Form.Item
           name="name"
-          label="Brand name"
-          rules={[{ required: true, message: "Enter your brand's name." }]}
+          label={t("signup.brandName")}
+          rules={[{ required: true, message: t("signup.brandNameRequired") }]}
         >
           <Input size="large" autoComplete="organization" autoFocus />
         </Form.Item>
 
         <Form.Item
           name="username"
-          label="Username"
-          extra="You can sign in with this or your email."
+          label={t("signup.username")}
+          extra={t("signup.usernameHint")}
           rules={[
-            { required: true, message: "Choose a username." },
-            { pattern: /^[^\s]+$/, message: "Usernames can't contain spaces." },
+            { required: true, message: t("signup.usernameRequired") },
+            { pattern: /^[^\s]+$/, message: t("signup.usernameNoSpaces") },
             // Mirrors the server rule (utils/username.js). Login accepts
             // a username OR an email, so a username shaped like an
             // address would collide with somebody else's account.
-            { pattern: /^[^@]*$/, message: 'Usernames can\'t contain "@".' },
+            { pattern: /^[^@]*$/, message: t("signup.usernameNoAt") },
           ]}
           getValueFromEvent={(e) =>
             e.target.value.replace(/\s/g, "").toLowerCase()
@@ -332,6 +381,7 @@ const SignUpPage: React.FC = () => {
         >
           <Input
             size="large"
+            dir="ltr"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
@@ -340,65 +390,83 @@ const SignUpPage: React.FC = () => {
 
         <Form.Item
           name="email"
-          label="Work email"
+          label={t("signup.email")}
           rules={[
-            { required: true, message: "Enter your email." },
-            { type: "email", message: "That doesn't look like an email address." },
+            { required: true, message: t("validation.emailRequired") },
+            { type: "email", message: t("validation.emailInvalid") },
           ]}
         >
-          <Input size="large" type="email" autoComplete="email" spellCheck={false} />
+          <Input size="large" dir="ltr" type="email" autoComplete="email" spellCheck={false} />
         </Form.Item>
 
         <Form.Item
           name="password"
-          label="Password"
-          extra="At least 6 characters."
+          label={t("signup.password")}
+          extra={t("signup.passwordHint")}
           rules={[
-            { required: true, message: "Choose a password." },
-            { min: 6, message: "Use at least 6 characters." },
+            { required: true, message: t("signup.passwordRequired") },
+            { min: 6, message: t("validation.minPassword") },
           ]}
         >
-          <Input.Password size="large" autoComplete="new-password" />
+          <Input.Password size="large" dir="ltr" autoComplete="new-password" />
         </Form.Item>
 
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Form.Item
             name="phone"
-            label="Phone"
-            extra="Needed for billing."
+            label={t("signup.phone")}
+            extra={t("signup.phoneHint")}
             rules={[
-              { required: true, message: "Enter a phone number." },
+              { required: true, message: t("signup.phoneRequired") },
               {
                 validator: (_, value) =>
                   !value || validatePhone(value)
                     ? Promise.resolve()
-                    : Promise.reject("Use 10–14 digits, with + for a country code."),
+                    : Promise.reject(t("signup.phoneInvalid")),
               },
             ]}
           >
-            <Input size="large" type="tel" inputMode="tel" autoComplete="tel" />
+            <Input size="large" dir="ltr" type="tel" inputMode="tel" autoComplete="tel" />
           </Form.Item>
 
           <Form.Item
             name="country"
-            label="Country"
-            extra="Sets the prices you see."
-            rules={[{ required: true, message: "Choose your country." }]}
+            label={t("signup.country")}
+            extra={
+              billingCurrency
+                ? t("signup.countryHintCurrency", {
+                    currencyName: money.name(billingCurrency),
+                    code: billingCurrency,
+                  })
+                : t("signup.countryHint")
+            }
+            rules={[{ required: true, message: t("signup.countryRequired") }]}
           >
-            <Select
-              showSearch
-              size="large"
-              placeholder="Select"
-              optionFilterProp="children"
-            >
-              {COUNTRIES.map((c) => (
-                <Select.Option key={c.code} value={c.code}>
-                  {c.name}
-                </Select.Option>
-              ))}
-            </Select>
+            <CountrySelect placeholder={t("signup.countrySearch")} />
           </Form.Item>
         </div>
+
+        <Form.Item
+          name="product_currency"
+          label={t("signup.productCurrency")}
+          extra={t("signup.productCurrencyHint", {
+            example: money.price(120, productCurrency || "USD"),
+          })}
+          rules={[{ required: true, message: t("signup.productCurrencyRequired") }]}
+        >
+          <Select
+            size="large"
+            showSearch
+            optionFilterProp="search"
+            loading={!currencies}
+            onChange={() => setProductCurrencyTouched(true)}
+            options={(currencies ?? []).map((c) => ({
+              value: c.code,
+              label: `${money.name(c.code)} (${c.code})`,
+              search: `${money.name(c.code)} ${c.name} ${c.code}`.toLowerCase(),
+            }))}
+          />
+        </Form.Item>
 
         {/* Optional details, deferred. All four can be set later in Manage
             Profile, and every field shown up front is one more reason to
@@ -411,9 +479,9 @@ const SignUpPage: React.FC = () => {
           onClick={() => setShowMore((v) => !v)}
           className="mb-4 flex w-full items-center justify-between rounded-control py-1 text-sm font-medium text-content-muted hover:text-content"
         >
-          Add website, category and logo
+          {t("signup.more")}
           <span className="flex items-center gap-1 text-xs font-normal text-content-subtle">
-            Optional
+            {t("signup.optional")}
             <Icon
               icon="solar:alt-arrow-down-linear"
               width={16}
@@ -422,12 +490,18 @@ const SignUpPage: React.FC = () => {
           </span>
         </button>
         <div id="signup-more" hidden={!showMore}>
-          <Form.Item name="website_url" label="Website">
-            <Input size="large" autoComplete="url" placeholder="yourbrand.com" spellCheck={false} />
+          <Form.Item name="website_url" label={t("signup.website")}>
+            <Input
+              size="large"
+              dir="ltr"
+              autoComplete="url"
+              placeholder={t("signup.websitePlaceholder")}
+              spellCheck={false}
+            />
           </Form.Item>
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <Form.Item name="category" label="Category">
-              <Select size="large" placeholder="Select" allowClear>
+            <Form.Item name="category" label={t("signup.category")}>
+              <Select size="large" placeholder={t("signup.categoryPlaceholder")} allowClear>
                 {CATEGORIES.map((category) => (
                   <Select.Option key={category} value={category}>
                     {category}
@@ -435,13 +509,17 @@ const SignUpPage: React.FC = () => {
                 ))}
               </Select>
             </Form.Item>
-            <Form.Item name="location" label="Headquarters">
-              <Input size="large" placeholder="City" autoComplete="address-level2" />
+            <Form.Item name="location" label={t("signup.headquarters")}>
+              <Input
+                size="large"
+                placeholder={t("signup.headquartersPlaceholder")}
+                autoComplete="address-level2"
+              />
             </Form.Item>
           </div>
           {/* Not bound to the form: the file is held in `image` state, and a bound
               Upload gets antd's `value` prop, which it doesn't accept. */}
-          <Form.Item label="Logo" extra="PNG, JPG or WebP. Square works best.">
+          <Form.Item label={t("signup.logo")} extra={t("signup.logoHint")}>
             <Upload
               maxCount={1}
               accept=".png,.jpg,.jpeg,.webp"
@@ -453,40 +531,32 @@ const SignUpPage: React.FC = () => {
             >
               <Button type="button" variant="secondary" size="sm">
                 <Icon icon="solar:upload-linear" width={16} />
-                Choose file
+                {t("signup.chooseFile")}
               </Button>
             </Upload>
           </Form.Item>
         </div>
 
         <Button type="submit" fullWidth loading={loading} className="mt-2">
-          Create account
+          {t("signup.submit")}
         </Button>
 
         {/* Policy consent. Gateway review expects the terms a buyer is
             agreeing to be reachable from the point of sign-up, not only
             from the footer. */}
         <p className="mt-4 text-center text-xs leading-relaxed text-content-subtle">
-          By creating an account you agree to our{" "}
-          <Link href="/navigations/terms" className="underline underline-offset-2 hover:text-content-muted">
-            Terms
-          </Link>
-          ,{" "}
-          <Link href="/navigations/privacy" className="underline underline-offset-2 hover:text-content-muted">
-            Privacy Policy
-          </Link>{" "}
-          and{" "}
-          <Link href="/navigations/refunds" className="underline underline-offset-2 hover:text-content-muted">
-            Refund &amp; Cancellation Policy
-          </Link>
-          .
+          {t.rich("signup.consent", {
+            terms: legal("/navigations/terms"),
+            privacy: legal("/navigations/privacy"),
+            refunds: legal("/navigations/refunds"),
+          })}
         </p>
       </Form>
 
       <p className="mt-8 text-center text-sm text-content-muted">
-        Already have an account?{" "}
+        {t("signup.haveAccount")}{" "}
         <Link href="/app/login" className="font-medium text-brand-text hover:underline underline-offset-4">
-          Sign in
+          {t("signup.signIn")}
         </Link>
       </p>
     </AuthLayout>

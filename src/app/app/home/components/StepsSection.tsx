@@ -1,29 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 import { ScanVisual, TapVisual, ExperienceVisual } from "@/app/app/components/visuals/SliderScenes";
 import { SectionHeading, pageContainer } from "../../components/marketing/SectionHeading";
 
 const STEPS = [
   {
-    word: "Snap",
-    title: "Scan the product",
-    text: "Walk around it with the SnapTap iPhone app. Its LiDAR scan becomes a true-to-scale 3D model, processed for you.",
+    key: "snap",
     Visual: ScanVisual,
-    alt: "A phone capturing a lounge chair, the recovered 3D mesh building up on its screen",
   },
   {
-    word: "Tap",
-    title: "Share it anywhere",
-    text: "Every product gets a QR code and a link. Print the code on tags, menus and packaging, or put the link on your site.",
+    key: "tap",
     Visual: TapVisual,
-    alt: "A QR code on a product tag, and a phone showing the chair placed in the room it is pointed at",
   },
   {
-    word: "Experience",
-    title: "Customers see it in place",
-    text: "One scan or tap opens it in AR at real size, on iPhone or Android. They walk around it before they buy.",
+    key: "experience",
     Visual: ExperienceVisual,
-    alt: "The chair standing at true scale in a living room, with its footprint and height measured",
   },
 ];
 
@@ -37,25 +30,27 @@ const STEPS = [
  * "how it works" sections told the story twice.
  */
 export function StepsSection() {
+  const t = useTranslations("home.steps");
+  const fmt = useFormat();
   return (
     <section id="how-it-works" className="scroll-mt-24 bg-surface-inset py-20 sm:py-28">
       <div className={pageContainer}>
-        <SectionHeading eyebrow="How it works" title="From product to AR in three steps">
-          Snap it, share it, and let customers place it in their own room.
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")}>
+          {t("subtitle")}
         </SectionHeading>
 
         <ol className="mt-14 grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.word} className="flex flex-col overflow-hidden rounded-card border border-surface-line bg-surface-card">
+            <li key={s.key} className="flex flex-col overflow-hidden rounded-card border border-surface-line bg-surface-card">
               <div className="relative aspect-[4/3]">
-                <s.Visual title={s.alt} className="absolute inset-0 h-full w-full" />
+                <s.Visual title={t(`items.${s.key}.alt`)} className="absolute inset-0 h-full w-full" />
               </div>
               <div className="p-6">
                 <p className="text-sm font-semibold text-brand-text">
-                  {i + 1}. {s.word}
+                  {fmt.number(i + 1)}. {t(`items.${s.key}.word`)}
                 </p>
-                <h3 className="mt-1 text-lg font-semibold text-content">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-content-muted">{s.text}</p>
+                <h3 className="mt-1 text-lg font-semibold text-content">{t(`items.${s.key}.title`)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-content-muted">{t(`items.${s.key}.text`)}</p>
               </div>
             </li>
           ))}

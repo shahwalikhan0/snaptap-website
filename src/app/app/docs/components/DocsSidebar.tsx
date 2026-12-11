@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { sections } from "../constants/data";
 
 interface DocsSidebarProps {
@@ -22,12 +23,13 @@ export function DocsSidebar({
   scrollTo,
   isActive,
 }: DocsSidebarProps) {
+  const t = useTranslations("docs.nav");
   return (
     <>
       <button
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 bg-brand text-content-on-brand p-3.5 rounded-full shadow-popover hover:bg-brand-hover transition"
-        aria-label="Open docs navigation"
+        className="lg:hidden fixed bottom-6 end-6 z-50 bg-brand text-content-on-brand p-3.5 rounded-full shadow-popover hover:bg-brand-hover transition"
+        aria-label={t("open")}
       >
         <Icon icon={isSidebarOpen ? "mdi:close" : "mdi:menu"} width={22} />
       </button>
@@ -41,10 +43,10 @@ export function DocsSidebar({
 
       <aside
         className={`
-          fixed lg:sticky top-20 sm:top-24 left-0 h-[calc(100vh-5rem)] overflow-y-auto
-          w-64 bg-white border border-surface-line rounded-r-card lg:rounded-card shadow-overlay lg:shadow-card p-5 z-40
+          fixed lg:sticky top-20 sm:top-24 start-0 h-[calc(100vh-5rem)] overflow-y-auto
+          w-64 bg-white border border-surface-line rounded-e-card lg:rounded-card shadow-overlay lg:shadow-card p-5 z-40
           transition-transform duration-300 lg:translate-x-0 shrink-0
-          ${isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
+          ${isSidebarOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0"}
         `}
       >
         <div className="flex items-center gap-2 mb-6">
@@ -53,7 +55,7 @@ export function DocsSidebar({
             className="text-brand-text"
             width={22}
           />
-          <h2 className="text-lg font-extrabold text-content">Docs</h2>
+          <h2 className="text-lg font-extrabold text-content">{t("title")}</h2>
         </div>
         <nav className="space-y-1">
           {sections.map((section) => (
@@ -64,7 +66,7 @@ export function DocsSidebar({
                   scrollTo(section.id);
                 }}
                 className={`
-                  w-full text-left px-3 py-2 rounded-brand transition-all flex items-center gap-2.5 text-sm
+                  w-full text-start px-3 py-2 rounded-brand transition-all flex items-center gap-2.5 text-sm
                   ${
                     isActive(section.id) && activeSection === section.id
                       ? "bg-brand text-content-on-brand font-semibold"
@@ -75,7 +77,7 @@ export function DocsSidebar({
                 `}
               >
                 <Icon icon={section.icon as string} width={16} className="shrink-0" />
-                <span className="flex-1">{section.title}</span>
+                <span className="flex-1">{t(`sections.${section.id}`)}</span>
                 {section.children && (
                   <Icon
                     icon={
@@ -90,13 +92,13 @@ export function DocsSidebar({
               </button>
 
               {section.children && expandedSections.has(section.id) && (
-                <div className="ml-4 mt-1 space-y-0.5 border-l border-surface-line pl-3">
+                <div className="ms-4 mt-1 space-y-0.5 border-s border-surface-line ps-3">
                   {section.children.map((child) => (
                     <button
                       key={child.id}
                       onClick={() => scrollTo(child.id)}
                       className={`
-                        w-full text-left px-2 py-1.5 rounded-control text-xs transition-all
+                        w-full text-start px-2 py-1.5 rounded-control text-xs transition-all
                         ${
                           activeSection === child.id
                             ? "text-brand-text font-bold"
@@ -104,7 +106,7 @@ export function DocsSidebar({
                         }
                       `}
                     >
-                      {child.title}
+                      {t(`sections.${child.id}`)}
                     </button>
                   ))}
                 </div>

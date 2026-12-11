@@ -11,6 +11,7 @@ import { useAdmin } from "@/app/hooks/useAdminContext";
 import { PlanType } from "../types/plan";
 import { useRouter } from "next/navigation";
 import { toast } from "@/app/utils/toast";
+import { useTranslations } from "next-intl";
 import { fetchAllPlans } from "../pricing/services/pricingApi";
 import { completeSetupSession } from "./services/paymentApi";
 import { AdminPage } from "@/app/app/components/admin/AdminPage";
@@ -19,6 +20,7 @@ import { PageHeader } from "@/app/app/components/ui";
 export default function SubscriptionPage() {
   const router = useRouter();
   const { isLoggedIn, Admin, isInitialized } = useAdmin();
+  const t = useTranslations("billing");
   const [selectedPage, setSelectedPage] = useState("my-plan");
   const [plan, setPlan] = useState<PlanType[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -48,18 +50,18 @@ export default function SubscriptionPage() {
     setSelectedPage("billing-history");
 
     if (setup === "cancelled") {
-      toast.info("Card setup was cancelled.");
+      toast.info(t("toast.setupCancelled"));
       return;
     }
 
     if (setup === "success") {
       completeSetupSession()
         .then(() => {
-          toast.success("Payment method saved! Your invoices will now be charged automatically.");
+          toast.success(t("toast.cardSaved"));
         })
         .catch((err: unknown) => {
           console.error("Card setup completion failed:", err);
-          toast.error("We could not confirm your card with Safepay. Please try again.");
+          toast.error(t("toast.cardConfirmFailed"));
         });
     }
   }, [isInitialized, isLoggedIn]);
@@ -70,7 +72,7 @@ export default function SubscriptionPage() {
 
       if (!isLoggedIn) {
         if (!hasMounted.current) {
-          toast.error("Please log in to manage your subscription.");
+          toast.error(t("toast.loginRequired"));
         }
         router.push(
           `/app/login?redirect=${encodeURIComponent(window.location.pathname)}`,
@@ -84,7 +86,7 @@ export default function SubscriptionPage() {
         setPlan(plans);
       } catch (err: unknown) {
         console.error("Error fetching Package:", err);
-        toast.error("Failed to load subscription plans.");
+        toast.error(t("toast.plansFailed"));
       } finally {
         setLoading(false);
       }
@@ -129,8 +131,8 @@ export default function SubscriptionPage() {
   return (
     <AdminPage>
         <PageHeader
-          title="Billing & Plan"
-          subtitle="Your subscription, usage and payment history."
+          title={t("title")}
+          subtitle={t("subtitle")}
         />
 
         {/* Section tabs, not a second rail — the app rail is the only rail. */}

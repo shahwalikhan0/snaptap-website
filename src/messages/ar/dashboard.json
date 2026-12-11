@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "workspace": "مساحة العمل",
+    "inventory": "المخزون",
+    "insights": "التحليلات",
+    "account": "الحساب",
+    "billing": "الفوترة والباقة",
+    "profile": "إدارة الملف الشخصي",
+    "reference": "المراجع",
+    "docs": "الدليل"
+  },
+  "shell": {
+    "home": "الصفحة الرئيسية لـ SnapTap",
+    "signOut": "تسجيل الخروج",
+    "openNav": "فتح القائمة",
+    "adminNav": "قائمة لوحة التحكم",
+    "loadingPage": "جارٍ تحميل الصفحة",
+    "staySignedIn": "البقاء مسجّلًا",
+    "signOutTitle": "تسجيل الخروج من SnapTap؟",
+    "signOutBody": "ستحتاج إلى تسجيل الدخول مرة أخرى لإدارة مخزونك."
+  },
+  "theme": {
+    "label": "مظهر الألوان",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "حسب النظام"
+  },
+  "ui": {
+    "dismiss": "إغلاق"
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/app/utils/cn";
 
 interface SpinnerProps {
@@ -21,7 +22,8 @@ const SIZE: Record<NonNullable<SpinnerProps["size"]>, string> = {
  * still — a static three-quarter ring still reads as "working", and the
  * `role="status"` is what actually announces it.
  */
-export function Spinner({ size = "md", className, label = "Loading" }: SpinnerProps) {
+export function Spinner({ size = "md", className, label }: SpinnerProps) {
+  const t = useTranslations("common");
   return (
     <span
       role="status"
@@ -35,19 +37,20 @@ export function Spinner({ size = "md", className, label = "Loading" }: SpinnerPr
           SIZE[size],
         )}
       />
-      {label === null ? null : <span className="sr-only">{label}</span>}
+      {label === null ? null : <span className="sr-only">{label ?? t("loading")}</span>}
     </span>
   );
 }
 
 /** A spinner centred in its container, for a whole panel that is loading. */
 export function SpinnerBlock({
-  label = "Loading…",
+  label,
   className,
 }: {
   label?: string;
   className?: string;
 }) {
+  const t = useTranslations("common");
   return (
     <div
       className={cn(
@@ -57,7 +60,7 @@ export function SpinnerBlock({
     >
       <Spinner size="lg" label={null} />
       <p role="status" className="text-sm font-medium text-content-subtle">
-        {label}
+        {label ?? t("loading")}
       </p>
     </div>
   );

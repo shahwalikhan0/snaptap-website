@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/app/utils/toast";
+import { useTranslations } from "next-intl";
 
 import { useAdmin } from "../../hooks/useAdminContext";
 import { AdminPage } from "@/app/app/components/admin/AdminPage";
@@ -34,6 +35,7 @@ const RANGE_KEY = "snaptap.insights.range";
 export default function InsightsPage() {
   const router = useRouter();
   const { isLoggedIn, Admin, isInitialized } = useAdmin();
+  const t = useTranslations("insights");
 
   const [range, setRange] = useState<InsightsRange>("30d");
   const [views, setViews] = useState<ViewsAnalytics | null>(null);
@@ -87,7 +89,7 @@ export default function InsightsPage() {
         if (id !== requestId.current) return;
         console.error("Failed to load view analytics:", err);
         setFailed(true);
-        toast.error("Couldn't load your analytics. Try again.");
+        toast.error(t("loadFailedToast"));
       })
       .finally(() => id === requestId.current && setRangeLoading(false));
   }, [range, isInitialized, isLoggedIn, Admin?.id]);
@@ -95,15 +97,15 @@ export default function InsightsPage() {
   if (!views) {
     return failed ? (
       <AdminPage>
-        <PageHeader title="Insights" subtitle="How your products are doing in AR." />
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
         <p className="text-sm text-content-muted">
-          Your analytics couldn&apos;t be loaded.{" "}
+          {t("loadFailed")}{" "}
           <button
             type="button"
             className="font-medium text-brand-text hover:underline"
             onClick={() => changeRange(range === "30d" ? "7d" : "30d")}
           >
-            Try again
+            {t("tryAgain")}
           </button>
         </p>
       </AdminPage>
@@ -115,16 +117,20 @@ export default function InsightsPage() {
   return (
     <AdminPage>
       <PageHeader
-        title="Insights"
-        subtitle="How your products are doing in AR."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={
           <SegmentedControl
-            items={RANGE_OPTIONS.map((o) => ({ id: o.id, label: o.label, ariaLabel: o.long }))}
+            items={RANGE_OPTIONS.map((o) => ({
+              id: o.id,
+              label: t(`range.${o.id}.short`),
+              ariaLabel: t(`range.${o.id}.long`),
+            }))}
             value={range}
             onChange={changeRange}
             kind="options"
             size="sm"
-            ariaLabel="Date range"
+            ariaLabel={t("dateRange")}
           />
         }
       />

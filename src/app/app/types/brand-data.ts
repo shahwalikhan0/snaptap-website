@@ -13,6 +13,13 @@ export type BrandDataType = {
   phone: string | null;
   /** ISO 3166-1 alpha-2 — drives Safepay billing + regional pricing */
   country?: string | null;
+  /** The currency SnapTap bills this brand in — follows `country`. */
+  billing_currency?: string;
+  /** A country change's new billing currency, from the next renewal. */
+  next_billing_currency?: string | null;
+  next_billing_currency_from?: string | null;
+  /** The label on the brand's own product prices. Never converted. */
+  product_currency?: string;
   location: string | null;
   website_url: string | null;
   category: string | null;

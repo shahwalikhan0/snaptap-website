@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { API_URL, absoluteUrl } from "@/app/utils/site";
 import type { ShowcasePage } from "../types";
 
@@ -28,7 +29,7 @@ export async function generateMetadata({
     if (!name) return {};
     const description =
       data.brand?.description?.trim() ||
-      `Browse ${name}'s products and see them in your own space in AR.`;
+      (await getTranslations("showcase.meta"))("brandDescription", { brand: name });
     const logo = data.brand?.logo_url;
     return {
       title: { absolute: `${name} | SnapTap` },

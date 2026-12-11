@@ -3,12 +3,14 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { cn } from "@/app/utils/cn";
 import { Spinner } from "@/app/app/components/ui";
 import { ADMIN_NAV_GROUPS } from "./adminNav";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguageSwitcher } from "../LanguageSwitcher";
 
 interface AdminSidebarProps {
   /** Routes through the shell, which tracks the pending navigation. */
@@ -28,6 +30,7 @@ export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: A
   const pathname = usePathname();
   const { Admin } = useAdmin();
   const busy = pendingHref !== null;
+  const t = useTranslations("dashboard");
 
   const go = (href: string) => {
     navigate(href);
@@ -40,8 +43,8 @@ export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: A
       <button
         onClick={() => go("/")}
         disabled={busy}
-        className="flex h-16 shrink-0 items-center gap-2 px-5 text-left disabled:cursor-wait"
-        aria-label="SnapTap home"
+        className="flex h-16 shrink-0 items-center gap-2 px-5 text-start disabled:cursor-wait"
+        aria-label={t("shell.home")}
       >
         <Image
           src="/assets/icon.png"
@@ -59,10 +62,10 @@ export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: A
       {/* Destinations */}
       <nav aria-busy={busy} className="flex-1 overflow-y-auto px-3 pb-4">
         {ADMIN_NAV_GROUPS.map((group) => (
-          <div key={group.label ?? "root"} className="mb-5">
-            {group.label && (
+          <div key={group.labelKey ?? "root"} className="mb-5">
+            {group.labelKey && (
               <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-content-subtle">
-                {group.label}
+                {t(`nav.${group.labelKey}`)}
               </p>
             )}
             <div className="flex flex-col gap-0.5">
@@ -100,11 +103,11 @@ export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: A
                       className={rowClass}
                     >
                       <Icon icon={item.icon} width={19} className={iconClass} />
-                      {item.label}
+                      {t(`nav.${item.labelKey}`)}
                       <Icon
                         icon="mdi:open-in-new"
                         width={13}
-                        className="ml-auto text-content-disabled"
+                        className="ms-auto text-content-disabled"
                       />
                     </a>
                   );
@@ -119,8 +122,8 @@ export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: A
                     className={cn(rowClass, "disabled:cursor-wait", busy && !isPending && "opacity-60")}
                   >
                     <Icon icon={item.icon} width={19} className={iconClass} />
-                    {item.label}
-                    {isPending && <Spinner size="sm" label={null} className="ml-auto" />}
+                    {t(`nav.${item.labelKey}`)}
+                    {isPending && <Spinner size="sm" label={null} className="ms-auto" />}
                   </button>
                 );
               })}
@@ -131,8 +134,11 @@ export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: A
 
       {/* Account */}
       <div className="shrink-0 border-t border-surface-line p-3">
-        <div className="mb-2 px-1">
-          <ThemeToggle />
+        <div className="mb-2 flex items-center gap-2 px-1">
+          <div className="min-w-0 flex-1">
+            <ThemeToggle />
+          </div>
+          <LanguageSwitcher compact />
         </div>
         {/* No showcase link here: the rail lists destinations, and the
             showcase is a preview of the inventory, so it stays as the
@@ -145,12 +151,12 @@ export function AdminSidebar({ navigate, pendingHref, onNavigate, onSignOut }: A
             <p className="truncate text-sm font-semibold text-content">
               {Admin?.username}
             </p>
-            <p className="truncate text-xs text-content-subtle">{Admin?.email}</p>
+            <p className="truncate text-xs text-content-subtle" dir="ltr">{Admin?.email}</p>
           </div>
           <button
             onClick={onSignOut}
-            aria-label="Sign out"
-            title="Sign out"
+            aria-label={t("shell.signOut")}
+            title={t("shell.signOut")}
             className="shrink-0 rounded-full p-1.5 text-content-subtle transition-colors hover:bg-danger-subtle hover:text-danger-text"
           >
             <Icon icon="solar:logout-3-linear" width={18} />

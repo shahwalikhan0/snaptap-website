@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import {
   Area,
   AreaChart,
@@ -14,7 +15,8 @@ import {
 
 import { usePalette } from "@/app/hooks/ThemeProvider";
 import type { ViewsAnalytics, ViewsPoint } from "../types";
-import { formatBucket, formatCount, rangeLong } from "../utils";
+import { useFormatLocale } from "@/app/hooks/useFormatLocale";
+import { formatBucket, formatCount } from "../utils";
 
 /**
  * Four even steps of a round size (1, 2, 2.5 or 5 × 10ⁿ) that clear the
@@ -28,8 +30,6 @@ function niceTicks(peak: number): number[] {
   return [0, 1, 2, 3, 4].map((i) => i * step);
 }
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-
 function ChartTooltip({
   active,
   payload,
@@ -39,24 +39,26 @@ function ChartTooltip({
   payload?: { payload: ViewsPoint }[];
   unit: "day" | "month";
 }) {
+  const t = useTranslations("insights.chart");
+  const locale = useFormatLocale();
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
     <div className="min-w-40 rounded-control border border-surface-line bg-surface-card px-3 py-2 shadow-popover">
-      <p className="mb-1.5 text-xs font-medium text-content-muted">{formatBucket(p.date, unit, true)}</p>
+      <p className="mb-1.5 text-xs font-medium text-content-muted">{formatBucket(p.date, unit, locale, true)}</p>
       <div className="flex items-center justify-between gap-4 text-sm">
         <span className="flex items-center gap-1.5 text-content-muted">
           <span className="size-2 rounded-full bg-brand" />
-          Views
+          {t("views")}
         </span>
-        <span className="font-semibold tabular-nums text-content">{formatCount(p.views)}</span>
+        <span className="font-semibold tabular-nums text-content">{formatCount(p.views, locale)}</span>
       </div>
       <div className="mt-0.5 flex items-center justify-between gap-4 text-sm">
         <span className="flex items-center gap-1.5 text-content-subtle">
           <span className="h-0.5 w-2 rounded-full bg-content-subtle" />
-          Previous
+          {t("previous")}
         </span>
-        <span className="tabular-nums text-content-muted">{formatCount(p.previous)}</span>
+        <span className="tabular-nums text-content-muted">{formatCount(p.previous, locale)}</span>
       </div>
     </div>
   );
@@ -69,6 +71,9 @@ function ChartTooltip({
  */
 export function ViewsChart({ data }: { data: ViewsAnalytics }) {
   const palette = usePalette();
+  const t = useTranslations("insights");
+  const locale = useFormatLocale();
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const empty = data.total === 0 && data.previous_total === 0;
   const ticks = niceTicks(Math.max(...data.series.map((p) => Math.max(p.views, p.previous))));
 
@@ -76,20 +81,20 @@ export function ViewsChart({ data }: { data: ViewsAnalytics }) {
     <section className="rounded-card border border-surface-line bg-surface-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-content">AR views</h2>
+          <h2 className="font-semibold text-content">{t("kpi.arViews")}</h2>
           <p className="mt-0.5 text-sm text-content-muted">
-            Every time a customer opened one of your products in AR, {rangeLong(data.range)}.
+            {t("chart.subtitle", { range: t(`range.${data.range}.long`) })}
           </p>
         </div>
         {!empty && (
           <div className="flex items-center gap-4 text-xs text-content-muted">
             <span className="flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-brand" />
-              This period
+              {t("chart.thisPeriod")}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-3 border-t-2 border-dashed border-content-subtle" />
-              Previous period
+              {t("chart.previousPeriod")}
             </span>
           </div>
         )}
@@ -113,7 +118,7 @@ export function ViewsChart({ data }: { data: ViewsAnalytics }) {
               // wall of dates; first and last always show.
               interval="preserveStartEnd"
               minTickGap={28}
-              tickFormatter={(d: string) => formatBucket(d, data.unit)}
+              tickFormatter={(d: string) => formatBucket(d, data.unit, locale)}
               tick={{ fill: palette.contentSubtle, fontSize: 12 }}
               dy={8}
             />
@@ -159,10 +164,8 @@ export function ViewsChart({ data }: { data: ViewsAnalytics }) {
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="max-w-xs rounded-card border border-surface-line bg-surface-card/90 px-5 py-4 text-center backdrop-blur-sm">
               <Icon icon="solar:eye-scan-linear" width={24} className="mx-auto text-content-subtle" />
-              <p className="mt-2 text-sm font-semibold text-content">No AR views yet</p>
-              <p className="mt-1 text-sm text-content-muted">
-                Views appear here when customers scan your QR codes or open an AR link.
-              </p>
+              <p className="mt-2 text-sm font-semibold text-content">{t("chart.emptyTitle")}</p>
+              <p className="mt-1 text-sm text-content-muted">{t("chart.emptyBody")}</p>
             </div>
           </div>
         )}

@@ -37,17 +37,38 @@ export interface SubscriptionState {
 
   /** Already charged for the running period — never add this to a total due. */
   base_amount_paid: number;
+  /** Every amount in this payload is in this currency (the current period's). */
+  currency?: string;
+  /** Set when a country change moves billing to another currency at renewal. */
+  next_currency?: string | null;
+  /** The renewal date that switch happens on. */
+  next_currency_from?: string | null;
   views_this_month: number;
   views_included: number;
   views_billable: number;
   usage_accrued: number;
   next_charge_on: string | null;
+  /**
+   * A scheduled price change that reaches this brand. For a subscribed brand
+   * applies_on is the renewal it starts at and amount is the plan price from
+   * then (in `currency`); otherwise only the date is set.
+   */
+  price_change?: {
+    currency: string;
+    effective_on: string;
+    increase: boolean;
+    applies_on: string | null;
+    amount: number | null;
+    current_amount: number | null;
+  } | null;
 }
 
 export interface SubscribeResult {
   plan: string;
   interval: string;
   amount: number;
+  /** The currency `amount` was charged in. */
+  currency?: string;
   period_start: string;
   period_end: string;
   total_scans: number;
@@ -118,6 +139,8 @@ export interface PlanChangeResult {
   /** Upgrade: applied now and charged prorated. */
   plan?: string;
   prorated_charge?: number;
+  /** The currency `prorated_charge` was charged in. */
+  currency?: string;
   effective?: string;
   /** Downgrade: queued for the next renewal. */
   scheduled?: boolean;

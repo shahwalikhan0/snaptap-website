@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 import { Button as AntButton, Modal } from "antd";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { planProductLimit, type PlanType } from "../types/plan";
@@ -10,7 +11,7 @@ import { PlanDetailsModal } from "@/app/app/components/plans/PlanDetailsModal";
 import { Badge, Button } from "@/app/app/components/ui";
 import { CustomPlanSizer, CUSTOM_MIN_PRODUCTS } from "../pricing/components/CustomPlanSizer";
 import { toast } from "@/app/utils/toast";
-import { featuresMap } from "../pricing/constants/data";
+import { usePlanFeatures } from "../pricing/constants/data";
 import { fetchPaymentMethod } from "./services/paymentApi";
 import {
   changePlan,
@@ -19,13 +20,17 @@ import {
   type SubscriptionState,
 } from "./services/subscriptionApi";
 import { fetchCustomPlanQuote } from "../pricing/services/pricingApi";
-import { formatPrice } from "@/app/utils/currency";
+import { useMoney } from "@/app/hooks/useMoney";
 
 /** Same ids the pricing page uses for the same marks. */
 const POPULAR_PLAN_ID = 2;
 const CUSTOM_PLAN_ID = 4;
 
 export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
+  const money = useMoney();
+  const fmt = useFormat();
+  const t = useTranslations("billing.changePlan");
+  const planFeatures = usePlanFeatures();
   const { Brand, setBrand } = useAdmin();
   const [loadingPlanId, setLoadingPlanId] = useState<number | null>(null);
   const [hasCard, setHasCard] = useState<boolean | null>(null);
@@ -67,11 +72,16 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
   }, [currentId, currentScans, customMin]);
   // Quoted by the server (single source of truth for the formula + the
   // brand's regional rate), debounced while the slider is dragged.
+  // Signed in, so the server quotes in the brand's own billing currency.
   const [customPrice, setCustomPrice] = useState(0);
+  const [customCurrency, setCustomCurrency] = useState<string | undefined>(undefined);
   React.useEffect(() => {
     const timer = setTimeout(() => {
       fetchCustomPlanQuote(customScans)
-        .then((quote) => setCustomPrice(quote.amount))
+        .then((quote) => {
+          setCustomPrice(quote.amount);
+          setCustomCurrency(quote.currency);
+        })
         .catch((err: unknown) =>
           console.error("Failed to fetch custom plan quote", err),
         );
@@ -89,10 +99,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     customLimit?: number,
   ) => {
     if (hasCard === false) {
-      toast.warn(
-        "Add a payment method first (Billing & Payments tab) so the change can be charged.",
-        { autoClose: 6000 },
-      );
+      toast.warn(t("needCard"), { autoClose: 6000 });
       return;
     }
     setLoadingPlanId(planId);
@@ -116,7 +123,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     }
 
     if (data?.scheduled) {
-      toast.success(data.message || `Switching to ${planName} at your next renewal.`);
+      toast.success(data.message || t("scheduled", { plan: planName }));
       if (Brand) setBrand({ ...Brand, pending_package_id: planId });
       loadSub();
       return;
@@ -124,8 +131,11 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
 
     toast.success(
       data?.prorated_charge
-        ? `You're on ${planName}. Charged ${formatPrice(data.prorated_charge)} for the rest of this period.`
-        : `You're on ${planName}.`,
+        ? t("switchedCharged", {
+            plan: planName,
+            amount: money.price(data.prorated_charge, data.currency),
+          })
+        : t("switched", { plan: planName }),
     );
     if (Brand) {
       setBrand({ ...Brand, subscribed_package_id: planId, pending_package_id: null });
@@ -147,7 +157,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     // paid for, so access continues to its end and nothing is deleted. The old
     // flow wiped every product immediately, which also erased that month's
     // unbilled usage on the way out.
-    toast.success(data?.message || "Your subscription will not renew.");
+    toast.success(data?.message || t("wontRenewToast"));
     if (Brand) setBrand({ ...Brand, cancel_at_period_end: true });
     loadSub();
     setIsCancelModalVisible(false);
@@ -168,6 +178,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     yearly_price: customPrice * 12,
     scans: customScans,
     total_scans: customScans,
+    currency: customCurrency,
   };
 
   const currentPlan = plan.find((p) => p.id === currentId);
@@ -180,16 +191,16 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
 
   const badgeFor = (p: PlanType) =>
     p.id === currentId ? (
-      <Badge tone="info">Current plan</Badge>
+      <Badge tone="info">{t("badgeCurrent")}</Badge>
     ) : p.id === POPULAR_PLAN_ID ? (
-      <Badge tone="info">Most popular</Badge>
+      <Badge tone="info">{t("badgePopular")}</Badge>
     ) : (
-      <Badge tone="success">50% off</Badge>
+      <Badge tone="success">{t("badgeDiscount")}</Badge>
     );
 
   const cancelButton = sub?.cancel_at_period_end ? (
     <Button fullWidth size="md" variant="secondary" disabled>
-      Won&apos;t renew
+      {t("wontRenew")}
     </Button>
   ) : (
     <Button
@@ -202,7 +213,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
         setIsCancelModalVisible(true);
       }}
     >
-      Cancel subscription
+      {t("cancelSubscription")}
     </Button>
   );
 
@@ -217,7 +228,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
             loading={loadingPlanId === CUSTOM_PLAN_ID}
             onClick={() => choose(CUSTOM_PLAN_ID, customPlan.name, customScans)}
           >
-            Switch to Custom
+            {t("switchCustom")}
           </Button>
         );
       }
@@ -230,7 +241,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
             disabled={customScans === currentScans}
             onClick={() => choose(CUSTOM_PLAN_ID, customPlan.name, customScans)}
           >
-            Update to {customScans} products
+            {t("updateTo", { count: customScans, n: fmt.number(customScans) })}
           </Button>
           {cancelButton}
         </div>
@@ -241,7 +252,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
     if (sub?.pending_plan?.id === p.id) {
       return (
         <Button fullWidth size="md" variant="secondary" disabled>
-          Starts at your next renewal
+          {t("startsAtRenewal")}
         </Button>
       );
     }
@@ -264,27 +275,22 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
         onClick={() => choose(p.id, p.name)}
       >
         {overBy > 0
-          ? `Remove ${overBy} product${overBy === 1 ? "" : "s"} to switch`
+          ? t("removeToSwitch", { count: overBy, n: fmt.number(overBy) })
           : isDowngrade
-            ? `Downgrade to ${p.name}`
-            : `Upgrade to ${p.name}`}
+            ? t("downgrade", { plan: p.name })
+            : t("upgrade", { plan: p.name })}
       </Button>
     );
   };
 
   const detailsFeatures = (p: PlanType) =>
-    p.id === CUSTOM_PLAN_ID
-      ? [`Up to ${customScans} products in inventory`, ...(featuresMap[3] ?? []).slice(1)]
-      : (featuresMap[p.id] ?? []);
+    p.id === CUSTOM_PLAN_ID ? planFeatures(CUSTOM_PLAN_ID, customScans) : planFeatures(p.id);
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-title font-semibold text-content">Change Your Plan</h2>
-        <p className="mt-1 text-sm text-content-muted">
-          Upgrades apply now and are charged for the rest of this period.
-          Downgrades take effect at your next renewal.
-        </p>
+        <h2 className="text-title font-semibold text-content">{t("title")}</h2>
+        <p className="mt-1 text-sm text-content-muted">{t("subtitle")}</p>
       </div>
 
       {/* The pricing page's cards: the three facts that decide a plan, with
@@ -321,12 +327,13 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
         name={details?.name ?? ""}
         price={details ? Number(details.monthly_price) : 0}
         perViewRate={details?.per_view_rate}
+        currency={details?.currency}
         features={details ? detailsFeatures(details) : []}
         action={details ? action(details) : undefined}
       />
 
       <Modal
-        title={<span className="text-lg font-bold text-content">Cancel subscription</span>}
+        title={<span className="text-lg font-bold text-content">{t("cancelSubscription")}</span>}
         open={isCancelModalVisible}
         onCancel={() => setIsCancelModalVisible(false)}
         footer={null}
@@ -339,27 +346,22 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
             destroys anything. */}
         <div className="p-2">
           <p className="text-content-muted mb-4 leading-relaxed">
-            Your subscription will <strong className="text-content">not renew</strong>.
-            You keep full access until{" "}
-            <strong className="text-content">
-              {(sub?.period_end ?? Brand.period_end)
-                ? dayjs(sub?.period_end ?? Brand.period_end).format("MMMM D, YYYY")
-                : "the end of your current period"}
-            </strong>{" "}
-            — you have already paid for it.
+            {t.rich("cancelBody", {
+              date:
+                (sub?.period_end ?? Brand.period_end)
+                  ? fmt.date(sub?.period_end ?? Brand.period_end)
+                  : t("endOfPeriod"),
+              b: (chunks) => <strong className="text-content">{chunks}</strong>,
+            })}
           </p>
-          <p className="text-content-muted text-sm mb-6 leading-relaxed">
-            Nothing is deleted today. After your period ends your products stop
-            showing to customers, and your 3D models are kept for a while in
-            case you come back. You can resume any time before then.
-          </p>
+          <p className="text-content-muted text-sm mb-6 leading-relaxed">{t("cancelNote")}</p>
           <div className="flex gap-3">
             <AntButton
               size="large"
               className="flex-1 h-12 rounded-full font-bold"
               onClick={() => setIsCancelModalVisible(false)}
             >
-              Keep my plan
+              {t("keepPlan")}
             </AntButton>
             <AntButton
               danger
@@ -369,7 +371,7 @@ export default function ChangePlan({ plan }: { plan: PlanType[] | null }) {
               onClick={handleCancelPlan}
               className="flex-1 h-12 rounded-full font-bold"
             >
-              Cancel renewal
+              {t("cancelRenewal")}
             </AntButton>
           </div>
         </div>

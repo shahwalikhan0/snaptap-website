@@ -40,12 +40,12 @@ export function Input({
       {label && (
         <label htmlFor={id} className={labelClasses}>
           {label}
-          {required && <span className="ml-0.5 text-danger">*</span>}
+          {required && <span className="ms-0.5 text-danger">*</span>}
         </label>
       )}
       <div className="relative">
         {leading && (
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-content-subtle">
+          <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-content-subtle">
             {leading}
           </span>
         )}
@@ -56,12 +56,12 @@ export function Input({
           aria-describedby={describedBy}
           className={controlClasses(
             Boolean(error),
-            cn(leading && "pl-10", trailing && "pr-10", className),
+            cn(leading && "ps-10", trailing && "pe-10", className),
           )}
           {...rest}
         />
         {trailing && (
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-content-subtle">
+          <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-content-subtle">
             {trailing}
           </span>
         )}

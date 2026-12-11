@@ -1,4 +1,7 @@
+"use client";
+
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { SITE_URL } from "@/app/utils/site";
 
 /**
@@ -7,6 +10,7 @@ import { SITE_URL } from "@/app/utils/site";
  * the heavy dark block the marketing site uses.
  */
 export function ShowcaseFooter() {
+  const t = useTranslations("showcase.footer");
   return (
     <footer className="mt-auto border-t border-surface-line">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-content-muted sm:flex-row sm:px-6 lg:px-8">
@@ -14,15 +18,15 @@ export function ShowcaseFooter() {
           {/* eslint-disable-next-line @next/next/no-img-element -- static asset */}
           <img src="/assets/icon.png" alt="" className="size-5 object-contain" />
           <span>
-            Powered by <span className="font-semibold text-content">SnapTap</span>
+            {t.rich("poweredBy", { b: (c) => <span className="font-semibold text-content">{c}</span> })}
           </span>
         </a>
         <a
           href={SITE_URL}
           className="inline-flex items-center gap-1 font-medium text-brand-text hover:underline"
         >
-          Put your products in AR
-          <Icon icon="solar:arrow-right-linear" width={16} />
+          {t("cta")}
+          <Icon className="rtl:-scale-x-100" icon="solar:arrow-right-linear" width={16} />
         </a>
       </div>
     </footer>

@@ -77,19 +77,19 @@ export default function RefundPolicy() {
                             </p>
                             <ul className="space-y-3 text-content-muted">
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Cancellation takes effect immediately. Your plan is removed, your remaining scan quota is forfeited, and recurring billing stops — you will not be charged again. Cancelling part-way through a billing period does not refund that period; see section 4.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong className="text-content">All of your active and inactive products are permanently deleted on cancellation</strong>, and the QR codes printed for them will stop working. Please export anything you need before cancelling — this cannot be undone.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Any invoice already outstanding — your plan fee and AR view charges accrued up to the moment of cancellation — must be settled before the cancellation can complete.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>You may also downgrade instead of cancelling, provided your current product count fits within the smaller plan&apos;s quota. Downgrading keeps your products and your QR codes intact.</span>
                                 </li>
                             </ul>

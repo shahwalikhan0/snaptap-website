@@ -1,4 +1,6 @@
 "use client";
+// Decoder locations first: model-viewer reads them when an element is created.
+import "@/app/utils/modelViewerSetup";
 import "@google/model-viewer";
 import React from "react";
 

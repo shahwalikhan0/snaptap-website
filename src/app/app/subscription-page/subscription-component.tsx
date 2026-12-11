@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { SegmentedControl, type SegmentedItem } from "@/app/app/components/ui";
 
 interface Props {
@@ -8,14 +9,10 @@ interface Props {
   onSelect: (page: string) => void;
 }
 
-const MENU_ITEMS: SegmentedItem[] = [
-  { id: "my-plan", label: "My Plan", icon: "mdi:file-certificate-outline" },
-  { id: "change-plan", label: "Change Plan", icon: "mdi:rocket-launch-outline" },
-  {
-    id: "billing-history",
-    label: "Billing & Payments",
-    icon: "mdi:receipt-text-outline",
-  },
+const MENU_ITEMS: { id: string; icon: string }[] = [
+  { id: "my-plan", icon: "mdi:file-certificate-outline" },
+  { id: "change-plan", icon: "mdi:rocket-launch-outline" },
+  { id: "billing-history", icon: "mdi:receipt-text-outline" },
 ];
 
 /**
@@ -28,12 +25,14 @@ const MENU_ITEMS: SegmentedItem[] = [
  * copy of the same markup.
  */
 export default function SubscriptionComponent({ selectedPage, onSelect }: Props) {
+  const t = useTranslations("billing.tabs");
+  const items: SegmentedItem[] = MENU_ITEMS.map((m) => ({ ...m, label: t(m.id) }));
   return (
     <SegmentedControl
-      items={MENU_ITEMS}
+      items={items}
       value={selectedPage}
       onChange={onSelect}
-      ariaLabel="Billing sections"
+      ariaLabel={t("aria")}
     />
   );
 }

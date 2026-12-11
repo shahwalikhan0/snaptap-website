@@ -29,6 +29,8 @@ export interface InvoiceRecord {
   usage_amount: string;
   total_views: number;
   total_amount: string;
+  /** The currency this invoice was charged in. Missing on older servers (USD). */
+  currency?: string;
   status: "pending" | "paid" | "failed" | "delinquent" | "void";
   attempts: number;
   paid_at: string | null;

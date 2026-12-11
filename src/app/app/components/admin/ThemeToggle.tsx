@@ -1,12 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { SegmentedControl, type SegmentedItem } from "@/app/app/components/ui";
 import { useTheme, type ThemePreference } from "@/app/hooks/ThemeProvider";
 
-const OPTIONS: SegmentedItem<ThemePreference>[] = [
-  { id: "light", icon: "solar:sun-linear", ariaLabel: "Light" },
-  { id: "dark", icon: "solar:moon-linear", ariaLabel: "Dark" },
-  { id: "system", icon: "solar:monitor-linear", ariaLabel: "System" },
+const OPTIONS: { id: ThemePreference; icon: string }[] = [
+  { id: "light", icon: "solar:sun-linear" },
+  { id: "dark", icon: "solar:moon-linear" },
+  { id: "system", icon: "solar:monitor-linear" },
 ];
 
 /**
@@ -24,11 +25,16 @@ const OPTIONS: SegmentedItem<ThemePreference>[] = [
  */
 export function ThemeToggle() {
   const { preference, setPreference, isReady } = useTheme();
+  const t = useTranslations("dashboard.theme");
+  const items: SegmentedItem<ThemePreference>[] = OPTIONS.map((o) => ({
+    ...o,
+    ariaLabel: t(o.id),
+  }));
 
   return (
     <SegmentedControl
       kind="options"
-      ariaLabel="Color theme"
+      ariaLabel={t("label")}
       size="sm"
       fullWidth
       // Before the stored preference is read, nothing is marked selected —
@@ -36,7 +42,7 @@ export function ThemeToggle() {
       ready={isReady}
       value={preference}
       onChange={setPreference}
-      items={OPTIONS}
+      items={items}
     />
   );
 }

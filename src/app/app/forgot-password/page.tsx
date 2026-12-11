@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
 import { Form, Input } from "antd";
+import { useTranslations } from "next-intl";
 import { toast } from "@/app/utils/toast";
 import { Icon } from "@iconify/react";
 import { sendForgotPasswordEmail } from "./services/forgotPasswordApi";
@@ -15,6 +16,7 @@ const ForgotPasswordPage = () => {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const router = useRouter();
+  const t = useTranslations("auth");
 
   const handleSubmit = async () => {
     try {
@@ -23,7 +25,7 @@ const ForgotPasswordPage = () => {
 
       await sendForgotPasswordEmail(values.email);
 
-      toast.success("Reset code sent! Check your email.", { autoClose: 4000 });
+      toast.success(t("forgot.sent"), { autoClose: 4000 });
 
       // Keep loading=true so button stays disabled during redirect
       router.push(
@@ -32,42 +34,39 @@ const ForgotPasswordPage = () => {
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK") {
-          toast.error("Server unreachable. Check your connection.");
+          toast.error(t("errors.serverUnreachable"));
         } else if (err.response?.status === 404) {
           // On the field, where the user's eyes already are.
           form.setFields([
             {
               name: "email",
               errors: [
-                err.response.data.error ||
-                  "No account found with that email address.",
+                err.response.data.error || t("forgot.notFound"),
               ],
             },
           ]);
         } else if (err.response?.data?.error) {
           toast.error(err.response.data.error);
         } else {
-          toast.error("Something went wrong. Please try again.");
+          toast.error(t("errors.generic"));
         }
       } else if (err instanceof Error && err.name !== "ValidationError") {
-        toast.error("Something went wrong. Please try again.");
+        toast.error(t("errors.generic"));
       }
       setLoading(false);
     }
   };
 
   return (
-    <AuthLayout switchTo={{ prompt: "Remembered it?", label: "Sign in", href: "/app/login" }}>
+    <AuthLayout switchTo={{ prompt: t("switch.remembered"), label: t("switch.signIn"), href: "/app/login" }}>
       <Link
         href="/app/login"
         className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-content-muted hover:text-content"
       >
-        <Icon icon="solar:arrow-left-linear" width={16} />
-        Back to sign in
+        <Icon className="rtl:-scale-x-100" icon="solar:arrow-left-linear" width={16} />
+        {t("forgot.back")}
       </Link>
-      <AuthHeading title="Reset your password">
-        Enter the email on your account and we&apos;ll send you a 6-digit code.
-      </AuthHeading>
+      <AuthHeading title={t("forgot.title")}>{t("forgot.subtitle")}</AuthHeading>
 
       <Form
         form={form}
@@ -78,14 +77,15 @@ const ForgotPasswordPage = () => {
       >
         <Form.Item
           name="email"
-          label="Email"
+          label={t("forgot.email")}
           rules={[
-            { required: true, message: "Enter your email." },
-            { type: "email", message: "That doesn't look like an email address." },
+            { required: true, message: t("validation.emailRequired") },
+            { type: "email", message: t("validation.emailInvalid") },
           ]}
         >
           <Input
             size="large"
+            dir="ltr"
             type="email"
             autoComplete="email"
             spellCheck={false}
@@ -94,7 +94,7 @@ const ForgotPasswordPage = () => {
         </Form.Item>
 
         <Button type="submit" fullWidth loading={loading} className="mt-2">
-          Send code
+          {t("forgot.submit")}
         </Button>
       </Form>
     </AuthLayout>

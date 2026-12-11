@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
+import { useLocale, useTranslations } from "next-intl";
 import { AuthHeading, AuthLayout } from "../app/components/auth/AuthLayout";
 import { ButtonLink, Spinner } from "../app/components/ui";
 import { verifyEmailToken } from "./services/verifyEmailApi";
@@ -21,11 +22,14 @@ export default function VerifyEmail() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get("token");
+  const t = useTranslations("auth");
+  // Server messages are English; outside English the translated line is used.
+  const en = useLocale() === "en";
 
   useEffect(() => {
     if (!token) {
       setStatus("error");
-      setMessage("This verification link is incomplete.");
+      setMessage(t("verifyEmail.incomplete"));
       return;
     }
 
@@ -34,26 +38,31 @@ export default function VerifyEmail() {
       .then((data) => {
         if (data.success) {
           setStatus("success");
-          setMessage(data.message || "");
+          setMessage(en ? data.message || "" : "");
           timer = setTimeout(() => router.push("/app/login"), REDIRECT_MS);
         } else {
           setStatus("error");
-          setMessage(data.error || "This link didn't work.");
+          setMessage((en && data.error) || t("verifyEmail.didntWork"));
         }
       })
       .catch(() => {
         setStatus("error");
-        setMessage("We couldn't check this link. Try again in a moment.");
+        setMessage(t("verifyEmail.checkFailed"));
       });
     return () => clearTimeout(timer);
+    // Runs once per token: a verification token is single-use, so re-running
+    // on a language switch would turn a success into "link didn't work".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, router]);
 
   return (
-    <AuthLayout switchTo={{ prompt: "Already verified?", label: "Sign in", href: "/app/login" }}>
+    <AuthLayout
+      switchTo={{ prompt: t("switch.alreadyVerified"), label: t("switch.signIn"), href: "/app/login" }}
+    >
       {status === "loading" && (
         <div className="flex flex-col items-center py-8 text-center" aria-live="polite">
           <Spinner size="lg" label={null} />
-          <p className="mt-4 text-content-muted">Checking your verification link…</p>
+          <p className="mt-4 text-content-muted">{t("verifyEmail.checking")}</p>
         </div>
       )}
 
@@ -62,11 +71,11 @@ export default function VerifyEmail() {
           <div className="mb-6 flex size-12 items-center justify-center rounded-full bg-success-subtle text-success">
             <Icon icon="solar:check-circle-bold" width={28} />
           </div>
-          <AuthHeading title="Your email is verified">
-            {message || "You can sign in now."} Taking you to sign in…
+          <AuthHeading title={t("verifyEmail.successTitle")}>
+            {message || t("verifyEmail.canSignIn")} {t("verifyEmail.taking")}
           </AuthHeading>
           <ButtonLink href="/app/login" fullWidth>
-            Sign in now
+            {t("verifyEmail.signInNow")}
           </ButtonLink>
         </div>
       )}
@@ -76,12 +85,11 @@ export default function VerifyEmail() {
           <div className="mb-6 flex size-12 items-center justify-center rounded-full bg-danger-subtle text-danger">
             <Icon icon="solar:danger-circle-bold" width={28} />
           </div>
-          <AuthHeading title="We couldn't verify your email">
-            {message} Links expire, so if this one is old, sign in and we&apos;ll
-            help you get a new one.
+          <AuthHeading title={t("verifyEmail.errorTitle")}>
+            {message} {t("verifyEmail.expired")}
           </AuthHeading>
           <ButtonLink href="/app/login" fullWidth>
-            Go to sign in
+            {t("verifyEmail.goToSignIn")}
           </ButtonLink>
         </div>
       )}

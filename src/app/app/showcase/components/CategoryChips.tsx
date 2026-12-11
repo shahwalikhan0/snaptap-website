@@ -1,6 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/app/utils/cn";
+import { useFormat } from "@/app/hooks/useFormat";
 import type { ShowcaseCategory } from "../types";
 
 interface CategoryChipsProps {
@@ -25,8 +27,10 @@ interface CategoryChipsProps {
  * filter one list, so each is a button with `aria-pressed`.
  */
 export function CategoryChips({ categories, total, active, onChange }: CategoryChipsProps) {
+  const t = useTranslations("showcase.chips");
+  const fmt = useFormat();
   const items: Array<{ key: string; label: string; value: string | null; count: number | null }> = [
-    { key: "__all", label: "All", value: null, count: total },
+    { key: "__all", label: t("all"), value: null, count: total },
     ...categories.map((c) => ({ key: c.name, label: c.name, value: c.name, count: c.count })),
   ];
 
@@ -34,7 +38,7 @@ export function CategoryChips({ categories, total, active, onChange }: CategoryC
     <div className="sticky top-16 z-30 border-b border-surface-line bg-surface-page/90 backdrop-blur-md">
       <div
         role="group"
-        aria-label="Filter by category"
+        aria-label={t("aria")}
         className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item) => {
@@ -65,7 +69,7 @@ export function CategoryChips({ categories, total, active, onChange }: CategoryC
               {item.label}
               {item.count !== null && (
                 <span className={cn("tabular-nums", selected ? "opacity-70" : "text-content-subtle")}>
-                  {item.count}
+                  {fmt.number(item.count)}
                 </span>
               )}
             </button>

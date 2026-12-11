@@ -1,0 +1,108 @@
+{
+  "title": "Manage Profile",
+  "subtitle": "Your profile, your brand's details and your account.",
+  "sections": "Settings sections",
+  "unsaved": "You have unsaved changes.",
+  "discard": "Discard",
+  "tabs": {
+    "profile": "Profile",
+    "brand": "Brand",
+    "account": "Account"
+  },
+  "toast": {
+    "loginRequired": "Please log in to manage your profile.",
+    "profileSaved": "Profile saved.",
+    "profileFailed": "Couldn't save your profile.",
+    "passwordUpdated": "Password updated.",
+    "passwordFailed": "Couldn't update your password.",
+    "brandSaved": "Brand details saved.",
+    "brandFailed": "Couldn't save your brand details.",
+    "deactivateFailed": "Couldn't deactivate your account.",
+    "deleteFailed": "Couldn't delete your account."
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "How you appear across SnapTap.",
+    "lowercaseNote": "Usernames are saved in lowercase.",
+    "save": "Save profile",
+    "changePhoto": "Change photo",
+    "uploadPhoto": "Upload photo",
+    "removePhoto": "Remove",
+    "photoHint": "JPG or PNG. Cropped to a square.",
+    "displayName": "Display name",
+    "username": "Username",
+    "email": "Email",
+    "emailHint": "Your sign-in email can't be changed here.",
+    "bio": "Bio",
+    "bioPlaceholder": "A sentence or two about your business.",
+    "notImage": "That file isn't an image.",
+    "imageReadFailed": "Couldn't read that image. Try a JPG or PNG.",
+    "errors": {
+      "usernameRequired": "Choose a username.",
+      "usernameSpaces": "Usernames can't contain spaces.",
+      "usernameAt": "Usernames can't contain \"@\"."
+    }
+  },
+  "password": {
+    "title": "Password",
+    "description": "Use at least 6 characters.",
+    "forgotNote": "Forgot it? Sign out and use “Forgot password” on the sign-in page.",
+    "update": "Update password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "errors": {
+      "current": "Enter your current password.",
+      "next": "Use at least 6 characters.",
+      "confirm": "Doesn't match the new password."
+    }
+  },
+  "brand": {
+    "title": "Brand details",
+    "description": "Shown on your public showcase, and used for billing.",
+    "footerNote": "Your country sets your billing currency and regional pricing.",
+    "save": "Save brand details",
+    "website": "Website",
+    "category": "Category",
+    "categoryPlaceholder": "Select a category",
+    "phone": "Contact number",
+    "country": "Country",
+    "countryPlaceholder": "Search for your country",
+    "headquarters": "Headquarters",
+    "headquartersPlaceholder": "City, Country",
+    "productCurrency": "Product price currency",
+    "productCurrencyHint": "The currency your product prices are shown in. Prices aren't converted: {example} stays {n}.",
+    "matchProductCurrency": "Also show product prices in {currency}",
+    "billingChange": "You'll be billed in {currency} from your next charge. Your current period stays as it is.",
+    "billingSwitchOn": "Billing switches to {currency} on {date}.",
+    "billingSwitchRenewal": "Billing switches to {currency} at your next renewal.",
+    "billedIn": "You're billed in {currency}, set by your country.",
+    "errors": {
+      "phoneRequired": "Add a contact number.",
+      "phoneFormat": "Use 10–14 digits, with an optional leading +.",
+      "country": "Pick your country.",
+      "website": "Start with https://"
+    }
+  },
+  "account": {
+    "title": "Danger zone",
+    "description": "These change whether your products are visible, or remove your account. Read what each does before you confirm.",
+    "deactivateTitle": "Deactivate account",
+    "deactivateBody": "Take a break. Your products are hidden and billing stops; sign back in within 6 months to pick up where you left off.",
+    "deactivate": "Deactivate",
+    "deleteTitle": "Delete account",
+    "deleteBody": "Schedules your account, products and 3D models for permanent deletion in 30 days.",
+    "deactivateConfirmTitle": "Deactivate your account?",
+    "points": {
+      "hidden": "Your profile and products are hidden from everyone.",
+      "billing": "Your subscription is cancelled and you won't be billed.",
+      "reactivate": "Sign back in within <b>6 months</b> to reactivate.",
+      "deleted": "After 6 months, your account and data are <b>permanently deleted</b>."
+    },
+    "cancel": "Cancel",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirmBody": "Your account is scheduled for deletion in <b>30 days</b>. After that your brand profile, 3D models, subscription and analytics are deleted for good and can't be recovered.",
+    "passwordConfirm": "Enter your password to confirm",
+    "scheduleDeletion": "Schedule deletion"
+  }
+}

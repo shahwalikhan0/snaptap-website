@@ -1,0 +1,17 @@
+{
+  "language": "Language",
+  "loading": "Loading…",
+  "retry": "Retry",
+  "country": {
+    "placeholder": "Select your country",
+    "search": "Search for your country",
+    "loadFailed": "Couldn't load the country list.",
+    "noMatch": "No matching country"
+  },
+  "pricesFor": {
+    "label": "Prices for",
+    "choose": "Choose your country",
+    "aria": "Country to show prices for",
+    "yourAccount": "Prices for your account, in {currency}."
+  }
+}

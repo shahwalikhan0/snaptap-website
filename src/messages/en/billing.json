@@ -1,0 +1,193 @@
+{
+  "title": "Billing & Plan",
+  "subtitle": "Your subscription, usage and payment history.",
+  "toast": {
+    "setupCancelled": "Card setup was cancelled.",
+    "cardSaved": "Payment method saved! Your invoices will now be charged automatically.",
+    "cardConfirmFailed": "We could not confirm your card with Safepay. Please try again.",
+    "loginRequired": "Please log in to manage your subscription.",
+    "plansFailed": "Failed to load subscription plans."
+  },
+  "tabs": {
+    "aria": "Billing sections",
+    "my-plan": "My Plan",
+    "change-plan": "Change Plan",
+    "billing-history": "Billing & Payments"
+  },
+  "myPlan": {
+    "loading": "Loading your subscription…",
+    "notFound": "Subscription data not found. Please refresh the page.",
+    "title": "Current Subscription",
+    "subtitle": "Overview of your plan, usage, and what you'll be charged next.",
+    "freeTrial": "Free trial",
+    "noActivePlan": "No active plan",
+    "annualPlan": "Annual plan",
+    "monthlyPlan": "Monthly plan",
+    "nothingDue": "Nothing due",
+    "nextCharge": "Next charge",
+    "billedInFromDate": "Billed in {currency} from your renewal on {date}",
+    "billedInFromRenewal": "Billed in {currency} from your renewal",
+    "onDate": "on {date}",
+    "statusLabel": "Status",
+    "status": {
+      "trial": "Trialing",
+      "trialing": "Trialing",
+      "trial_expired": "Trial ended",
+      "pending_activation": "Card declined",
+      "active": "active",
+      "past_due": "past due",
+      "delinquent": "delinquent",
+      "no_payment_method": "no payment method"
+    },
+    "trialEnds": "Trial ends",
+    "currentPeriod": "Current period",
+    "feePaid": "Your plan fee of <b>{amount}</b> for this period is already paid.",
+    "overAllowance": "You've used {n} views beyond your allowance, adding <b>{amount}</b> to your next charge.",
+    "withinAllowance": "You're within your included views, so nothing extra has accrued.",
+    "viewsThisMonth": "Views this month",
+    "overBilled": "{n} over — billed on your next charge",
+    "resetsOn": "Resets on {date}, when your plan renews",
+    "resetsOnRenewal": "Resets when your plan renews",
+    "productSlots": "Product slots",
+    "freeSlot": "Delete a product to free a slot",
+    "priceChange": {
+      "titleUp": "Your plan price is changing",
+      "titleDown": "Your plan price is going down",
+      "subscribedMonth": "From your renewal on {date}, your plan costs {to} a month instead of {from}.",
+      "subscribedYear": "From your renewal on {date}, your plan costs {to} a year instead of {from}.",
+      "notSubscribed": "Plan prices in {currency} change on {date}. If you subscribe before then, your plan renews at the new price from your first renewal on or after that date.",
+      "untilThen": "Until then you're billed at today's price, including usage. We've emailed you the details."
+    }
+  },
+  "banner": {
+    "trialEndsToday": "Your free trial ends today",
+    "trialDaysLeft": "{count, plural, one {{n} day left in your free trial} other {{n} days left in your free trial}}",
+    "trialBody": "Choose a plan to keep your products live for customers. Nothing is charged until you do.",
+    "choosePlan": "Choose a plan",
+    "trialEndedTitle": "Your free trial has ended",
+    "trialEndedBody": "Your products are no longer visible to customers scanning your QR codes. Choose a plan to bring them back — your models are still here.",
+    "declinedTitle": "Your card was declined",
+    "declinedBody": "We saved your card but the first charge did not go through, so your subscription has not started. Try a different card.",
+    "updateCard": "Update payment method",
+    "suspendedTitle": "Subscription suspended",
+    "suspendedBody": "We could not collect payment after several attempts, so your products are temporarily unavailable. Update your card to restore service.",
+    "pastDueTitle": "Payment failed — we'll retry automatically",
+    "pastDueBody": "Your last charge didn't go through. We'll retry in a couple of days, or you can update your card now.",
+    "noCardTitle": "Add a payment method",
+    "noCardBody": "Your plan is active but no card is on file, so your next renewal cannot be charged.",
+    "addCard": "Add a card",
+    "cancellingTitle": "Your subscription will not renew",
+    "cancellingBody": "You keep full access until {date} — you've already paid for it. You can resume any time before then.",
+    "cancellingBodyNoDate": "You keep full access until the end of your period — you've already paid for it. You can resume any time before then.",
+    "switchingTitle": "Switching to {plan} on {date}",
+    "switchingBody": "You keep your current plan until then, because you've already paid for this period."
+  },
+  "checkout": {
+    "setupFailed": "Could not start card setup. Please try again.",
+    "needCard": "Add a payment method first.",
+    "subscribed": "You're on {plan}. Charged {amount} through {date}.",
+    "title": "Choose your plan",
+    "subtitle": "You're charged today for the month ahead. Views beyond your plan's included allowance are added to your next charge.",
+    "interval": "Billing interval",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "save": "save {amount}",
+    "dueToday": "Due today",
+    "coversYear": "Covers 12 months. Usage is still billed monthly.",
+    "coversMonth": "Covers one month, renewing on the same day each month.",
+    "subscribePay": "Subscribe & pay {amount}",
+    "addCard": "Add a payment method",
+    "noCardHint": "No card is on file yet — we'll bring you back here after."
+  },
+  "card": {
+    "saved": "Payment method saved! Your invoices will now be charged automatically.",
+    "setupFailed": "Could not start card setup.",
+    "removed": "Payment method removed.",
+    "removeFailed": "Could not remove the card.",
+    "title": "Payment Method",
+    "loading": "Loading…",
+    "cardFallback": "Card",
+    "waiting": "Waiting for card setup in the Safepay tab…",
+    "noCard": "No card on file — invoices cannot be auto-charged",
+    "cancel": "Cancel",
+    "replace": "Replace Card",
+    "add": "Add Payment Method",
+    "remove": "Remove",
+    "waitingHint": "Complete the card form in the Safepay tab — this page will update automatically. You can close the Safepay tab once it says \"Card saved successfully\".",
+    "storedHint": "Your card is stored securely by Safepay. SnapTap charges it automatically each time your plan renews: the period ahead, plus any views over last period's allowance.",
+    "removeTitle": "Remove payment method?",
+    "removeConfirm": "Remove Card",
+    "removeBody": "Without a card on file we cannot collect your monthly invoice, and your products may become unavailable if payment is missed."
+  },
+  "changePlan": {
+    "needCard": "Add a payment method first (Billing & Payments tab) so the change can be charged.",
+    "scheduled": "Switching to {plan} at your next renewal.",
+    "switchedCharged": "You're on {plan}. Charged {amount} for the rest of this period.",
+    "switched": "You're on {plan}.",
+    "wontRenewToast": "Your subscription will not renew.",
+    "badgeCurrent": "Current plan",
+    "badgePopular": "Most popular",
+    "badgeDiscount": "50% off",
+    "wontRenew": "Won't renew",
+    "cancelSubscription": "Cancel subscription",
+    "switchCustom": "Switch to Custom",
+    "updateTo": "{count, plural, one {Update to {n} product} other {Update to {n} products}}",
+    "startsAtRenewal": "Starts at your next renewal",
+    "removeToSwitch": "{count, plural, one {Remove {n} product to switch} other {Remove {n} products to switch}}",
+    "downgrade": "Downgrade to {plan}",
+    "upgrade": "Upgrade to {plan}",
+    "title": "Change Your Plan",
+    "subtitle": "Upgrades apply now and are charged for the rest of this period. Downgrades take effect at your next renewal.",
+    "cancelBody": "Your subscription will <b>not renew</b>. You keep full access until <b>{date}</b> — you have already paid for it.",
+    "endOfPeriod": "the end of your current period",
+    "cancelNote": "Nothing is deleted today. After your period ends your products stop showing to customers, and your 3D models are kept for a while in case you come back. You can resume any time before then.",
+    "keepPlan": "Keep my plan",
+    "cancelRenewal": "Cancel renewal"
+  },
+  "history": {
+    "loadFailed": "Failed to load billing history.",
+    "col": {
+      "period": "Period",
+      "views": "Views",
+      "base": "Base plan",
+      "usage": "Usage",
+      "total": "Total",
+      "status": "Status",
+      "paidOn": "Paid On",
+      "action": "Action"
+    },
+    "planUpgrade": "Plan upgrade",
+    "usageOnly": "Usage only",
+    "billed": "{n} billed",
+    "withinAllowance": "within allowance",
+    "status": {
+      "paid": {
+        "label": "Paid",
+        "hint": "Charged successfully"
+      },
+      "pending": {
+        "label": "Pending",
+        "hint": "Charge in progress"
+      },
+      "failed": {
+        "label": "Retrying",
+        "hint": "Charge failed — we will retry automatically"
+      },
+      "delinquent": {
+        "label": "Overdue",
+        "hint": "Payment could not be collected — update your card"
+      },
+      "void": {
+        "label": "Void",
+        "hint": "Cancelled invoice"
+      }
+    },
+    "title": "Billing & Payments",
+    "subtitle": "Invoices are charged automatically to your saved card each time your plan renews.",
+    "subtitleNext": "Invoices are charged automatically to your saved card each time your plan renews — next on {date}.",
+    "estimateTitle": "Current month estimate",
+    "estimateBody": "Usage tracked for {month} — views over your allowance are billed when your plan renews",
+    "totalViews": "Total views",
+    "estimatedAmount": "Estimated amount"
+  }
+}

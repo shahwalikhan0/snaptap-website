@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/app/utils/cn";
 import type { ShowcaseBrand } from "../types";
 
@@ -24,6 +25,7 @@ const initialsOf = (name: string) =>
  * since most logos are drawn for a light background.
  */
 export function BrandMark({ brand, className }: { brand: ShowcaseBrand; className?: string }) {
+  const t = useTranslations("showcase");
   const [failed, setFailed] = useState(false);
   const showLogo = !!brand.logo_url && !failed;
 
@@ -41,7 +43,7 @@ export function BrandMark({ brand, className }: { brand: ShowcaseBrand; classNam
         // eslint-disable-next-line @next/next/no-img-element -- remote CDN image
         <img
           src={brand.logo_url ?? undefined}
-          alt={`${brand.name} logo`}
+          alt={t("logoAlt", { brand: brand.name })}
           onError={() => setFailed(true)}
           className="size-full object-contain p-[12%]"
         />

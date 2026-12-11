@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { Modal } from "antd";
 import { Icon } from "@iconify/react";
-import { formatPrice, formatRate } from "@/app/utils/currency";
+import { useTranslations } from "next-intl";
+import { useMoney } from "@/app/hooks/useMoney";
 
 interface PlanDetailsModalProps {
   open: boolean;
@@ -12,6 +13,8 @@ interface PlanDetailsModalProps {
   /** Monthly price, already quoted. */
   price: number;
   perViewRate?: number | string | null;
+  /** The currency `price` and `perViewRate` are in, as the API sent it. */
+  currency?: string;
   features: string[];
   /** The same action the card offers, so deciding here needs no round trip. */
   action?: ReactNode;
@@ -28,16 +31,19 @@ export function PlanDetailsModal({
   name,
   price,
   perViewRate,
+  currency,
   features,
   action,
 }: PlanDetailsModalProps) {
+  const money = useMoney();
+  const t = useTranslations("pricing.details");
   return (
     <Modal open={open} onCancel={onClose} footer={null} centered width={420}>
       <div className="pt-1">
         <h3 className="text-title font-bold text-content">{name}</h3>
         <p className="mt-1 text-sm text-content-muted">
-          {formatPrice(price)}/mo
-          {perViewRate != null && <> · then {formatRate(perViewRate)} per model view</>}
+          {t("pricePerMonth", { price: money.price(price, currency) })}
+          {perViewRate != null && t("thenPerModelView", { rate: money.rate(perViewRate, currency) })}
         </p>
 
         <ul className="mt-5 space-y-2.5">

@@ -1,26 +1,21 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { BusinessVisual, MenuVisual, RoomVisual } from "@/app/app/components/visuals/CardScenes";
 import { SectionHeading, pageContainer } from "../../components/marketing/SectionHeading";
 
 const CASES = [
   {
-    title: "Online stores",
-    text: "Add a “View in AR” link to your product pages, so shoppers check size and fit before they order.",
+    key: "stores",
     Visual: BusinessVisual,
-    alt: "A product page with a View in AR button, and the model stepping out of the page",
   },
   {
-    title: "Restaurants and cafés",
-    text: "Put a QR code on the menu. Guests see the dish on their table, at real size, before they order it.",
+    key: "restaurants",
     Visual: MenuVisual,
-    alt: "A printed menu with a QR code, and the dish it links to rendered above the table",
   },
   {
-    title: "Furniture and showrooms",
-    text: "Let customers place the piece in their own room, so they know it fits the space and suits the style.",
+    key: "furniture",
     Visual: RoomVisual,
-    alt: "An armchair placed at true scale on a living-room rug, its height measured against the room",
   },
 ];
 
@@ -30,23 +25,24 @@ const CASES = [
  * exists shouldn't lead with what doesn't yet.
  */
 export function UseCasesSection() {
+  const t = useTranslations("home.useCases");
   return (
     <section className="bg-surface-card py-20 sm:py-28">
       <div className={pageContainer}>
-        <SectionHeading eyebrow="Who it's for" title="Wherever size and look decide the sale" />
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {CASES.map((c) => (
-            <article key={c.title} className="group overflow-hidden rounded-card border border-surface-line bg-surface-card">
+            <article key={c.key} className="group overflow-hidden rounded-card border border-surface-line bg-surface-card">
               <div className="relative aspect-[2/1] overflow-hidden border-b border-surface-line">
                 <c.Visual
-                  title={c.alt}
+                  title={t(`items.${c.key}.alt`)}
                   className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                 />
               </div>
               <div className="p-6">
-                <h3 className="text-lg font-semibold text-content">{c.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-content-muted">{c.text}</p>
+                <h3 className="text-lg font-semibold text-content">{t(`items.${c.key}.title`)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-content-muted">{t(`items.${c.key}.text`)}</p>
               </div>
             </article>
           ))}

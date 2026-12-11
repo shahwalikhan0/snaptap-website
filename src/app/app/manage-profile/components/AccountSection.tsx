@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Modal } from "antd";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 
 import { Button, Input } from "@/app/app/components/ui";
 import { SettingsCard } from "./SettingsCard";
@@ -14,28 +15,15 @@ interface AccountSectionProps {
   onDelete: (password: string) => Promise<boolean>;
 }
 
-const DEACTIVATE_POINTS: { icon: string; text: ReactNode }[] = [
-  { icon: "solar:eye-closed-linear", text: "Your profile and products are hidden from everyone." },
-  { icon: "solar:card-linear", text: "Your subscription is cancelled and you won't be billed." },
-  {
-    icon: "solar:login-2-linear",
-    text: (
-      <>
-        Sign back in within <strong className="font-semibold text-content">6 months</strong> to
-        reactivate.
-      </>
-    ),
-  },
-  {
-    icon: "solar:trash-bin-minimalistic-linear",
-    text: (
-      <>
-        After 6 months, your account and data are{" "}
-        <strong className="font-semibold text-content">permanently deleted</strong>.
-      </>
-    ),
-  },
+/** Text for each lives in `profile.account.points.<key>`; <b> marks emphasis. */
+const DEACTIVATE_POINTS: { icon: string; key: string }[] = [
+  { icon: "solar:eye-closed-linear", key: "hidden" },
+  { icon: "solar:card-linear", key: "billing" },
+  { icon: "solar:login-2-linear", key: "reactivate" },
+  { icon: "solar:trash-bin-minimalistic-linear", key: "deleted" },
 ];
+
+const strong = (chunks: ReactNode) => <strong className="font-semibold text-content">{chunks}</strong>;
 
 function DangerRow({
   title,
@@ -70,6 +58,7 @@ export function AccountSection({
 }: AccountSectionProps) {
   const [confirm, setConfirm] = useState<"deactivate" | "delete" | null>(null);
   const [password, setPassword] = useState("");
+  const t = useTranslations("profile.account");
 
   const close = () => {
     setConfirm(null);
@@ -79,26 +68,26 @@ export function AccountSection({
   return (
     <>
       <SettingsCard
-        title="Danger zone"
-        description="These change whether your products are visible, or remove your account. Read what each does before you confirm."
+        title={t("title")}
+        description={t("description")}
         tone="danger"
       >
         <div className="divide-y divide-surface-line">
           <DangerRow
-            title="Deactivate account"
-            description="Take a break. Your products are hidden and billing stops; sign back in within 6 months to pick up where you left off."
+            title={t("deactivateTitle")}
+            description={t("deactivateBody")}
             action={
               <Button variant="secondary" size="sm" onClick={() => setConfirm("deactivate")}>
-                Deactivate
+                {t("deactivate")}
               </Button>
             }
           />
           <DangerRow
-            title="Delete account"
-            description="Schedules your account, products and 3D models for permanent deletion in 30 days."
+            title={t("deleteTitle")}
+            description={t("deleteBody")}
             action={
               <Button variant="danger" size="sm" onClick={() => setConfirm("delete")}>
-                Delete account
+                {t("deleteTitle")}
               </Button>
             }
           />
@@ -110,20 +99,20 @@ export function AccountSection({
           <span className="flex size-10 items-center justify-center rounded-full bg-warning-subtle text-warning-text">
             <Icon icon="solar:pause-circle-linear" width={22} />
           </span>
-          <h3 className="mt-4 text-lg font-bold text-content">Deactivate your account?</h3>
+          <h3 className="mt-4 text-lg font-bold text-content">{t("deactivateConfirmTitle")}</h3>
           {/* The text sits in one <span> per row: as direct children of the
               flex <li>, a <strong> would become its own column. */}
           <ul className="mt-3 space-y-2 text-sm text-content-muted">
-            {DEACTIVATE_POINTS.map(({ icon, text }) => (
+            {DEACTIVATE_POINTS.map(({ icon, key }) => (
               <li key={icon} className="flex gap-2">
                 <Icon icon={icon} width={16} className="mt-0.5 shrink-0" />
-                <span>{text}</span>
+                <span>{t.rich(`points.${key}`, { b: strong })}</span>
               </li>
             ))}
           </ul>
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="secondary" size="md" onClick={close}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               size="md"
@@ -132,7 +121,7 @@ export function AccountSection({
                 if (await onDeactivate()) close();
               }}
             >
-              Deactivate account
+              {t("deactivateTitle")}
             </Button>
           </div>
         </div>
@@ -149,16 +138,13 @@ export function AccountSection({
           <span className="flex size-10 items-center justify-center rounded-full bg-danger-subtle text-danger-text">
             <Icon icon="solar:danger-triangle-linear" width={22} />
           </span>
-          <h3 className="mt-4 text-lg font-bold text-content">Delete your account?</h3>
+          <h3 className="mt-4 text-lg font-bold text-content">{t("deleteConfirmTitle")}</h3>
           <p className="mt-2 text-sm leading-relaxed text-content-muted">
-            Your account is scheduled for deletion in{" "}
-            <strong className="font-semibold text-content">30 days</strong>. After that your
-            brand profile, 3D models, subscription and analytics are deleted for good and
-            can&apos;t be recovered.
+            {t.rich("deleteConfirmBody", { b: strong })}
           </p>
           <div className="mt-5">
             <Input
-              label="Enter your password to confirm"
+              label={t("passwordConfirm")}
               type="password"
               autoComplete="current-password"
               value={password}
@@ -168,10 +154,10 @@ export function AccountSection({
           </div>
           <div className="mt-6 flex justify-end gap-2">
             <Button type="button" variant="secondary" size="md" onClick={close}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="submit" variant="danger" size="md" loading={deleting} disabled={!password}>
-              Schedule deletion
+              {t("scheduleDeletion")}
             </Button>
           </div>
         </form>

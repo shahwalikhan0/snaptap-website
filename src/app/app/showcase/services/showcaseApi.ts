@@ -29,5 +29,10 @@ export const fetchShowcasePage = async (
       ...(category && { category }),
     },
   });
-  return res.data;
+  // Every product carries the brand's product currency, so a tile can label
+  // its price without knowing which page it came from.
+  const currency = res.data.currency ?? res.data.brand?.currency;
+  return currency
+    ? { ...res.data, products: res.data.products.map((p) => ({ ...p, currency })) }
+    : res.data;
 };

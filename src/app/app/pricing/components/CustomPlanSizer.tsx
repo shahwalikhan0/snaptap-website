@@ -1,6 +1,7 @@
 "use client";
 
 import { InputNumber, Slider } from "antd";
+import { useTranslations } from "next-intl";
 
 export const CUSTOM_MIN_PRODUCTS = 81;
 const SLIDER_MAX = 500;
@@ -31,12 +32,13 @@ export function CustomPlanSizer({
   onChange,
   min = CUSTOM_MIN_PRODUCTS,
 }: CustomPlanSizerProps) {
+  const t = useTranslations("pricing.sizer");
   const sliderMax = Math.max(SLIDER_MAX, min);
   return (
     <div className="mt-4 rounded-control border border-surface-line bg-surface-inset p-3">
       <div className="flex items-center justify-between gap-3">
         <label htmlFor="custom-plan-size" className="text-sm font-semibold text-content">
-          Products
+          {t("label")}
         </label>
         <InputNumber
           id="custom-plan-size"
@@ -54,7 +56,7 @@ export function CustomPlanSizer({
         value={Math.min(value, sliderMax)}
         onChange={onChange}
         className="!mb-0 !mt-3"
-        aria-label="Number of products"
+        aria-label={t("aria")}
       />
     </div>
   );

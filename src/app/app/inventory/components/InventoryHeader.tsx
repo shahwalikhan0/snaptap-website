@@ -2,6 +2,8 @@
 
 import { Dropdown } from "antd";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 
 import type { AdminDataType } from "@/app/app/types/admin-data";
 import {
@@ -27,15 +29,11 @@ interface InventoryHeaderProps {
   Admin: AdminDataType | null;
 }
 
-const STATUS_TABS: SegmentedItem<StatusFilter>[] = [
-  { id: "all", label: "All" },
-  { id: "active", label: "Live" },
-  { id: "inactive", label: "Inactive" },
-];
+const STATUS_TABS: StatusFilter[] = ["all", "active", "inactive"];
 
-const VIEW_ITEMS: SegmentedItem<ViewMode>[] = [
-  { id: "grid", icon: "solar:widget-4-linear", ariaLabel: "Grid view" },
-  { id: "list", icon: "solar:list-linear", ariaLabel: "List view" },
+const VIEW_ITEMS: { id: ViewMode; icon: string }[] = [
+  { id: "grid", icon: "solar:widget-4-linear" },
+  { id: "list", icon: "solar:list-linear" },
 ];
 
 /**
@@ -59,18 +57,28 @@ export function InventoryHeader({
   // Counts live on the tabs rather than in a separate stat strip — three
   // numbers do not earn three cards, and on the tab they label the thing
   // they count.
-  const tabs = STATUS_TABS.map((tab) => ({ ...tab, count: counts?.[tab.id] }));
+  const t = useTranslations("inventory");
+  const fmt = useFormat();
+  const tabs: SegmentedItem<StatusFilter>[] = STATUS_TABS.map((id) => ({
+    id,
+    label: t(`tabs.${id}`),
+    count: counts?.[id],
+  }));
+  const viewItems: SegmentedItem<ViewMode>[] = VIEW_ITEMS.map((v) => ({
+    ...v,
+    ariaLabel: t(`header.view_${v.id}`),
+  }));
   const total = counts?.all;
-  const sortLabel = SORT_OPTIONS.find((o) => o.key === sort)?.label ?? "Sort";
+  const sortLabel = t(`sort.${sort}`);
 
   return (
     <div className="mb-6">
       <PageHeader
-        title="Inventory"
+        title={t("title")}
         subtitle={
           total === undefined
-            ? "Your catalog"
-            : `${total} product${total === 1 ? "" : "s"} in your catalog`
+            ? t("header.catalog")
+            : t("header.catalogCount", { count: total, n: fmt.number(total) })
         }
         actions={
           // Stays an <a> with target="_blank": it leaves the app for a public
@@ -82,8 +90,8 @@ export function InventoryHeader({
             className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-surface-line-strong bg-surface-card px-4 text-sm font-semibold text-content transition-colors hover:bg-surface-card-hover sm:w-auto"
           >
             <Icon icon="solar:eye-linear" width={18} />
-            View public showcase
-            <Icon icon="mdi:open-in-new" width={14} className="opacity-50" />
+            {t("header.viewShowcase")}
+            <Icon icon="mdi:open-in-new" width={14} className="opacity-50 rtl:-scale-x-100" />
           </a>
         }
       />
@@ -93,7 +101,7 @@ export function InventoryHeader({
           items={tabs}
           value={statusFilter}
           onChange={setStatusFilter}
-          ariaLabel="Filter products by status"
+          ariaLabel={t("header.filterStatus")}
           className="self-start"
         />
 
@@ -101,17 +109,17 @@ export function InventoryHeader({
           <div className="min-w-0 flex-1 lg:w-72 lg:flex-none">
             <Input
               type="search"
-              aria-label="Search products"
+              aria-label={t("header.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name or category"
+              placeholder={t("header.searchPlaceholder")}
               leading={<Icon icon="solar:magnifer-linear" width={17} />}
               trailing={
                 search ? (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    aria-label="Clear search"
+                    aria-label={t("header.clearSearch")}
                     className="pointer-events-auto flex size-6 items-center justify-center rounded-full transition-colors hover:bg-surface-card-hover hover:text-content"
                   >
                     <Icon icon="lucide:x" width={14} />
@@ -130,14 +138,18 @@ export function InventoryHeader({
               selectable: true,
               selectedKeys: [sort],
               items: [
-                { type: "group", label: "Sort by", children: SORT_OPTIONS.map((o) => ({ key: o.key, label: o.label })) },
+                {
+                  type: "group",
+                  label: t("header.sortBy"),
+                  children: SORT_OPTIONS.map((key) => ({ key, label: t(`sort.${key}`) })),
+                },
               ],
               onClick: ({ key }) => setSort(key as SortKey),
             }}
           >
             <button
               type="button"
-              aria-label={`Sort: ${sortLabel}`}
+              aria-label={t("header.sortAria", { sort: sortLabel })}
               className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-surface-line-strong bg-surface-card px-3 text-sm font-medium text-content transition-colors hover:bg-surface-card-hover [&.ant-dropdown-open]:bg-surface-card-hover sm:px-4"
             >
               <Icon icon="solar:sort-vertical-linear" width={17} className="text-content-muted" />
@@ -146,11 +158,11 @@ export function InventoryHeader({
           </Dropdown>
 
           <SegmentedControl
-            items={VIEW_ITEMS}
+            items={viewItems}
             value={view}
             onChange={setView}
             kind="options"
-            ariaLabel="Layout"
+            ariaLabel={t("header.layout")}
             className="shrink-0"
           />
         </div>

@@ -2,6 +2,11 @@ export interface Product {
   id: number;
   name: string;
   price: number | string | null;
+  /**
+   * The brand's product currency (brand_detail.product_currency), attached
+   * from the list/detail response. Prices are never converted.
+   */
+  currency?: string;
   description: string | null;
   category: string;
   brand_id: number;

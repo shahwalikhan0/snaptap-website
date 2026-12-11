@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Drawer, Switch } from "antd";
 import { Icon } from "@iconify/react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button, Input, Select, Textarea } from "@/app/app/components/ui";
 import { cn } from "@/app/utils/cn";
-import { CURRENCY_CODE } from "@/app/utils/currency";
+import { BASE_CURRENCY } from "@/app/utils/currency";
 import { CATEGORIES } from "@/app/constants/categories";
 import type { Product } from "../../types";
 
@@ -59,6 +60,9 @@ export function EditProductDrawer({
 }: EditProductDrawerProps) {
   const [draft, setDraft] = useState<ProductDraft>(() => fromProduct(product));
   const [submitted, setSubmitted] = useState(false);
+  const t = useTranslations("inventory.edit");
+  // The sheet comes in from the reading-end edge: the left in Arabic.
+  const placement = useLocale() === "ar" ? "left" : "right";
 
   useEffect(() => {
     if (open) {
@@ -71,12 +75,12 @@ export function EditProductDrawer({
     setDraft((d) => ({ ...d, [key]: value }));
 
   const errors = {
-    name: draft.name.trim() ? undefined : "Give the product a name.",
+    name: draft.name.trim() ? undefined : t("errors.name"),
     price:
       draft.price.trim() !== "" && Number(draft.price) >= 0 && Number.isFinite(Number(draft.price))
         ? undefined
-        : "Enter a price of 0 or more.",
-    category: draft.category ? undefined : "Pick a category.",
+        : t("errors.price"),
+    category: draft.category ? undefined : t("errors.category"),
   };
   const valid = !errors.name && !errors.price && !errors.category;
 
@@ -97,11 +101,11 @@ export function EditProductDrawer({
       open={open}
       onClose={onClose}
       width="min(520px, 100vw)"
-      placement="right"
+      placement={placement}
       destroyOnHidden
       title={
         <div>
-          <p className="text-base font-bold text-content">Edit product</p>
+          <p className="text-base font-bold text-content">{t("title")}</p>
           <p className="truncate text-xs font-normal text-content-subtle">{product.name}</p>
         </div>
       }
@@ -109,14 +113,14 @@ export function EditProductDrawer({
       footer={
         <div className="flex items-center justify-between gap-3 py-1">
           <p className="text-xs text-content-subtle">
-            {dirty ? "Unsaved changes" : "No changes yet"}
+            {dirty ? t("unsaved") : t("noChanges")}
           </p>
           <div className="flex gap-2">
             <Button variant="secondary" size="md" onClick={onClose}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button size="md" loading={saving} disabled={!dirty} onClick={submit}>
-              Save changes
+              {t("save")}
             </Button>
           </div>
         </div>
@@ -129,7 +133,7 @@ export function EditProductDrawer({
         }}
         className="divide-y divide-surface-line"
       >
-        <FormSection title="Media" description="The image shoppers see in your showcase.">
+        <FormSection title={t("media")} description={t("mediaHint")}>
           <ImagePicker
             currentUrl={product.image_url}
             file={draft.image}
@@ -137,10 +141,10 @@ export function EditProductDrawer({
           />
         </FormSection>
 
-        <FormSection title="Details">
+        <FormSection title={t("details")}>
           <div className="space-y-4">
             <Input
-              label="Name"
+              label={t("name")}
               required
               value={draft.name}
               onChange={(e) => set("name", e.target.value)}
@@ -149,7 +153,7 @@ export function EditProductDrawer({
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
-                label="Price"
+                label={t("price")}
                 required
                 type="number"
                 inputMode="decimal"
@@ -157,40 +161,38 @@ export function EditProductDrawer({
                 step="0.01"
                 value={draft.price}
                 onChange={(e) => set("price", e.target.value)}
-                trailing={<span className="text-xs font-semibold">{CURRENCY_CODE}</span>}
+                trailing={<span className="text-xs font-semibold">{product.currency ?? BASE_CURRENCY}</span>}
                 error={submitted ? errors.price : undefined}
               />
               <Select
-                label="Category"
+                label={t("category")}
                 required
                 options={CATEGORY_OPTIONS}
-                placeholder="Select a category"
+                placeholder={t("categoryPlaceholder")}
                 value={draft.category}
                 onChange={(e) => set("category", e.target.value)}
                 error={submitted ? errors.category : undefined}
               />
             </div>
             <Textarea
-              label="Description"
+              label={t("description")}
               rows={5}
               value={draft.description}
               onChange={(e) => set("description", e.target.value)}
-              hint="Size, materials, anything a shopper would ask."
+              hint={t("descriptionHint")}
               maxLength={2000}
             />
           </div>
         </FormSection>
 
-        <FormSection title="Visibility">
+        <FormSection title={t("visibility")}>
           <label className="flex cursor-pointer items-center justify-between gap-4 rounded-control border border-surface-line bg-surface-inset p-4">
             <span>
               <span className="block text-sm font-semibold text-content">
-                {draft.is_active ? "Live" : "Hidden"}
+                {draft.is_active ? t("live") : t("hidden")}
               </span>
               <span className="block text-xs text-content-muted">
-                {draft.is_active
-                  ? "Shown in your showcase and opens from its QR code."
-                  : "Hidden from your showcase; its QR code won't open it."}
+                {draft.is_active ? t("liveHint") : t("hiddenHint")}
               </span>
             </span>
             <Switch checked={draft.is_active} onChange={(v) => set("is_active", v)} />
@@ -236,6 +238,7 @@ function ImagePicker({
   onChange: (file: File | null) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("inventory.edit");
   const [dragging, setDragging] = useState(false);
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => {
@@ -257,7 +260,7 @@ function ImagePicker({
   return (
     <div>
       <div
-        aria-label="Product image"
+        aria-label={t("imageLabel")}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -275,12 +278,12 @@ function ImagePicker({
         ) : (
           <div className="flex flex-col items-center gap-1 text-content-subtle">
             <Icon icon="solar:gallery-add-linear" width={32} />
-            <span className="text-sm">Drop an image here</span>
+            <span className="text-sm">{t("dropHere")}</span>
           </div>
         )}
         {file && (
-          <span className="absolute left-3 top-3 rounded-full bg-surface-card/95 px-2.5 py-1 text-xs font-semibold text-brand-text shadow-card">
-            New image
+          <span className="absolute start-3 top-3 rounded-full bg-surface-card/95 px-2.5 py-1 text-xs font-semibold text-brand-text shadow-card">
+            {t("newImage")}
           </span>
         )}
       </div>
@@ -288,14 +291,14 @@ function ImagePicker({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" variant="secondary" onClick={() => inputRef.current?.click()}>
           <Icon icon="solar:upload-minimalistic-linear" width={15} />
-          {shown ? "Replace image" : "Upload image"}
+          {shown ? t("replaceImage") : t("uploadImage")}
         </Button>
         {file && (
           <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>
-            Keep current
+            {t("keepCurrent")}
           </Button>
         )}
-        <span className="text-xs text-content-subtle">PNG or JPG, or drag one onto the box.</span>
+        <span className="text-xs text-content-subtle">{t("fileHint")}</span>
       </div>
 
       <input

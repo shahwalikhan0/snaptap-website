@@ -156,27 +156,27 @@ export default function TermsOfService() {
                             </p>
                             <ul className="space-y-3 text-content-muted">
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Upload content that is unlawful, infringing, harmful, obscene, or violates any third-party rights, including our intellectual property rights or those of others.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Harass, abuse, insult, harm, defame, slander, disparage, intimidate, or discriminate on the basis of gender, sexual orientation, religion, ethnicity, race, age, national origin, or disability.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Submit false or misleading information, including false registration or payment details.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Upload or transmit viruses or any other malicious code that may affect the functionality of the Service, or interfere with or circumvent its security features.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Collect or track the personal information of others, or spam, phish, pharm, pretext, spider, crawl or scrape our Services.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>Attempt to reverse-engineer, decompile, or gain unauthorized access to any part of the platform, or interfere with its security, integrity or performance.</span>
                                 </li>
                             </ul>

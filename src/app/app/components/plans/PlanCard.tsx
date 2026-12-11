@@ -2,9 +2,11 @@
 
 import type { ReactNode } from "react";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 import { tileClasses } from "@/app/app/components/ui";
 import { cn } from "@/app/utils/cn";
-import { formatCurrency, formatPrice, formatRate } from "@/app/utils/currency";
+import { useMoney } from "@/app/hooks/useMoney";
 import { planProductLimit, type PlanType } from "@/app/app/types/plan";
 
 export type PlanInterval = "monthly" | "annual";
@@ -64,6 +66,10 @@ export function PlanCard({
   footer,
   className,
 }: PlanCardProps) {
+  const money = useMoney();
+  const fmt = useFormat();
+  const t = useTranslations("pricing.card");
+  const cur = plan.currency;
   const selectable = typeof onSelect === "function";
   const price =
     priceOverride ??
@@ -84,25 +90,30 @@ export function PlanCard({
 
       {compareAt !== undefined && compareAt > price && (
         <span className="mt-2 text-sm text-content-subtle line-through">
-          {formatPrice(compareAt)}
+          {money.price(compareAt, cur)}
         </span>
       )}
       <div className={cn("text-2xl font-bold text-content", compareAt === undefined && "mt-2")}>
-        {formatCurrency(price)}
+        {money.currency(price, cur)}
         <span className="text-sm font-normal text-content-muted">
-          /{interval === "annual" ? "yr" : "mo"}
+          {interval === "annual" ? t("perYear") : t("perMonth")}
         </span>
       </div>
 
       <ul className="mt-3 space-y-1 text-sm text-content-muted">
-        {products !== undefined && <li>Up to {products} products</li>}
+        {products !== undefined && <li>{t("upToProducts", { n: products, count: fmt.number(products) })}</li>}
         {typeof plan.included_views === "number" && (
-          <li>{plan.included_views.toLocaleString()} views included / month</li>
+          <li>
+            {t("viewsIncluded", {
+              n: plan.included_views,
+              count: fmt.number(plan.included_views),
+            })}
+          </li>
         )}
         {perView !== null && (
-          // formatRate, not formatCurrency: rates are sub-cent, and rounding
+          // money.rate, not money.currency: rates are sub-cent, and rounding
           // $0.015 to "$0.02" misquotes the price by a third.
-          <li className="text-content-subtle">then {formatRate(perView)} per view</li>
+          <li className="text-content-subtle">{t("thenPerView", { rate: money.rate(perView, cur) })}</li>
         )}
       </ul>
 
@@ -114,8 +125,8 @@ export function PlanCard({
           onClick={onShowDetails}
           className="mt-3 inline-flex items-center gap-1 self-start text-sm font-semibold text-brand-text hover:underline"
         >
-          See everything included
-          <Icon icon="solar:alt-arrow-right-linear" width={15} />
+          {t("seeEverything")}
+          <Icon className="rtl:-scale-x-100" icon="solar:alt-arrow-right-linear" width={15} />
         </button>
       )}
 

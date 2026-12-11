@@ -13,7 +13,10 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { fetchInvoices, InvoiceRecord } from "./services/paymentApi";
 import { PaymentMethodCard } from "./components/PaymentMethodCard";
-import { CURRENCY_CODE, formatCurrency } from "@/app/utils/currency";
+import { BASE_CURRENCY, formatCurrency } from "@/app/utils/currency";
+import { useMoney } from "@/app/hooks/useMoney";
+import { useFormat } from "@/app/hooks/useFormat";
+import { useTranslations } from "next-intl";
 
 interface BillingEstimate {
   month: string;
@@ -21,9 +24,12 @@ interface BillingEstimate {
   hits_amount: number;
   subscribed_package_amount: number;
   total_amount: number;
+  /** The brand's current billing currency. */
+  currency?: string;
   is_estimate?: boolean;
 }
 
+/** English labels for the PDF (jsPDF has no Arabic glyphs); the screen reads `billing.history.status`. */
 const STATUS_TAG: Record<
   InvoiceRecord["status"],
   { color: string; label: string; hint: string }
@@ -45,6 +51,9 @@ const STATUS_TAG: Record<
 
 export default function BillingHistory() {
   const { Brand } = useAdmin();
+  const money = useMoney();
+  const fmt = useFormat();
+  const t = useTranslations("billing.history");
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [currentUsage, setCurrentUsage] = useState<BillingEstimate | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,12 +71,13 @@ export default function BillingHistory() {
         setCurrentUsage(currentRes.data || null);
       } catch (error) {
         console.error("Error fetching billing data:", error);
-        toast.error("Failed to load billing history.");
+        toast.error(t("loadFailed"));
       } finally {
         setLoading(false);
       }
     };
     load(Brand.brand_id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t is stable per language
   }, [Brand?.brand_id]);
 
   const generateInvoicePDF = (record: InvoiceRecord) => {
@@ -100,23 +110,25 @@ export default function BillingHistory() {
     if (record.paid_at) {
       doc.text(`Paid: ${dayjs(record.paid_at).format("MMM D, YYYY")}`, 120, 70);
     }
-    // SnapTap bills in USD worldwide. Say so on the document: formatCurrency
-    // renders a bare "$", which an international brand can reasonably read as
-    // their own local dollar. Safepay's merchant website checklist also
-    // requires the currency to be indicated clearly.
-    doc.text(`Currency: ${CURRENCY_CODE}`, 120, record.paid_at ? 76 : 70);
+    // Each invoice is in ONE currency — the one it was charged in — and the
+    // document says which: "$" alone could be read as any dollar, and
+    // Safepay's merchant checklist requires the currency to be stated.
+    // Formatted in en-US on purpose: jsPDF's built-in fonts have no Arabic
+    // glyphs, so the PDF stays English whatever the site language.
+    const cur = record.currency ?? BASE_CURRENCY;
+    doc.text(`Currency: ${cur}`, 120, record.paid_at ? 76 : 70);
 
     autoTable(doc, {
       startY: 85,
-      head: [["Description", `Amount (${CURRENCY_CODE})`]],
+      head: [["Description", `Amount (${cur})`]],
       body: [
-        ["Base Plan Subscription", formatCurrency(record.base_amount)],
+        ["Base Plan Subscription", formatCurrency(record.base_amount, cur)],
         [
-          `Generated Model Views (${Number(record.total_views).toLocaleString()})`,
-          formatCurrency(record.usage_amount),
+          `Generated Model Views (${Number(record.total_views).toLocaleString("en-US")})`,
+          formatCurrency(record.usage_amount, cur),
         ],
       ],
-      foot: [["Total", formatCurrency(record.total_amount)]],
+      foot: [["Total", formatCurrency(record.total_amount, cur)]],
       theme: "grid",
       headStyles: { fillColor: [0, 124, 174] },
       footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0] },
@@ -142,7 +154,7 @@ export default function BillingHistory() {
 
   const columns = [
     {
-      title: "Period",
+      title: t("col.period"),
       dataIndex: "period_start",
       key: "period_start",
       render: (_: string, record: InvoiceRecord) => {
@@ -155,87 +167,90 @@ export default function BillingHistory() {
           <div>
             <span className="font-semibold">
               {end
-                ? `${dayjs(start).format("MMM D")} – ${dayjs(end).format("MMM D, YYYY")}`
-                : dayjs(start).format("MMMM YYYY")}
+                ? `${fmt.dayMonth(start)} – ${fmt.date(end)}`
+                : fmt.monthYear(start)}
             </span>
             {record.kind === "upgrade_proration" && (
-              <div className="text-xs text-content-subtle">Plan upgrade</div>
+              <div className="text-xs text-content-subtle">{t("planUpgrade")}</div>
             )}
             {record.kind === "usage" && (
-              <div className="text-xs text-content-subtle">Usage only</div>
+              <div className="text-xs text-content-subtle">{t("usageOnly")}</div>
             )}
           </div>
         );
       },
     },
     {
-      title: "Views",
+      title: t("col.views"),
       dataIndex: "total_views",
       key: "total_views",
       render: (views: number, record: InvoiceRecord) => (
         <div>
-          <span>{Number(views).toLocaleString()}</span>
+          <span>{fmt.number(views)}</span>
           {typeof record.included_views === "number" && record.included_views > 0 && (
             <div className="text-xs text-content-subtle">
               {Number(record.billable_views ?? 0) > 0
-                ? `${Number(record.billable_views).toLocaleString()} billed`
-                : "within allowance"}
+                ? t("billed", { n: fmt.number(record.billable_views) })
+                : t("withinAllowance")}
             </div>
           )}
         </div>
       ),
     },
     {
-      title: `Base Plan (${CURRENCY_CODE})`,
+      // No currency in the headers: invoices before and after a country
+      // change are in different currencies, so each row formats with its own.
+      title: t("col.base"),
       dataIndex: "base_amount",
       key: "base_amount",
-      render: (amount: string) => formatCurrency(amount),
+      render: (amount: string, record: InvoiceRecord) => money.currency(amount, record.currency),
     },
     {
-      title: `Usage (${CURRENCY_CODE})`,
+      title: t("col.usage"),
       dataIndex: "usage_amount",
       key: "usage_amount",
-      render: (amount: string) => formatCurrency(amount),
+      render: (amount: string, record: InvoiceRecord) => money.currency(amount, record.currency),
     },
     {
-      title: `Total (${CURRENCY_CODE})`,
+      title: t("col.total"),
       dataIndex: "total_amount",
       key: "total_amount",
-      render: (amount: string) => (
+      render: (amount: string, record: InvoiceRecord) => (
         <span className="font-semibold text-content">
-          {formatCurrency(amount)}
+          {money.currency(amount, record.currency)}
         </span>
       ),
     },
     {
-      title: "Status",
+      title: t("col.status"),
       key: "status",
       render: (_: unknown, record: InvoiceRecord) => {
-        const tag = STATUS_TAG[record.status] || STATUS_TAG.pending;
+        const status = STATUS_TAG[record.status] ? record.status : "pending";
+        const tag = STATUS_TAG[status];
         return (
-          <Tooltip title={tag.hint}>
+          <Tooltip title={t(`status.${status}.hint`)}>
             <Tag
               color={tag.color}
               className="rounded-full px-3 m-0 border-none font-bold"
             >
-              {tag.label}
+              {t(`status.${status}.label`)}
             </Tag>
           </Tooltip>
         );
       },
     },
     {
-      title: "Paid On",
+      title: t("col.paidOn"),
       dataIndex: "paid_at",
       key: "paid_at",
       render: (date: string | null) => (
         <span className="whitespace-nowrap">
-          {date ? dayjs(date).format("MMM D, YYYY") : "—"}
+          {date ? fmt.date(date) : "—"}
         </span>
       ),
     },
     {
-      title: "Action",
+      title: t("col.action"),
       key: "action",
       render: (_: unknown, record: InvoiceRecord) => (
         <Button
@@ -257,15 +272,12 @@ export default function BillingHistory() {
     <div className="space-y-6">
       <div>
         <h2 className="text-title font-semibold text-content">
-          Billing &amp; Payments
+          {t("title")}
         </h2>
         <p className="mt-1 text-sm text-content-muted">
-          Invoices are charged automatically to your saved card each time your
-          plan renews
           {Brand.period_end
-            ? ` — next on ${dayjs(Brand.period_end).format("MMM D, YYYY")}`
-            : ""}
-          .
+            ? t("subtitleNext", { date: fmt.date(Brand.period_end) })
+            : t("subtitle")}
         </p>
       </div>
 
@@ -280,26 +292,25 @@ export default function BillingHistory() {
                 className="text-brand-text"
                 width={20}
               />
-              <h3 className="font-semibold text-content">Current month estimate</h3>
+              <h3 className="font-semibold text-content">{t("estimateTitle")}</h3>
             </div>
             <p className="text-sm text-content-muted">
-              Usage tracked for {dayjs(currentUsage.month).format("MMMM YYYY")} —
-              views over your allowance are billed when your plan renews
+              {t("estimateBody", { month: fmt.monthYear(currentUsage.month) })}
             </p>
           </div>
           <div className="flex gap-8">
             <div>
-              <p className="text-sm text-content-muted mb-1">Total views</p>
+              <p className="text-sm text-content-muted mb-1">{t("totalViews")}</p>
               <p className="text-2xl font-bold text-content tabular-nums">
-                {currentUsage.total_views.toLocaleString()}
+                {fmt.number(currentUsage.total_views)}
               </p>
             </div>
             <div>
               <p className="text-sm text-content-muted mb-1">
-                Estimated amount ({CURRENCY_CODE})
+                {t("estimatedAmount")}
               </p>
               <p className="text-2xl font-bold text-brand-text tabular-nums">
-                {formatCurrency(currentUsage.total_amount)}
+                {money.currency(currentUsage.total_amount, currentUsage.currency)}
               </p>
             </div>
           </div>

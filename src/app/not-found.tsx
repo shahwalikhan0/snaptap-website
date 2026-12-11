@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { ButtonLink } from "./app/components/ui";
 
 export const metadata: Metadata = {
@@ -9,11 +10,11 @@ export const metadata: Metadata = {
 };
 
 const PLACES = [
-  { label: "How SnapTap works", href: "/app/product" },
-  { label: "Pricing", href: "/app/pricing" },
-  { label: "Docs", href: "/app/docs" },
-  { label: "Contact", href: "/navigations/contact" },
-];
+  { key: "howItWorks", href: "/app/product" },
+  { key: "pricing", href: "/app/pricing" },
+  { key: "docs", href: "/app/docs" },
+  { key: "contact", href: "/navigations/contact" },
+] as const;
 
 /**
  * Every unknown URL. Without this file Next served its default: "404 | This
@@ -22,7 +23,8 @@ const PLACES = [
  * most likely looking for (the usual 404 advice: a clear message, the site's
  * identity, and somewhere to go).
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("nav.notFound");
   return (
     <div className="flex min-h-dvh flex-col bg-surface-card">
       <header className="flex h-16 items-center px-5 sm:px-10">
@@ -39,19 +41,19 @@ export default function NotFound() {
         <div className="w-full max-w-md text-center">
           <p className="text-sm font-semibold text-brand-text">404</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-content sm:text-4xl">
-            We couldn&apos;t find that page.
+            {t("title")}
           </h1>
           <p className="mt-4 text-content-muted">
-            The link may be mistyped, or the page may have moved.
+            {t("body")}
           </p>
           <div className="mt-8 flex justify-center">
-            <ButtonLink href="/">Go to the home page</ButtonLink>
+            <ButtonLink href="/">{t("home")}</ButtonLink>
           </div>
           <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-surface-line pt-6 text-sm">
             {PLACES.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className="font-medium text-content-muted hover:text-content">
-                  {p.label}
+                  {t(`places.${p.key}`)}
                 </Link>
               </li>
             ))}

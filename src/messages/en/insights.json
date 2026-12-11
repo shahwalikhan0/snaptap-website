@@ -1,0 +1,70 @@
+{
+  "title": "Insights",
+  "subtitle": "How your products are doing in AR.",
+  "loadFailedToast": "Couldn't load your analytics. Try again.",
+  "loadFailed": "Your analytics couldn't be loaded.",
+  "tryAgain": "Try again",
+  "dateRange": "Date range",
+  "range": {
+    "7d": { "short": "7D", "long": "last 7 days", "vsPrevious": "vs previous 7 days" },
+    "30d": { "short": "30D", "long": "last 30 days", "vsPrevious": "vs previous 30 days" },
+    "90d": { "short": "90D", "long": "last 90 days", "vsPrevious": "vs previous 90 days" },
+    "12m": { "short": "12M", "long": "last 12 months", "vsPrevious": "vs previous 12 months" }
+  },
+  "delta": {
+    "new": "New",
+    "flat": "No change"
+  },
+  "kpi": {
+    "arViews": "AR views",
+    "productsViewed": "Products viewed",
+    "ofLive": "of {count} live",
+    "viewsPerProduct": "Views per product",
+    "amongViewed": "among products viewed",
+    "liveProducts": "Live products",
+    "inactiveTotal": "{inactive} inactive · {total} total"
+  },
+  "chart": {
+    "views": "Views",
+    "previous": "Previous",
+    "subtitle": "Every time a customer opened one of your products in AR, {range}.",
+    "thisPeriod": "This period",
+    "previousPeriod": "Previous period",
+    "emptyTitle": "No AR views yet",
+    "emptyBody": "Views appear here when customers scan your QR codes or open an AR link."
+  },
+  "top": {
+    "title": "Top products",
+    "subtitle": "By AR views, {range}.",
+    "allProducts": "All products",
+    "emptyTitle": "Nothing to rank yet",
+    "emptyBody": "Once your products are viewed in AR, the most popular ones show up here.",
+    "inactive": "Inactive"
+  },
+  "plan": {
+    "title": "Plan & usage",
+    "loadFailed": "Your plan details couldn't be loaded.",
+    "openBilling": "Open Billing & Plan",
+    "noPlan": "No plan",
+    "trialDaysLeft": "{count, plural, one {{n} day left in your trial} other {{n} days left in your trial}}",
+    "viewsThisMonth": "AR views this month",
+    "overIncluded": "{n} over the included views · {amount} so far",
+    "included": "Included in your plan.",
+    "products": "Products",
+    "ends": "Ends {date}",
+    "wontRenew": "Won't renew",
+    "nextCharge": "Next charge {date}",
+    "trialEnds": "Trial ends {date}",
+    "billingLink": "Billing & Plan",
+    "status": {
+      "trial": "Free trial",
+      "trialing": "Free trial",
+      "trial_expired": "Trial ended",
+      "active": "Active",
+      "past_due": "Payment due",
+      "delinquent": "Suspended",
+      "no_payment_method": "No payment method",
+      "pending_activation": "Pending"
+    }
+  }
+}

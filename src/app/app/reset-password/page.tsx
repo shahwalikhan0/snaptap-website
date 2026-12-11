@@ -4,6 +4,7 @@ import React, { Suspense, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import { Form, Input } from "antd";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "@/app/utils/toast";
 import {
   verifyOtp,
@@ -33,6 +34,8 @@ const VerifyOtpStep = ({
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const router = useRouter();
   const { secondsLeft, isCoolingDown, start } = useResendCooldown();
+  const t = useTranslations("auth");
+  const en = useLocale() === "en";
 
   const handleOtpChange = (index: number, value: string) => {
     const digits = value.replace(/\D/g, "");
@@ -81,26 +84,26 @@ const VerifyOtpStep = ({
   const handleVerify = async () => {
     const otpValue = otp.join("");
     if (otpValue.length !== 6) {
-      toast.error("Please enter the full 6-digit code.");
+      toast.error(t("reset.fullCode"));
       return;
     }
 
     setLoading(true);
     try {
       await verifyOtp(email, otpValue);
-      toast.success("Code verified! Now set your new password.");
+      toast.success(t("reset.verified"));
       onVerified();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK") {
-          toast.error("Server unreachable. Check your connection.");
+          toast.error(t("errors.serverUnreachable"));
         } else if (err.response?.data?.error) {
           toast.error(err.response.data.error);
         } else {
-          toast.error("Verification failed. Please try again.");
+          toast.error(t("reset.verifyFailed"));
         }
       } else {
-        toast.error("Verification failed. Please try again.");
+        toast.error(t("reset.verifyFailed"));
       }
     } finally {
       setLoading(false);
@@ -116,7 +119,7 @@ const VerifyOtpStep = ({
     if (resending || isCoolingDown) return;
 
     if (!email) {
-      toast.error("We don't know which email to send to. Please start over.");
+      toast.error(t("reset.noEmail"));
       return;
     }
 
@@ -127,26 +130,20 @@ const VerifyOtpStep = ({
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
       start();
-      toast.success("A new code is on its way.");
+      toast.success(t("reset.codeOnItsWay"));
     } catch (err: unknown) {
       const cooldown = readCooldown(err);
       if (cooldown.isCooldown) {
         start(cooldown.retryAfterSeconds ?? undefined);
-        toast.info(
-          cooldown.message ||
-            "A code was sent very recently. Check your inbox and spam folder.",
-        );
+        toast.info((en && cooldown.message) || t("reset.codeRecent"));
       } else if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK") {
-          toast.error("Server unreachable. Check your connection.");
+          toast.error(t("errors.serverUnreachable"));
         } else {
-          toast.error(
-            err.response?.data?.error ||
-              "Could not resend the code. Please try again.",
-          );
+          toast.error(err.response?.data?.error || t("errors.resendCodeFailed"));
         }
       } else {
-        toast.error("Could not resend the code. Please try again.");
+        toast.error(t("errors.resendCodeFailed"));
       }
     } finally {
       setResending(false);
@@ -155,21 +152,21 @@ const VerifyOtpStep = ({
 
   return (
     <>
-      <p className="mb-2 text-sm font-medium text-content-subtle">Step 1 of 2</p>
-      <AuthHeading title="Check your email">
-        {email ? (
-          <>
-            Enter the 6-digit code we sent to{" "}
-            <span className="font-medium text-content">{email}</span>.
-          </>
-        ) : (
-          "Enter the 6-digit code we emailed you."
-        )}
+      <p className="mb-2 text-sm font-medium text-content-subtle">{t("reset.step1")}</p>
+      <AuthHeading title={t("reset.checkEmail")}>
+        {email
+          ? t.rich("reset.enterCodeSentTo", {
+              email,
+              strong: (chunks) => <span className="font-medium text-content">{chunks}</span>,
+            })
+          : t("reset.enterCode")}
       </AuthHeading>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-content">Reset code</legend>
-        <div className="flex justify-between gap-2" onPaste={handleOtpPaste}>
+        <legend className="mb-2 text-sm font-medium text-content">{t("reset.codeLegend")}</legend>
+        {/* Codes read left to right in every language, so digit 1 stays on
+            the left in Arabic too. */}
+        <div dir="ltr" className="flex justify-between gap-2" onPaste={handleOtpPaste}>
           {otp.map((digit, index) => (
             <input
               key={index}
@@ -179,7 +176,7 @@ const VerifyOtpStep = ({
               type="text"
               inputMode="numeric"
               autoComplete={index === 0 ? "one-time-code" : "off"}
-              aria-label={`Digit ${index + 1} of 6`}
+              aria-label={t("reset.digitAria", { n: index + 1 })}
               autoFocus={index === 0}
               maxLength={index === 0 ? 6 : 1}
               value={digit}
@@ -190,16 +187,16 @@ const VerifyOtpStep = ({
             />
           ))}
         </div>
-        <p className="mt-2 text-xs text-content-subtle">The code expires in 15 minutes.</p>
+        <p className="mt-2 text-xs text-content-subtle">{t("reset.expires")}</p>
       </fieldset>
 
       <Button type="button" fullWidth loading={loading} onClick={handleVerify} className="mt-6">
-        Verify code
+        {t("reset.verify")}
       </Button>
 
       <div className="mt-6 space-y-2 text-sm text-content-muted">
         <p>
-          Didn&apos;t get it?{" "}
+          {t("reset.didntGet")}{" "}
           <button
             type="button"
             onClick={handleResend}
@@ -207,20 +204,20 @@ const VerifyOtpStep = ({
             className="font-medium text-brand-text hover:underline underline-offset-4 disabled:cursor-not-allowed disabled:text-content-subtle disabled:no-underline"
           >
             {isCoolingDown
-              ? `Resend in ${secondsLeft}s`
+              ? t("reset.resendIn", { seconds: secondsLeft })
               : resending
-                ? "Sending…"
-                : "Resend code"}
+                ? t("reset.sending")
+                : t("reset.resendCode")}
           </button>
         </p>
         <p>
-          Wrong address?{" "}
+          {t("reset.wrongAddress")}{" "}
           <button
             type="button"
             onClick={() => router.push("/app/forgot-password")}
             className="font-medium text-brand-text hover:underline underline-offset-4"
           >
-            Use a different email
+            {t("reset.differentEmail")}
           </button>
         </p>
       </div>
@@ -233,6 +230,7 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const router = useRouter();
+  const t = useTranslations("auth");
 
   const handleSubmit = async () => {
     try {
@@ -241,21 +239,21 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
 
       await resetPassword(email, otp.join(""), values.newPassword);
 
-      toast.success("Password reset successful! Redirecting to login...", {
+      toast.success(t("reset.success"), {
         autoClose: 3000,
       });
       setTimeout(() => router.push("/app/login"), 2500);
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         if (err.code === "ERR_NETWORK") {
-          toast.error("Server unreachable. Check your connection.");
+          toast.error(t("errors.serverUnreachable"));
         } else if (err.response?.data?.error) {
           toast.error(err.response.data.error);
         } else {
-          toast.error("Something went wrong. Please try again.");
+          toast.error(t("errors.generic"));
         }
       } else if (err instanceof Error && err.name !== "ValidationError") {
-        toast.error("Something went wrong. Please try again.");
+        toast.error(t("errors.generic"));
       }
     } finally {
       setLoading(false);
@@ -264,11 +262,8 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
 
   return (
     <>
-      <p className="mb-2 text-sm font-medium text-content-subtle">Step 2 of 2</p>
-      <AuthHeading title="Choose a new password">
-        Your code checked out. Pick a password you haven&apos;t used here
-        before.
-      </AuthHeading>
+      <p className="mb-2 text-sm font-medium text-content-subtle">{t("reset.step2")}</p>
+      <AuthHeading title={t("reset.newTitle")}>{t("reset.newSubtitle")}</AuthHeading>
 
       <Form
         form={form}
@@ -282,37 +277,37 @@ const NewPasswordStep = ({ email, otp }: { email: string; otp: string[] }) => {
         <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
         <Form.Item
           name="newPassword"
-          label="New password"
-          extra="At least 6 characters."
+          label={t("reset.newPassword")}
+          extra={t("reset.newPasswordHint")}
           rules={[
-            { required: true, message: "Enter a new password." },
-            { min: 6, message: "Use at least 6 characters." },
+            { required: true, message: t("reset.newPasswordRequired") },
+            { min: 6, message: t("validation.minPassword") },
           ]}
         >
-          <Input.Password size="large" autoComplete="new-password" autoFocus />
+          <Input.Password size="large" dir="ltr" autoComplete="new-password" autoFocus />
         </Form.Item>
 
         <Form.Item
           name="confirmPassword"
-          label="Confirm new password"
+          label={t("reset.confirm")}
           dependencies={["newPassword"]}
           rules={[
-            { required: true, message: "Enter it once more." },
+            { required: true, message: t("reset.confirmRequired") },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 if (!value || getFieldValue("newPassword") === value) {
                   return Promise.resolve();
                 }
-                return Promise.reject(new Error("The passwords don't match."));
+                return Promise.reject(new Error(t("reset.mismatch")));
               },
             }),
           ]}
         >
-          <Input.Password size="large" autoComplete="new-password" />
+          <Input.Password size="large" dir="ltr" autoComplete="new-password" />
         </Form.Item>
 
         <Button type="submit" fullWidth loading={loading} className="mt-2">
-          Reset password
+          {t("reset.submit")}
         </Button>
       </Form>
     </>
@@ -325,9 +320,10 @@ const ResetPasswordInner = () => {
   const email = searchParams.get("email") || "";
   const [step, setStep] = useState<1 | 2>(1);
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const t = useTranslations("auth.switch");
 
   return (
-    <AuthLayout switchTo={{ prompt: "Remembered it?", label: "Sign in", href: "/app/login" }}>
+    <AuthLayout switchTo={{ prompt: t("remembered"), label: t("signIn"), href: "/app/login" }}>
       {step === 1 ? (
         <VerifyOtpStep
           email={email}

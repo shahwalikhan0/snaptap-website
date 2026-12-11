@@ -1,7 +1,15 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
+
+/** Rich-text tags the docs messages use: <b>bold</b> and <code>code</code>. */
+export const richTags = {
+  b: (c: ReactNode) => <strong>{c}</strong>,
+  code: (c: ReactNode) => <code className="rounded bg-surface-inset px-1 text-xs">{c}</code>,
+};
 
 export function SectionHeading({
   children,
@@ -45,27 +53,28 @@ export function InfoBox({
   type: "tip" | "warning" | "info";
   children: React.ReactNode;
 }) {
+  const t = useTranslations("docs.shared");
   const styles = {
     tip: {
       bg: "bg-green-50 border-green-200",
       text: "text-green-800",
       icon: "mdi:lightbulb-on-outline",
       iconColor: "text-green-600",
-      label: "Tip",
+      label: t("tip"),
     },
     warning: {
       bg: "bg-amber-50 border-amber-200",
       text: "text-amber-900",
       icon: "mdi:alert-circle-outline",
       iconColor: "text-amber-500",
-      label: "Note",
+      label: t("note"),
     },
     info: {
       bg: "bg-brand-subtle border-brand-line",
       text: "text-content",
       icon: "mdi:information-outline",
       iconColor: "text-brand-text",
-      label: "Info",
+      label: t("info"),
     },
   }[type];
 
@@ -79,7 +88,7 @@ export function InfoBox({
         width={18}
       />
       <div className={styles.text}>
-        <strong className="font-bold mr-1">{styles.label}:</strong>
+        <strong className="font-bold me-1">{styles.label}:</strong>
         {children}
       </div>
     </div>
@@ -87,12 +96,13 @@ export function InfoBox({
 }
 
 export function StepList({ steps }: { steps: { title: string; desc: string }[] }) {
+  const fmt = useFormat();
   return (
     <ol className="space-y-4 my-4">
       {steps.map((s, i) => (
         <li key={i} className="flex gap-4">
           <span className="w-7 h-7 rounded-brand bg-brand text-content-on-brand text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-            {i + 1}
+            {fmt.number(i + 1)}
           </span>
           <div>
             <p className="font-bold text-content text-sm">{s.title}</p>
@@ -131,7 +141,7 @@ export function FAQItem({ q, a }: { q: string; a: string }) {
     <div className="border border-surface-line rounded-brand overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-surface-card-hover transition-colors"
+        className="w-full text-start px-5 py-4 flex items-center justify-between gap-4 hover:bg-surface-card-hover transition-colors"
       >
         <span className="font-semibold text-content text-sm">{q}</span>
         <Icon

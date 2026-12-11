@@ -405,6 +405,30 @@ body {
 }
 
 /*
+ * Arabic. System Arabic faces first (SF Arabic on Apple, Segoe UI on
+ * Windows, Noto on Android) — no web-font download, and every one of them
+ * also covers Latin, so product names and prices in a sentence still match.
+ *
+ * Letter-spacing is zeroed: Arabic letters join, and any tracking pulls the
+ * connected forms apart. Tailwind's `tracking-*` utilities and the type
+ * scale's negative tracking are both cancelled under :lang(ar). Line height
+ * is a touch taller for the diacritics above and below the line.
+ */
+:lang(ar) {
+  --font-sans: "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", Tahoma, -apple-system,
+    BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+:lang(ar) body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+:lang(ar) *,
+:lang(ar) *::before,
+:lang(ar) *::after {
+  letter-spacing: 0 !important;
+}
+
+/*
  * The admin work area is white (the card surface), not the grey canvas.
  * Redefining the role on the shell — rather than swapping `bg-surface-page`
  * for `bg-surface-card` in every screen — means a screen that paints the

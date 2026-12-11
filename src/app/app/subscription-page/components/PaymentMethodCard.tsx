@@ -6,6 +6,7 @@ import { Button } from "@/app/app/components/ui";
 import { Icon } from "@iconify/react";
 import axios from "axios";
 import { toast } from "@/app/utils/toast";
+import { useTranslations } from "next-intl";
 import {
   completeSetupSession,
   createSetupSession,
@@ -30,6 +31,7 @@ export function PaymentMethodCard() {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollStartedAt = useRef(0);
+  const t = useTranslations("billing.card");
 
   const stopPolling = useCallback(() => {
     if (pollTimer.current) {
@@ -86,15 +88,13 @@ export function PaymentMethodCard() {
         if (data?.status === "active") {
           setMethod(data);
           stopPolling();
-          toast.success(
-            "Payment method saved! Your invoices will now be charged automatically.",
-          );
+          toast.success(t("saved"));
         }
       } catch {
         // transient — keep polling
       }
     }, POLL_INTERVAL_MS);
-  }, [claimAndFetch, stopPolling]);
+  }, [claimAndFetch, stopPolling, t]);
 
   const handleAddCard = async () => {
     setStarting(true);
@@ -110,9 +110,9 @@ export function PaymentMethodCard() {
       startPolling();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        toast.error(err.response?.data?.error || "Could not start card setup.");
+        toast.error(err.response?.data?.error || t("setupFailed"));
       } else {
-        toast.error("Could not start card setup.");
+        toast.error(t("setupFailed"));
       }
     } finally {
       setStarting(false);
@@ -123,14 +123,14 @@ export function PaymentMethodCard() {
     setRemoving(true);
     try {
       await removePaymentMethod();
-      toast.success("Payment method removed.");
+      toast.success(t("removed"));
       setConfirmRemove(false);
       setMethod(null);
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        toast.error(err.response?.data?.error || "Could not remove the card.");
+        toast.error(err.response?.data?.error || t("removeFailed"));
       } else {
-        toast.error("Could not remove the card.");
+        toast.error(t("removeFailed"));
       }
     } finally {
       setRemoving(false);
@@ -148,21 +148,21 @@ export function PaymentMethodCard() {
           </div>
           <div>
             <p className="text-xs text-content-subtle font-bold uppercase tracking-tight">
-              Payment Method
+              {t("title")}
             </p>
             {loading ? (
-              <p className="text-sm text-content-subtle animate-pulse">Loading…</p>
+              <p className="text-sm text-content-subtle animate-pulse">{t("loading")}</p>
             ) : hasCard ? (
-              <p className="text-base font-semibold text-content capitalize">
-                {method?.card_brand || "Card"} •••• {method?.last4 || "····"}
+              <p className="text-base font-semibold text-content capitalize" dir="ltr">
+                {method?.card_brand || t("cardFallback")} •••• {method?.last4 || "····"}
               </p>
             ) : awaitingCard ? (
               <p className="text-sm font-semibold text-brand-text animate-pulse">
-                Waiting for card setup in the Safepay tab…
+                {t("waiting")}
               </p>
             ) : (
               <p className="text-sm font-semibold text-warning-text">
-                No card on file — invoices cannot be auto-charged
+                {t("noCard")}
               </p>
             )}
           </div>
@@ -171,7 +171,7 @@ export function PaymentMethodCard() {
         <div className="flex gap-2">
           {awaitingCard ? (
             <Button variant="secondary" size="md" onClick={stopPolling}>
-              Cancel
+              {t("cancel")}
             </Button>
           ) : (
             <Button
@@ -179,7 +179,7 @@ export function PaymentMethodCard() {
               loading={starting}
               onClick={handleAddCard}
             >
-              {hasCard ? "Replace Card" : "Add Payment Method"}
+              {hasCard ? t("replace") : t("add")}
             </Button>
           )}
           {hasCard && !awaitingCard && (
@@ -189,7 +189,7 @@ export function PaymentMethodCard() {
               onClick={() => setConfirmRemove(true)}
               className="border-danger-line text-danger-text hover:bg-danger-subtle"
             >
-              Remove
+              {t("remove")}
             </Button>
           )}
         </div>
@@ -197,21 +197,21 @@ export function PaymentMethodCard() {
 
       <p className="text-[11px] text-content-subtle mt-3">
         {awaitingCard
-          ? "Complete the card form in the Safepay tab — this page will update automatically. You can close the Safepay tab once it says \"Card saved successfully\"."
-          : "Your card is stored securely by Safepay. SnapTap charges it automatically each time your plan renews: the period ahead, plus any views over last period's allowance."}
+          ? t("waitingHint")
+          : t("storedHint")}
       </p>
 
       <Modal
-        title="Remove payment method?"
+        title={t("removeTitle")}
         open={confirmRemove}
         onCancel={() => setConfirmRemove(false)}
         onOk={handleRemove}
-        okText="Remove Card"
+        okText={t("removeConfirm")}
+        cancelText={t("cancel")}
         okButtonProps={{ danger: true, loading: removing }}
       >
         <p>
-          Without a card on file we cannot collect your monthly invoice, and
-          your products may become unavailable if payment is missed.
+          {t("removeBody")}
         </p>
       </Modal>
     </div>

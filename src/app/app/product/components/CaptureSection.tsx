@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ScanVisual } from "../../components/visuals/SliderScenes";
 import { FeatureSplit } from "./FeatureSplit";
 
@@ -7,33 +8,34 @@ import { FeatureSplit } from "./FeatureSplit";
  * so the page doesn't suggest one.
  */
 export function CaptureSection() {
+  const t = useTranslations("product.capture");
   return (
     <FeatureSplit
       id="capture"
-      eyebrow="Capture"
-      title="Scan it with your iPhone."
-      intro="No studio, no 3D artist. Walk around the product with the Go SnapTap app and it builds the model for you."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      intro={t("intro")}
       points={[
         {
           icon: "solar:routing-2-linear",
-          title: "Guided capture",
-          text: "The app tells you where to move and when it has seen enough, so the first scan is a usable one.",
+          title: t("points.guided.title"),
+          text: t("points.guided.text"),
         },
         {
           icon: "solar:ruler-angular-linear",
-          title: "True to scale",
-          text: "The iPhone's LiDAR scanner measures depth as you go, so the model is the product's real size, not a guess.",
+          title: t("points.scale.title"),
+          text: t("points.scale.text"),
         },
         {
           icon: "solar:cloud-upload-linear",
-          title: "Review, then upload",
-          text: "Check the model on your phone before it goes up. SnapTap then prepares it for iPhone, Android and the web.",
+          title: t("points.review.title"),
+          text: t("points.review.text"),
         },
       ]}
       visual={
         <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-surface-line">
           <ScanVisual
-            title="A phone scanning a chair, with the 3D model forming on screen"
+            title={t("visualAlt")}
             className="absolute inset-0 h-full w-full"
           />
         </div>

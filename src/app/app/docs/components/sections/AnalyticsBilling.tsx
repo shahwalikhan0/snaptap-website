@@ -1,56 +1,40 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import {
   SectionHeading,
   SubHeading,
   InfoBox,
   StepList,
   CheckList,
+  richTags,
 } from "../shared";
 
+type Step = { title: string; desc: string };
+
 export function AnalyticsBilling() {
-  const router = useRouter();
+  const t = useTranslations("docs.analytics");
 
   return (
     <section id="analytics" className="mb-16 scroll-mt-28">
-      <SectionHeading>Analytics & Billing</SectionHeading>
+      <SectionHeading>{t("title")}</SectionHeading>
 
-      <SubHeading id="ana-views">AR View Tracking</SubHeading>
+      <SubHeading id="ana-views">{t("views.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        Every time a customer opens your product's AR viewer page (via QR scan
-        or direct link), it is recorded as a <strong>model view</strong>. Views
-        are tracked per product and per month.
+        {t.rich("views.body", richTags)}
       </p>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        The Insights section of your dashboard shows:
+        {t("views.insightsShows")}
       </p>
-      <CheckList
-        items={[
-          "Total AR views per product",
-          "Monthly view trends",
-          "Active vs. inactive product count",
-          "Total models generated over your account lifetime",
-          "Scans remaining in your plan",
-        ]}
-      />
+      <CheckList items={t.raw("views.items") as string[]} />
 
-      <SubHeading id="ana-billing">How Billing Works</SubHeading>
+      <SubHeading id="ana-billing">{t("billing.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        SnapTap uses a <strong>two-part billing model</strong>:
+        {t.rich("billing.body", richTags)}
       </p>
       <div className="space-y-3 mb-4">
-        {[
-          {
-            title: "1. Monthly Subscription",
-            desc: "Your base plan fee. Covers your monthly scan quota and platform access.",
-          },
-          {
-            title: "2. Per-View Usage",
-            desc: "AR views contribute a small per-view charge based on your plan rate. This is tracked monthly per product.",
-          },
-        ].map((item, i) => (
+        {(t.raw("billing.parts") as Step[]).map((item, i) => (
           <div
             key={i}
             className="flex gap-3 p-4 bg-brand-subtle rounded-brand border border-brand-line"
@@ -71,34 +55,11 @@ export function AnalyticsBilling() {
           </div>
         ))}
       </div>
-      <InfoBox type="info">
-        Billing is calculated monthly. You can view your current billing
-        details, total views, and estimated charges from the Insights section of
-        the dashboard.
-      </InfoBox>
+      <InfoBox type="info">{t("billing.info")}</InfoBox>
 
-      <SubHeading id="ana-plans">Changing Your Subscription Plan</SubHeading>
-      <StepList
-        steps={[
-          {
-            title: "Go to Payment & Subscription",
-            desc: "Navigate to the Payment & Subscription page from the main navigation.",
-          },
-          {
-            title: "Go to Upgrade/Change Plan",
-            desc: "Click on the Upgrade/Change Plan button.",
-          },
-          {
-            title: "Upgrade or Downgrade",
-            desc: "You can upgrade or downgrade your plan by selecting the desired plan and clicking on the Upgrade/Change Plan button.",
-          },
-        ]}
-      />
-      <InfoBox type="warning">
-        <strong>Downgrading</strong> to a plan with fewer allowed scans is
-        blocked if you have more products than the new plan allows. Delete
-        products first to enable the downgrade.
-      </InfoBox>
+      <SubHeading id="ana-plans">{t("plans.title")}</SubHeading>
+      <StepList steps={t.raw("plans.steps") as Step[]} />
+      <InfoBox type="warning">{t.rich("plans.warning", richTags)}</InfoBox>
     </section>
   );
 }

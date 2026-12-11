@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 import { Skeleton } from "@/app/app/components/ui";
 import type { ShowcaseBrand } from "../types";
 import { BrandMark } from "./BrandMark";
@@ -24,6 +26,8 @@ interface ShowcaseHeroProps {
  * identity, and products start in the first screen.
  */
 export function ShowcaseHero({ brand, productCount, loading }: ShowcaseHeroProps) {
+  const t = useTranslations("showcase.hero");
+  const fmt = useFormat();
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
@@ -71,7 +75,7 @@ export function ShowcaseHero({ brand, productCount, loading }: ShowcaseHeroProps
                       aria-expanded={expanded}
                       className="mt-1 text-sm font-semibold text-content underline underline-offset-4 hover:text-content-muted"
                     >
-                      {expanded ? "Less" : "More"}
+                      {expanded ? t("less") : t("more")}
                     </button>
                   )}
                 </div>
@@ -80,7 +84,7 @@ export function ShowcaseHero({ brand, productCount, loading }: ShowcaseHeroProps
                 {productCount !== null && (
                   <>
                     <span className="font-medium text-content">
-                      {productCount} {productCount === 1 ? "product" : "products"}
+                      {t("productCount", { count: productCount, n: fmt.number(productCount) })}
                     </span>
                     {/* On one line only; on a phone the hint wraps to its own row. */}
                     <span aria-hidden className="hidden sm:inline">·</span>
@@ -88,7 +92,7 @@ export function ShowcaseHero({ brand, productCount, loading }: ShowcaseHeroProps
                 )}
                 <span className="inline-flex basis-full items-center gap-1.5 sm:basis-auto">
                   <Icon icon="solar:box-linear" width={16} className="text-brand-text" />
-                  Tap a product to see it in your space
+                  {t("tapHint")}
                 </span>
               </p>
             </>

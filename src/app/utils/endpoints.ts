@@ -53,4 +53,10 @@ export const ENDPOINTS = {
   PACKAGE_LIST: "/package",
   // Server-computed custom-plan price (single source of truth for the formula)
   PACKAGE_QUOTE: "/package/quote",
+
+  // ── Countries & currencies ──
+  /** THE country list (`{countries, suggested}`) — never ship a copy. */
+  COUNTRY_LIST: "/country",
+  /** Enabled currencies, for the product-currency picker. */
+  CURRENCY_LIST: "/currency",
 } as const;

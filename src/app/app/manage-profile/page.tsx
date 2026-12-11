@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "@/app/utils/toast";
 import { AxiosError } from "axios";
+import { useTranslations } from "next-intl";
 
 import { useAdmin } from "../../hooks/useAdminContext";
 import { PageHeader, SegmentedControl, Skeleton, type SegmentedItem } from "@/app/app/components/ui";
@@ -15,7 +16,7 @@ import type { BrandDataType } from "@/app/app/types/brand-data";
 import { ProfileSection } from "./components/ProfileSection";
 import { BrandSection } from "./components/BrandSection";
 import { AccountSection } from "./components/AccountSection";
-import type { BrandDraft, ProfileDraft, SectionKey } from "./types";
+import type { BillingCurrencyInfo, BrandDraft, ProfileDraft, SectionKey } from "./types";
 import {
   fetchBrandDetail,
   updateProfile,
@@ -26,10 +27,10 @@ import {
   getApiErrorMessage,
 } from "./services/profileApi";
 
-const TABS: SegmentedItem<SectionKey>[] = [
-  { id: "profile", label: "Profile", icon: "solar:user-circle-linear" },
-  { id: "brand", label: "Brand", icon: "solar:shop-2-linear" },
-  { id: "account", label: "Account", icon: "solar:shield-user-linear" },
+const TABS: { id: SectionKey; icon: string }[] = [
+  { id: "profile", icon: "solar:user-circle-linear" },
+  { id: "brand", icon: "solar:shop-2-linear" },
+  { id: "account", icon: "solar:shield-user-linear" },
 ];
 
 const toBrandDraft = (b: Partial<BrandDataType>): BrandDraft => ({
@@ -38,6 +39,13 @@ const toBrandDraft = (b: Partial<BrandDataType>): BrandDraft => ({
   phone: b.phone ?? "",
   country: b.country ?? "",
   location: b.location ?? "",
+  product_currency: b.product_currency ?? "USD",
+});
+
+const toBilling = (b: Partial<BrandDataType>): BillingCurrencyInfo => ({
+  billing_currency: b.billing_currency ?? "USD",
+  next_billing_currency: b.next_billing_currency ?? null,
+  next_billing_currency_from: b.next_billing_currency_from ?? null,
 });
 
 /**
@@ -52,8 +60,11 @@ const ManageProfilePage = () => {
   const router = useRouter();
   const { isLoggedIn, Admin, Brand, logout, setAdmin, setBrand, isInitialized } = useAdmin();
   const [tab, setTab] = useState<SectionKey>("profile");
+  const t = useTranslations("profile");
+  const tabs: SegmentedItem<SectionKey>[] = TABS.map((x) => ({ ...x, label: t(`tabs.${x.id}`) }));
 
   const [brandInitial, setBrandInitial] = useState<BrandDraft | null>(null);
+  const [billing, setBilling] = useState<BillingCurrencyInfo | null>(null);
   const [profileSaving, setProfileSaving] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [brandSaving, setBrandSaving] = useState(false);
@@ -63,7 +74,7 @@ const ManageProfilePage = () => {
   useEffect(() => {
     if (!isInitialized) return;
     if (!isLoggedIn) {
-      toast.error("Please log in to manage your profile.");
+      toast.error(t("toast.loginRequired"));
       router.push(`/app/login?redirect=${encodeURIComponent(window.location.pathname)}`);
     }
   }, [isInitialized, isLoggedIn, router]);
@@ -72,11 +83,18 @@ const ManageProfilePage = () => {
     if (!isInitialized || !isLoggedIn) return;
     let cancelled = false;
     fetchBrandDetail()
-      .then((data) => !cancelled && data && setBrandInitial(toBrandDraft(data)))
+      .then((data) => {
+        if (cancelled || !data) return;
+        setBrandInitial(toBrandDraft(data));
+        setBilling(toBilling(data));
+      })
       .catch((err: unknown) => {
         console.error("Error fetching brand details:", err);
         // Fall back to what the session has, so the form is still usable.
-        if (!cancelled) setBrandInitial(toBrandDraft(Brand ?? {}));
+        if (!cancelled) {
+          setBrandInitial(toBrandDraft(Brand ?? {}));
+          setBilling(toBilling(Brand ?? {}));
+        }
       });
     return () => {
       cancelled = true;
@@ -91,9 +109,9 @@ const ManageProfilePage = () => {
     try {
       const res = await updateProfile(draft);
       if (res?.data) setAdmin({ ...Admin, ...res.data } as AdminDataType);
-      toast.success("Profile saved.");
+      toast.success(t("toast.profileSaved"));
     } catch (err: unknown) {
-      const message = getApiErrorMessage(err, "Couldn't save your profile.");
+      const message = getApiErrorMessage(err, t("toast.profileFailed"));
       const field =
         err instanceof AxiosError ? (err.response?.data?.field as string | undefined) : undefined;
       // A field-scoped error (a taken username) is shown on the field itself.
@@ -108,10 +126,10 @@ const ManageProfilePage = () => {
     setPasswordSaving(true);
     try {
       await changePassword({ currentPassword, newPassword });
-      toast.success("Password updated.");
+      toast.success(t("toast.passwordUpdated"));
       return true;
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Couldn't update your password."));
+      toast.error(getApiErrorMessage(err, t("toast.passwordFailed")));
       return false;
     } finally {
       setPasswordSaving(false);
@@ -124,10 +142,17 @@ const ManageProfilePage = () => {
       const res = await updateBrandDetail(draft);
       const saved = res?.data ? toBrandDraft(res.data) : draft;
       setBrandInitial(saved);
+      if (res?.data) setBilling(toBilling(res.data));
       if (Brand) setBrand({ ...Brand, ...(res?.data ?? draft) } as BrandDataType);
-      toast.success("Brand details saved.");
+      toast.success(t("toast.brandSaved"));
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Couldn't save your brand details."));
+      const message = getApiErrorMessage(err, t("toast.brandFailed"));
+      const field =
+        err instanceof AxiosError ? (err.response?.data?.field as string | undefined) : undefined;
+      // Country / product currency are validated against the server's lists;
+      // show that answer on the field.
+      if (field) return { field, error: message };
+      toast.error(message);
     } finally {
       setBrandSaving(false);
     }
@@ -143,7 +168,7 @@ const ManageProfilePage = () => {
       setTimeout(() => logout(), 3000);
       return true;
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Couldn't deactivate your account."));
+      toast.error(getApiErrorMessage(err, t("toast.deactivateFailed")));
       return false;
     } finally {
       setDeactivating(false);
@@ -159,7 +184,7 @@ const ManageProfilePage = () => {
       setTimeout(() => logout(), 4000);
       return true;
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Couldn't delete your account."));
+      toast.error(getApiErrorMessage(err, t("toast.deleteFailed")));
       return false;
     } finally {
       setDeleting(false);
@@ -170,13 +195,13 @@ const ManageProfilePage = () => {
 
   return (
     <AdminPage>
-      <PageHeader title="Manage Profile" subtitle="Your profile, your brand's details and your account." />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <SegmentedControl
-        items={TABS}
+        items={tabs}
         value={tab}
         onChange={setTab}
-        ariaLabel="Settings sections"
+        ariaLabel={t("sections")}
         className="mb-8"
       />
 
@@ -202,7 +227,7 @@ const ManageProfilePage = () => {
             )}
             {tab === "brand" &&
               (brandInitial ? (
-                <BrandSection initial={brandInitial} saving={brandSaving} onSave={saveBrand} />
+                <BrandSection initial={brandInitial} billing={billing} saving={brandSaving} onSave={saveBrand} />
               ) : (
                 <Skeleton className="h-96 w-full rounded-card" />
               ))}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Dropdown, type MenuProps } from "antd";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { toast } from "@/app/utils/toast";
 
 import { cn } from "@/app/utils/cn";
@@ -29,37 +30,38 @@ interface ProductActionsProps {
 export function ProductActions({ product, onToggleActive, busy, className }: ProductActionsProps) {
   const router = useRouter();
   const arUrl = isModelReady(product.model_url) ? product.model_url : null;
+  const t = useTranslations("inventory.actions");
 
   const items: MenuProps["items"] = [
     {
       key: "open",
-      label: "Open product",
+      label: t("open"),
       icon: <Icon icon="solar:pen-linear" width={16} />,
       onClick: () => router.push(`/app/inventory/${product.id}`),
     },
     {
       key: "ar",
-      label: arUrl ? "View in AR" : "3D model still processing",
+      label: arUrl ? t("viewAr") : t("processing"),
       icon: <Icon icon="solar:box-linear" width={16} />,
       disabled: !arUrl,
       onClick: () => arUrl && window.open(arUrl, "_blank", "noopener,noreferrer"),
     },
     {
       key: "copy",
-      label: "Copy AR link",
+      label: t("copyLink"),
       icon: <Icon icon="solar:link-linear" width={16} />,
       disabled: !arUrl,
       onClick: () =>
         arUrl &&
         navigator.clipboard
           .writeText(arUrl)
-          .then(() => toast.success("AR link copied."))
-          .catch(() => toast.error("Couldn't copy the link.")),
+          .then(() => toast.success(t("linkCopied")))
+          .catch(() => toast.error(t("copyFailed"))),
     },
     { type: "divider" },
     {
       key: "toggle",
-      label: product.is_active ? "Hide from customers" : "Make live",
+      label: product.is_active ? t("hide") : t("makeLive"),
       icon: (
         <Icon
           icon={product.is_active ? "solar:eye-closed-linear" : "solar:eye-linear"}
@@ -75,7 +77,7 @@ export function ProductActions({ product, onToggleActive, busy, className }: Pro
     <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items }}>
       <button
         type="button"
-        aria-label={`Actions for ${product.name}`}
+        aria-label={t("menuLabel", { name: product.name })}
         className={cn(
           "flex size-8 items-center justify-center rounded-full text-content-muted transition-colors",
           "hover:bg-surface-card-hover hover:text-content",

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/app/app/components/ui";
 
 export interface VerifyEmailNoticeProps {
@@ -33,7 +34,9 @@ export const VerifyEmailNotice = ({
   secondsLeft,
   onResend,
   onDismiss,
-}: VerifyEmailNoticeProps) => (
+}: VerifyEmailNoticeProps) => {
+  const t = useTranslations("auth");
+  return (
   <div
     role="alert"
     className="mb-6 rounded-brand border border-warning-line bg-warning-subtle p-4"
@@ -46,12 +49,13 @@ export const VerifyEmailNotice = ({
       />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-content">
-          Verify your email to sign in
+          {t("verifyNotice.title")}
         </p>
         <p className="mt-1 text-sm leading-relaxed text-content-muted">
-          <span className="font-medium text-content">{identifier}</span>{" "}
-          hasn&apos;t confirmed its email address yet. Open the link we emailed
-          you, then sign in again.
+          {t.rich("verifyNotice.body", {
+            identifier,
+            strong: (chunks) => <span className="font-medium text-content">{chunks}</span>,
+          })}
         </p>
 
         {sentMessage && (
@@ -74,18 +78,20 @@ export const VerifyEmailNotice = ({
             loading={resending}
             disabled={isCoolingDown}
           >
-            {isCoolingDown ? `Resend in ${secondsLeft}s` : "Resend link"}
+            {isCoolingDown
+              ? t("resend.resendIn", { seconds: secondsLeft })
+              : t("resend.resendLink")}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={onDismiss}>
-            Dismiss
+            {t("verifyNotice.dismiss")}
           </Button>
         </div>
 
         <p className="mt-3 text-xs text-content-subtle">
-          Nothing there? Check your spam folder. The link can take a minute to
-          arrive.
+          {t("verifyNotice.spam")}
         </p>
       </div>
     </div>
   </div>
 );
+};

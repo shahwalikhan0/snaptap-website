@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/app/app/components/ui";
 
 export type SignupConflictVariant =
@@ -46,6 +47,10 @@ export const SignupConflictNotice = ({
   onDismiss,
 }: SignupConflictNoticeProps) => {
   const verified = variant === "existing-verified";
+  const t = useTranslations("auth");
+  const strong = (chunks: React.ReactNode) => (
+    <span className="font-medium text-content">{chunks}</span>
+  );
 
   return (
     <div
@@ -68,19 +73,17 @@ export const SignupConflictNotice = ({
           {verified ? (
             <>
               <p className="text-sm font-semibold text-content">
-                You already have an account
+                {t("conflict.existingTitle")}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-content-muted">
-                <span className="font-medium text-content">{email}</span> is already
-                registered and verified. Sign in with it instead — no new
-                account was created.
+                {t.rich("conflict.existingBody", { email, strong })}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-4">
                 <Link href="/app/login" className={linkClass}>
-                  Sign in
+                  {t("conflict.signIn")}
                 </Link>
                 <Link href="/app/forgot-password" className={linkClass}>
-                  Reset your password
+                  {t("conflict.resetPassword")}
                 </Link>
               </div>
             </>
@@ -88,37 +91,23 @@ export const SignupConflictNotice = ({
             <>
               <p className="text-sm font-semibold text-content">
                 {variant === "unverified-resent"
-                  ? "We've sent a new verification link"
-                  : "A verification link is already on its way"}
+                  ? t("conflict.resentTitle")
+                  : t("conflict.cooldownTitle")}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-content-muted">
-                {variant === "unverified-resent" ? (
-                  <>
-                    You started signing up with{" "}
-                    <span className="font-medium text-content">{email}</span> before but
-                    never confirmed it. We&apos;ve sent a new verification link
-                    to that address — check your inbox.
-                  </>
-                ) : (
-                  <>
-                    You started signing up with{" "}
-                    <span className="font-medium text-content">{email}</span> before but
-                    never confirmed it. A link was sent very recently, so we
-                    didn&apos;t send another — check your inbox and spam folder.
-                  </>
-                )}
+                {variant === "unverified-resent"
+                  ? t.rich("conflict.resentBody", { email, strong })
+                  : t.rich("conflict.cooldownBody", { email, strong })}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-content-muted">
-                <span className="font-medium text-content">
-                  No new account was created
-                </span>{" "}
-                and the details you just entered were not saved — your original
-                signup is the one waiting to be verified. If you don&apos;t
-                remember the password from that first attempt, you can{" "}
-                <Link href="/app/forgot-password" className={linkClass}>
-                  reset it
-                </Link>{" "}
-                once your email is verified.
+                {t.rich("conflict.notSaved", {
+                  strong,
+                  link: (chunks) => (
+                    <Link href="/app/forgot-password" className={linkClass}>
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -130,10 +119,12 @@ export const SignupConflictNotice = ({
                   loading={resending}
                   disabled={isCoolingDown}
                 >
-                  {isCoolingDown ? `Resend in ${secondsLeft}s` : "Resend link"}
+                  {isCoolingDown
+                    ? t("resend.resendIn", { seconds: secondsLeft })
+                    : t("resend.resendLink")}
                 </Button>
                 <Link href="/app/login" className={linkClass}>
-                  Go to sign in
+                  {t("conflict.goToSignIn")}
                 </Link>
               </div>
             </>
@@ -148,9 +139,9 @@ export const SignupConflictNotice = ({
             size="sm"
             variant="ghost"
             onClick={onDismiss}
-            className="mt-2 -ml-3"
+            className="mt-2 -ms-3"
           >
-            Dismiss
+            {t("conflict.dismiss")}
           </Button>
         </div>
       </div>

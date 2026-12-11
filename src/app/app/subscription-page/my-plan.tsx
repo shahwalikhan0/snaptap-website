@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { Progress } from "antd";
-import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { Icon } from "@iconify/react";
-import { formatCurrency } from "@/app/utils/currency";
+import { useMoney } from "@/app/hooks/useMoney";
+import { useFormat } from "@/app/hooks/useFormat";
 import { usePalette } from "@/app/hooks/ThemeProvider";
 import { Badge, Card } from "@/app/app/components/ui";
 import { PlanType } from "../types/plan";
@@ -22,7 +23,22 @@ interface MyPlanProps {
 /** Statuses where the brand has no paid period and needs to start one. */
 const NEEDS_SUBSCRIPTION = ["trialing", "trial_expired", "pending_activation", "trial"];
 
+/** Statuses with a label in `billing.myPlan.status`. */
+const KNOWN_STATUSES = [
+  "trial",
+  "trialing",
+  "trial_expired",
+  "pending_activation",
+  "active",
+  "past_due",
+  "delinquent",
+  "no_payment_method",
+];
+
 export default function MyPlan({ onNavigate }: MyPlanProps) {
+  const money = useMoney();
+  const fmt = useFormat();
+  const t = useTranslations("billing.myPlan");
   const palette = usePalette();
   const { Brand } = useAdmin();
   const [sub, setSub] = useState<SubscriptionState | null>(null);
@@ -53,7 +69,7 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
   }, [load]);
 
   if (loading) {
-    return <div className="text-content-subtle p-6">Loading your subscription…</div>;
+    return <div className="text-content-subtle p-6">{t("loading")}</div>;
   }
 
   if (!Brand || !sub) {
@@ -61,7 +77,7 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
       <div className="bg-danger-subtle p-6 rounded-brand border border-danger-line flex items-center gap-4 text-danger-text">
         <Icon icon="mdi:alert-circle-outline" width={24} />
         <p className="font-semibold">
-          Subscription data not found. Please refresh the page.
+          {t("notFound")}
         </p>
       </div>
     );
@@ -79,16 +95,21 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
       ? Math.min(100, Math.round((sub.views_this_month / sub.views_included) * 100))
       : 0;
   const overAllowance = sub.views_billable > 0;
+  // A scheduled price change that starts at the coming renewal changes what
+  // that renewal charges (services/billing/priceChanges on the server).
+  const priceChange = sub.price_change ?? null;
+  const renewalBase =
+    priceChange?.amount != null && priceChange.applies_on === sub.next_charge_on
+      ? priceChange.amount
+      : sub.base_amount_paid;
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-title font-semibold text-content">
-          Current Subscription
+          {t("title")}
         </h2>
-        <p className="mt-1 text-sm text-content-muted">
-          Overview of your plan, usage, and what you&apos;ll be charged next.
-        </p>
+        <p className="mt-1 text-sm text-content-muted">{t("subtitle")}</p>
       </div>
 
       <SubscriptionStatusBanner
@@ -97,6 +118,29 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
           needsSubscription ? setShowCheckout(true) : onNavigate?.("billing-history")
         }
       />
+
+      {priceChange && (
+        <div className="rounded-brand border border-warning-line bg-warning-subtle p-4 text-sm text-warning-text">
+          <p className="font-medium">
+            {priceChange.increase ? t("priceChange.titleUp") : t("priceChange.titleDown")}
+          </p>
+          <p className="mt-1">
+            {priceChange.applies_on && priceChange.amount != null && priceChange.current_amount != null
+              ? t(sub.interval === "annual" ? "priceChange.subscribedYear" : "priceChange.subscribedMonth", {
+                  date: fmt.date(priceChange.applies_on),
+                  from: money.currency(priceChange.current_amount, priceChange.currency),
+                  to: money.currency(priceChange.amount, priceChange.currency),
+                })
+              : t("priceChange.notSubscribed", {
+                  currency: money.name(priceChange.currency),
+                  date: fmt.date(priceChange.effective_on),
+                })}
+          </p>
+          {priceChange.applies_on && (
+            <p className="mt-1 opacity-80">{t("priceChange.untilThen")}</p>
+          )}
+        </div>
+      )}
 
       {(showCheckout || (needsSubscription && sub.status !== "trialing")) &&
         plans.length > 0 && (
@@ -119,33 +163,48 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
               <div>
                 <span className="inline-flex items-center rounded-full bg-surface-card/15 px-2.5 py-0.5 text-xs font-semibold mb-3">
                   {sub.status === "trialing"
-                    ? "Free trial"
+                    ? t("freeTrial")
                     : needsSubscription
-                      ? "No active plan"
+                      ? t("noActivePlan")
                       : sub.interval === "annual"
-                        ? "Annual plan"
-                        : "Monthly plan"}
+                        ? t("annualPlan")
+                        : t("monthlyPlan")}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold">
                   {sub.plan || Brand.package_name || "—"}
                 </h2>
               </div>
-              <div className="sm:text-right">
+              <div className="sm:text-end">
                 {/* Under prepaid the plan fee for THIS period is already paid.
                     Presenting it as an amount due is how the old estimate
                     double-counted it — once when charged, again every time
                     this screen was opened. */}
                 <p className="text-sm text-content-on-brand/70">
-                  {needsSubscription ? "Nothing due" : "Next charge"}
+                  {needsSubscription ? t("nothingDue") : t("nextCharge")}
                 </p>
                 <p className="text-2xl sm:text-3xl font-bold mt-0.5">
                   {needsSubscription
                     ? "—"
-                    : formatCurrency(sub.base_amount_paid + sub.usage_accrued)}
+                    : // A pending currency switch means the next charge is in
+                      // another currency at another price, so no amount from
+                      // this period's currency is shown for it.
+                      sub.next_currency
+                      ? sub.next_currency
+                      : money.currency(renewalBase + sub.usage_accrued, sub.currency)}
                 </p>
-                {!needsSubscription && sub.next_charge_on && (
+                {!needsSubscription && sub.next_currency && (
                   <p className="text-xs text-content-on-brand/60 mt-1">
-                    on {dayjs(sub.next_charge_on).format("MMM D, YYYY")}
+                    {sub.next_currency_from
+                      ? t("billedInFromDate", {
+                          currency: money.name(sub.next_currency),
+                          date: fmt.date(sub.next_currency_from),
+                        })
+                      : t("billedInFromRenewal", { currency: money.name(sub.next_currency) })}
+                  </p>
+                )}
+                {!needsSubscription && !sub.next_currency && sub.next_charge_on && (
+                  <p className="text-xs text-content-on-brand/60 mt-1">
+                    {t("onDate", { date: fmt.date(sub.next_charge_on) })}
                   </p>
                 )}
               </div>
@@ -154,7 +213,7 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
 
           <dl className="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <dt className="text-sm text-content-muted mb-1.5">Status</dt>
+              <dt className="text-sm text-content-muted mb-1.5">{t("statusLabel")}</dt>
               <dd>
                 <Badge
                   tone={
@@ -163,50 +222,39 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
                       : "neutral"
                   }
                 >
-                  {sub.status === "trialing"
-                    ? "Trialing"
-                    : sub.status === "trial_expired"
-                      ? "Trial ended"
-                      : sub.status === "pending_activation"
-                        ? "Card declined"
-                        : sub.status.replace(/_/g, " ")}
+                  {KNOWN_STATUSES.includes(sub.status)
+                    ? t(`status.${sub.status}`)
+                    : sub.status.replace(/_/g, " ")}
                 </Badge>
               </dd>
             </div>
             <div>
               <dt className="text-sm text-content-muted mb-1.5">
-                {sub.status === "trialing" ? "Trial ends" : "Current period"}
+                {sub.status === "trialing" ? t("trialEnds") : t("currentPeriod")}
               </dt>
               <dd className="font-semibold text-content">
                 {sub.status === "trialing"
                   ? sub.trial_ends_at
-                    ? dayjs(sub.trial_ends_at).format("MMM D, YYYY")
+                    ? fmt.date(sub.trial_ends_at)
                     : "—"
                   : sub.period_start && sub.period_end
-                    ? `${dayjs(sub.period_start).format("MMM D")} – ${dayjs(sub.period_end).format("MMM D, YYYY")}`
+                    ? `${fmt.dayMonth(sub.period_start)} – ${fmt.date(sub.period_end)}`
                     : "—"}
               </dd>
             </div>
             {!needsSubscription && (
               <div className="sm:col-span-2 text-sm text-content-muted border-t border-surface-line pt-4">
-                Your plan fee of{" "}
-                <span className="font-semibold text-content">
-                  {formatCurrency(sub.base_amount_paid)}
-                </span>{" "}
-                for this period is already paid.{" "}
-                {overAllowance ? (
-                  <>
-                    You&apos;ve used{" "}
-                    {sub.views_billable.toLocaleString()} views beyond your
-                    allowance, adding{" "}
-                    <span className="font-semibold text-content">
-                      {formatCurrency(sub.usage_accrued)}
-                    </span>{" "}
-                    to your next charge.
-                  </>
-                ) : (
-                  "You're within your included views, so nothing extra has accrued."
-                )}
+                {t.rich("feePaid", {
+                  amount: money.currency(sub.base_amount_paid, sub.currency),
+                  b: (chunks) => <span className="font-semibold text-content">{chunks}</span>,
+                })}{" "}
+                {overAllowance
+                  ? t.rich("overAllowance", {
+                      n: fmt.number(sub.views_billable),
+                      amount: money.currency(sub.usage_accrued, sub.currency),
+                      b: (chunks) => <span className="font-semibold text-content">{chunks}</span>,
+                    })
+                  : t("withinAllowance")}
               </div>
             )}
           </dl>
@@ -216,12 +264,12 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
         <div className="space-y-6">
           <Card variant="elevated">
             <div className="flex items-baseline justify-between mb-3">
-              <span className="font-semibold text-content">Views this month</span>
+              <span className="font-semibold text-content">{t("viewsThisMonth")}</span>
               <span className="text-sm font-semibold text-content tabular-nums">
-                {sub.views_this_month.toLocaleString()}
+                {fmt.number(sub.views_this_month)}
                 <span className="text-content-subtle">
                   {" "}
-                  / {sub.views_included.toLocaleString()}
+                  / {fmt.number(sub.views_included)}
                 </span>
               </span>
             </div>
@@ -235,19 +283,19 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
             />
             <p className="text-sm text-content-subtle">
               {overAllowance
-                ? `${sub.views_billable.toLocaleString()} over — billed on your next charge`
+                ? t("overBilled", { n: fmt.number(sub.views_billable) })
                 : sub.period_end
-                  ? `Resets on ${dayjs(sub.period_end).format("MMM D")}, when your plan renews`
-                  : "Resets when your plan renews"}
+                  ? t("resetsOn", { date: fmt.dayMonth(sub.period_end) })
+                  : t("resetsOnRenewal")}
             </p>
           </Card>
 
           <Card variant="elevated">
             <div className="flex items-baseline justify-between mb-3">
-              <span className="font-semibold text-content">Product slots</span>
+              <span className="font-semibold text-content">{t("productSlots")}</span>
               <span className="text-sm font-semibold text-content tabular-nums">
-                {inventoryUsed}
-                <span className="text-content-subtle"> / {sub.total_scans}</span>
+                {fmt.number(inventoryUsed)}
+                <span className="text-content-subtle"> / {fmt.number(sub.total_scans)}</span>
               </span>
             </div>
             <Progress
@@ -261,7 +309,7 @@ export default function MyPlan({ onNavigate }: MyPlanProps) {
             {/* Deliberately not "resets" — deleting a product returns its slot
                 immediately, and slots never refresh with the month. */}
             <p className="text-sm text-content-subtle">
-              Delete a product to free a slot
+              {t("freeSlot")}
             </p>
           </Card>
         </div>

@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAdmin } from "../../hooks/useAdminContext";
-import { Typography, Result } from "antd";
+import { Result } from "antd";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/app/app/components/ui";
 import { toast } from "@/app/utils/toast";
 import axios from "axios";
@@ -12,12 +13,12 @@ import {
   cancelDeletion,
 } from "./services/reactivateApi";
 
-const { Title, Paragraph } = Typography;
-
 export default function ReactivatePage() {
   const { Admin, setAdmin, token, logout } = useAdmin();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("auth.reactivate");
+  const en = useLocale() === "en";
 
   useEffect(() => {
     if (Admin?.account_status === "active") {
@@ -31,14 +32,14 @@ export default function ReactivatePage() {
     setLoading(true);
     try {
       if (!token) {
-        toast.error("No authentication token found.");
+        toast.error(t("noToken"));
         return;
       }
       const apiCall = isPendingDeletion ? cancelDeletion : reactivateAccount;
       const data = await apiCall(token);
 
       if (data.success) {
-        toast.success(data.message || "Account restored successfully!");
+        toast.success((en && data.message) || t("restored"));
         if (Admin) {
           setAdmin({ ...Admin, account_status: "active" });
         }
@@ -48,8 +49,8 @@ export default function ReactivatePage() {
       }
     } catch (err: unknown) {
       const message = axios.isAxiosError(err)
-        ? err.response?.data?.error || "Failed to process request."
-        : "Failed to process request.";
+        ? err.response?.data?.error || t("failed")
+        : t("failed");
       toast.error(message);
     } finally {
       setLoading(false);
@@ -66,16 +67,12 @@ export default function ReactivatePage() {
           status={isPendingDeletion ? "warning" : "error"}
           title={
             <span className="text-2xl font-bold text-slate-800">
-              {isPendingDeletion
-                ? "Account Pending Deletion"
-                : "Account Deactivated"}
+              {isPendingDeletion ? t("pendingTitle") : t("deactivatedTitle")}
             </span>
           }
           subTitle={
             <div className="text-slate-600 text-base mt-2">
-              {isPendingDeletion
-                ? "Your account is currently queued for permanent deletion. You will lose your data if you proceed. Do you want to cancel the deletion and restore your account?"
-                : "Your account is currently deactivated and your subscription has been frozen. You cannot use the application until it is reactivated."}
+              {isPendingDeletion ? t("pendingBody") : t("deactivatedBody")}
             </div>
           }
           extra={[
@@ -86,16 +83,14 @@ export default function ReactivatePage() {
               className="mt-6 h-14 text-lg"
               key="restore"
             >
-              {isPendingDeletion
-                ? "Cancel Deletion & Restore"
-                : "Reactivate Account"}
+              {isPendingDeletion ? t("cancelDeletion") : t("reactivate")}
             </Button>,
             <div key="logout-link" className="mt-6">
               <button
                 onClick={logout}
                 className="text-slate-500 hover:text-red-500 font-semibold transition-colors"
               >
-                Log out instead
+                {t("logout")}
               </button>
             </div>,
           ]}

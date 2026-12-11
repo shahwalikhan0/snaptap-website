@@ -1,0 +1,439 @@
+{
+  "shared": {
+    "tip": "Tip",
+    "note": "Note",
+    "info": "Info"
+  },
+  "nav": {
+    "title": "Docs",
+    "open": "Open docs navigation",
+    "sections": {
+      "introduction": "Introduction",
+      "getting-started": "Getting Started",
+      "gs-signup": "Create an Account",
+      "gs-verify": "Email Verification",
+      "gs-plan": "Choose a Plan",
+      "gs-ios": "iOS App Setup",
+      "scanning": "Scanning Products",
+      "scan-requirements": "Device Requirements",
+      "scan-tips": "Scanning Tips",
+      "scan-upload": "Uploading to SnapTap",
+      "scan-area-mode": "Area Mode (New)",
+      "processing": "Model Processing",
+      "proc-pipeline": "The Processing Pipeline",
+      "proc-notifications": "Notifications",
+      "proc-qr": "QR Code Generation",
+      "inventory": "Inventory & Dashboard",
+      "inv-manage": "Managing Products",
+      "inv-embed": "Embedding AR Viewer",
+      "inv-qr": "Using QR Codes",
+      "analytics": "Analytics & Billing",
+      "ana-views": "AR View Tracking",
+      "ana-billing": "How Billing Works",
+      "ana-plans": "Subscription Plans",
+      "customer": "Customer Experience",
+      "faq": "FAQ"
+    }
+  },
+  "intro": {
+    "eyebrow": "Documentation",
+    "title": "SnapTap Documentation",
+    "body": "SnapTap is an augmented reality commerce platform that lets businesses transform physical products into web-based 3D AR experiences — and lets customers view those products life-size in their real environment before purchasing.",
+    "cards": {
+      "sellers": {
+        "title": "For Sellers (Brands)",
+        "desc": "Sign up, scan products with iPhone LiDAR, and publish AR-ready listings with QR codes. Manage your catalog, track performance, and grow with a subscription plan that fits your scale."
+      },
+      "customers": {
+        "title": "For Customers",
+        "desc": "Scan any SnapTap QR code with your phone. No app download needed. The product appears in your real environment at exact 1:1 scale through native iOS and Android AR."
+      }
+    },
+    "stats": {
+      "iphone": {
+        "value": "iPhone Pro",
+        "label": "Required to scan"
+      },
+      "format": {
+        "value": "Global Format",
+        "label": "Universal 3D format"
+      },
+      "qr": {
+        "value": "QR Code",
+        "label": "auto-generated product QR"
+      },
+      "noApp": {
+        "value": "No App Needed",
+        "label": "Customers can view AR in browser"
+      }
+    }
+  },
+  "gettingStarted": {
+    "title": "Getting Started",
+    "intro": "Follow these steps to go from a new account to your first live AR product.",
+    "signup": {
+      "title": "1. Create a Seller Account",
+      "body": "Sellers register on the SnapTap website. You'll provide your brand name, username, email, and password.",
+      "steps": [
+        {
+          "title": "Go to Sign Up",
+          "desc": "Click \"Start Free Trial\" or \"Sign Up\" from the navigation bar."
+        },
+        {
+          "title": "Fill in Brand Details",
+          "desc": "Enter your brand name (public-facing), a unique username (used for login), your email address, and a password."
+        },
+        {
+          "title": "Upload Brand Logo (Optional)",
+          "desc": "Add a logo image for your brand. This appears on your public profile in the marketplace."
+        },
+        {
+          "title": "Submit and Wait for Verification",
+          "desc": "SnapTap sends a verification link to your email. Your account is inactive until you click that link."
+        }
+      ],
+      "warning": "The email verification link expires in <b>15 minutes</b>. If it expires, you'll need to re-register."
+    },
+    "verify": {
+      "title": "2. Verify Your Email",
+      "body": "Check your inbox for an email from SnapTap with a verification link. Click it to activate your account. After verification, you can log in immediately.",
+      "tip": "Check your spam/junk folder if the email doesn't arrive within a minute."
+    },
+    "plan": {
+      "title": "3. Choose a Subscription Plan",
+      "body": "Each plan includes a monthly quota of <b>AR product scans</b> — Products in Inventory. After choosing a plan, your quota is immediately applied.",
+      "columns": {
+        "plan": "Plan",
+        "scans": "Scans / Month",
+        "bestFor": "Best For"
+      },
+      "customScans": "> 80 (you choose)",
+      "bestFor": {
+        "starter": "Testing & small catalogs",
+        "growth": "Growing brands",
+        "enterprise": "Large product libraries",
+        "custom": "Agencies & unique requirements"
+      },
+      "info": "You can upgrade or downgrade at any time from your dashboard. Downgrading to a smaller plan is blocked if you already have more products than the new plan allows."
+    },
+    "ios": {
+      "title": "4. Set Up the iOS App",
+      "body": "All product scanning is done through the Go SnapTap app available on the App Store. The web dashboard is used for management, analytics, and settings only.",
+      "items": [
+        "Download the Go SnapTap app from the App Store",
+        "Log in with the same username and password as your web account",
+        "The iOS app uses your iPhone's built-in LiDAR sensor to scan products",
+        "After scanning, you upload the generated model directly from the app"
+      ],
+      "warning": "Scanning requires an <b>iPhone Pro or iPhone Pro Max</b> running <b>iOS 18 or later</b> (iPhone 12 Pro or newer). Standard iPhone models do not have the LiDAR sensor required for 3D scanning."
+    }
+  },
+  "scanning": {
+    "title": "Scanning Products",
+    "intro": "The quality of your final AR product is determined by how you scan it. Follow these guidelines to get accurate, photorealistic 3D models.",
+    "requirements": {
+      "title": "Device Requirements for Scanning",
+      "compatible": {
+        "title": "Compatible Devices",
+        "items": [
+          "Any iPhone Pro / Pro Max with iOS 18 or later",
+          "iPhone 15 and onwards (Pro / Pro Max)",
+          "iPhone 14 Pro / Pro Max",
+          "iPhone 13 Pro / Pro Max",
+          "iPhone 12 Pro / Pro Max"
+        ]
+      },
+      "incompatible": {
+        "title": "NOT Compatible",
+        "items": [
+          "Standard iPhone models (no LiDAR)",
+          "iPhone 11 series and older",
+          "Any Android device",
+          "iPad (scanning not supported in app)",
+          "iOS 17 or older"
+        ]
+      }
+    },
+    "tips": {
+      "title": "Scanning Tips for Best Results",
+      "items": {
+        "lighting": {
+          "title": "Use Even, Diffused Lighting",
+          "desc": "Avoid harsh direct sunlight or a single bright spotlight. Soft, even lighting from multiple directions (like overcast daylight or softboxes) gives the LiDAR sensor the most accurate depth data and produces clean textures."
+        },
+        "around": {
+          "title": "Walk Completely Around the Object",
+          "desc": "Move slowly and capture the product from all angles — front, sides, back, top, and any recessed areas. Missing angles will result in holes or flat patches in the final 3D model."
+        },
+        "background": {
+          "title": "Use a Neutral Background",
+          "desc": "Place the product on a plain matte surface. Avoid cluttered backgrounds or identical-looking surroundings — the LiDAR sensor needs to distinguish the product from its environment."
+        },
+        "reflective": {
+          "title": "Avoid Highly Reflective or Transparent Objects",
+          "desc": "Mirrors, glass, and chrome surfaces confuse LiDAR depth sensors. For such products, consider using a matte spray coating temporarily, or contact support for specialized scanning advice."
+        },
+        "scale": {
+          "title": "Capture Full Scale",
+          "desc": "SnapTap renders your product at the exact scale it's scanned. Make sure you capture the entire product (including legs, handles, etc.) consistently, as customers will see it at 1:1 real-world size."
+        }
+      }
+    },
+    "upload": {
+      "title": "Uploading to SnapTap",
+      "body": "Once you finish scanning in the iOS app, you'll upload the model along with a product image and details.",
+      "steps": [
+        {
+          "title": "Enter Details",
+          "desc": "Add the product name, description, price, and category. Upload a product thumbnail image (used in listings and your dashboard)."
+        },
+        {
+          "title": "Choose Visibility",
+          "desc": "Set the product as Active (visible to customers) or Inactive (draft, not yet visible). You can toggle this anytime from the dashboard."
+        },
+        {
+          "title": "Scan Product",
+          "desc": "The SnapTap app captures the LiDAR data and generates a 3D model."
+        },
+        {
+          "title": "Submit",
+          "desc": "The app sends the model file and image to the SnapTap server. You'll immediately receive a confirmation — background processing starts right away."
+        }
+      ],
+      "info": "Uploading uses one scan from your monthly quota. If your quota reaches zero, uploads are blocked until upgrade or free up space by deleting old products."
+    },
+    "areaMode": {
+      "title": "Area Mode Functionality (New)",
+      "body": "SnapTap now supports <b>Area Mode</b>, designed specifically for scanning rooms, portions of rooms, and large objects (like furniture or outdoor setups) that don't fit into a standard object scan.",
+      "items": [
+        "Optimized for large extents: Area Mode maps out wide geometry without restricting you to a single, small bounding box.",
+        "Pause and resume: You can pause scanning at any time to move to a better vantage point, then resume without losing progress.",
+        "Efficient memory usage: Scans large spaces effectively while ensuring stable performance on your device.",
+        "Best for large-scale items: Ideal for big furniture pieces, room layouts, and vehicles."
+      ],
+      "tip": "When using Area Mode, ensure smooth movements and capture overlapping areas when resuming after a pause. The same lighting recommendations apply!"
+    }
+  },
+  "processing": {
+    "title": "Model Processing",
+    "intro": "After you submit a product, SnapTap's backend handles everything automatically. Here's exactly what happens behind the scenes.",
+    "pipeline": {
+      "title": "The Processing Pipeline",
+      "steps": {
+        "received": {
+          "label": "Upload Received",
+          "desc": "The server receives your 3D model and product details. A product record is created in the database immediately — the model URL is set to \"processing\" while work continues in the background."
+        },
+        "image": {
+          "label": "Product Image Stored",
+          "desc": "Your product thumbnail is uploaded to SnapTap's secured S3 cloud storage and linked to the product."
+        },
+        "conversion": {
+          "label": "Model Conversion",
+          "desc": "The model file is converted to a global accepted format by SnapTap's conversion service. Platforms that do not accept global format, will have an accepted format for their platform. This is the longest step and typically takes 1–5 minutes."
+        },
+        "qr": {
+          "label": "QR Code Generated",
+          "desc": "A unique QR code is generated and uploaded. It links directly to the SnapTap AR viewer page for this product (e.g. api.gosnaptap.com/model/name/{productId})."
+        },
+        "finalized": {
+          "label": "Product Finalized",
+          "desc": "The product record is updated with the final model URL and QR code URL. Your scan quota is decremented by 1 and your active/in-active product count is updated."
+        },
+        "notified": {
+          "label": "You're Notified",
+          "desc": "A notification appears in your app: \"Your product is converted successfully and is live\""
+        }
+      },
+      "warning": "If conversion fails for any reason (rare network issue, unsupported model), the product is automatically <b>rolled back and deleted</b> from your catalog. You will receive a failure notification."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "body": "SnapTap sends in-app notifications for key events. You'll see them in the notification bell in the navbar.",
+      "items": [
+        "Product Ready — when your product finishes processing successfully",
+        "Model Processing Failed — when your product fails to process",
+        "New Customer Rating — when a customer rates one of your products",
+        "New Customer Feedback — when a customer leaves a written review"
+      ]
+    },
+    "qr": {
+      "title": "QR Code Generation",
+      "body": "Each product gets a unique QR code that links to its AR viewer page. The QR code is created automatically as part of the processing pipeline — you don't need to do anything.",
+      "format": "QR Code URL format:",
+      "items": [
+        "Download the QR code PNG from your product dashboard",
+        "Print it on menus, price tags, in-store display cards, packaging inserts, or flyers",
+        "Share it digitally via WhatsApp, Instagram, email, or embed it in your website",
+        "The QR code never changes — it always points to the current version of the model"
+      ]
+    }
+  },
+  "inventory": {
+    "title": "Inventory & Dashboard",
+    "intro": "The SnapTap web dashboard is your control center for managing your AR product catalog.",
+    "manage": {
+      "title": "Managing Products",
+      "body": "Your inventory page lists all your products with their status, thumbnail, QR code, and model link.",
+      "cards": {
+        "active": {
+          "title": "Active Products",
+          "desc": "Visible to customers on the SnapTap marketplace. AR views are tracked and counted toward billing."
+        },
+        "inactive": {
+          "title": "Inactive Products",
+          "desc": "Hidden from the marketplace. AR views are not tracked. Use this for drafts or seasonal items."
+        },
+        "edit": {
+          "title": "Edit Product",
+          "desc": "Update the product name, description, price, category, or thumbnail image at any time. The 3D model itself cannot be replaced — re-upload as a new product."
+        },
+        "delete": {
+          "title": "Delete Product",
+          "desc": "Permanently removes the product, its 3D model, image, and QR code from SnapTap. This action cannot be undone."
+        }
+      },
+      "warning": "Your plan has a <b>maximum product limit</b> equal to your scan quota. If you hit the limit, you cannot add new products until you delete existing ones or upgrade your plan."
+    },
+    "embed": {
+      "title": "Embedding the AR Viewer on Your Website",
+      "body": "Every product has a shareable model viewer URL. You can embed it directly on your e-commerce website using an <code>'<iframe>'</code> tag.",
+      "tip": "Replace <b>YOUR_PRODUCT_ID</b> with the numeric ID shown on your product detail page. Contact support for any assistance."
+    },
+    "qr": {
+      "title": "Using QR Codes In The Real World",
+      "items": [
+        "Download the QR code PNG from the product detail page",
+        "Print at 300 DPI minimum — at least 3×3 cm on physical materials for reliable scanning",
+        "Add a short label like \"Scan to View in 3D\" or \"See it in Your Space\" next to the code",
+        "Test by scanning with both an iPhone and Android before mass printing",
+        "Use in-store shelf labels, printed menus, product tags, packaging boxes, or marketing flyers"
+      ]
+    }
+  },
+  "analytics": {
+    "title": "Analytics & Billing",
+    "views": {
+      "title": "AR View Tracking",
+      "body": "Every time a customer opens your product's AR viewer page (via QR scan or direct link), it is recorded as a <b>model view</b>. Views are tracked per product and per month.",
+      "insightsShows": "The Insights section of your dashboard shows:",
+      "items": [
+        "Total AR views per product",
+        "Monthly view trends",
+        "Active vs. inactive product count",
+        "Total models generated over your account lifetime",
+        "Scans remaining in your plan"
+      ]
+    },
+    "billing": {
+      "title": "How Billing Works",
+      "body": "SnapTap uses a <b>two-part billing model</b>:",
+      "parts": [
+        {
+          "title": "1. Monthly Subscription",
+          "desc": "Your base plan fee. Covers your monthly scan quota and platform access."
+        },
+        {
+          "title": "2. Per-View Usage",
+          "desc": "AR views contribute a small per-view charge based on your plan rate. This is tracked monthly per product."
+        }
+      ],
+      "info": "Billing is calculated monthly. You can view your current billing details, total views, and estimated charges from the Insights section of the dashboard."
+    },
+    "plans": {
+      "title": "Changing Your Subscription Plan",
+      "steps": [
+        {
+          "title": "Go to Payment & Subscription",
+          "desc": "Navigate to the Payment & Subscription page from the main navigation."
+        },
+        {
+          "title": "Go to Upgrade/Change Plan",
+          "desc": "Click on the Upgrade/Change Plan button."
+        },
+        {
+          "title": "Upgrade or Downgrade",
+          "desc": "You can upgrade or downgrade your plan by selecting the desired plan and clicking on the Upgrade/Change Plan button."
+        }
+      ],
+      "warning": "<b>Downgrading</b> to a plan with fewer allowed scans is blocked if you have more products than the new plan allows. Delete products first to enable the downgrade."
+    }
+  },
+  "customer": {
+    "title": "Customer Experience",
+    "intro": "From a customer's perspective, SnapTap is completely invisible — they just point their camera at a code and the product appears in their world.",
+    "items": {
+      "scan": {
+        "title": "Scan a QR Code",
+        "desc": "Customers use their native camera app (no QR reader needed on modern phones) to scan the SnapTap QR code printed on a menu, label, or display. They're taken directly to the product's AR viewer page."
+      },
+      "launch": {
+        "title": "AR Launches Automatically",
+        "desc": "On iOS, Apple Quick Look launches immediately after the 3D model loads. On Android, Google Scene Viewer opens via an intent. There is no manual 'enter AR' button to press — it just works."
+      },
+      "scale": {
+        "title": "True 1:1 Scale Placement",
+        "desc": "The product is placed in the camera view at exact real-world size. A chair looks exactly as big as a real chair. A dish appears the exact size as it would on the table. No estimation needed."
+      },
+      "rate": {
+        "title": "Rate and Review (coming soon)",
+        "desc": "Logged-in customers can leave a 1–5 star rating and a written review on any product they've experienced. Ratings are visible on the product listing and sent as a notification to the seller."
+      },
+      "favorites": {
+        "title": "Save Favorites (coming soon)",
+        "desc": "Logged-in customers can save products to their favorites list to revisit or compare later."
+      },
+      "contact": {
+        "title": "Contact the Seller (coming soon)",
+        "desc": "From any product listing on the SnapTap marketplace, customers can contact the seller directly. No middleman, no e-commerce checkout required — just direct communication."
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "stillQuestions": "Still have questions? We're happy to help.",
+    "contact": "Contact Support",
+    "items": [
+      {
+        "q": "Can I use any iPhone to scan products?",
+        "a": "No. Scanning requires an iPhone Pro or iPhone Pro Max (12 Pro or later) running iOS 18+. These are the only models with the LiDAR depth sensor required for accurate 3D scanning. Standard iPhone models (without Pro) cannot scan. However, any iPhone 6s or newer can view AR products."
+      },
+      {
+        "q": "How long does processing take after I upload a product?",
+        "a": "Most products are fully processed within 1–5 minutes. In rare cases conversion and upload to storage may take extra 30 seconds to 2 minutes depending on the size of the model."
+      },
+      {
+        "q": "What happens if the processing pipeline fails?",
+        "a": "If any step fails (conversion, QR generation, etc.), the product is automatically deleted from your catalog and your scan quota is NOT decremented. You'll receive a notification for the failure. You can retry the upload."
+      },
+      {
+        "q": "Can I replace the 3D model for an existing product?",
+        "a": "Not directly. The 3D model is permanent once uploaded. To update a model, delete the existing product and re-upload a new scan. Product details (name, description, price) can be edited without affecting the model."
+      },
+      {
+        "q": "Do customers need to download an app?",
+        "a": "No. Customers scan the QR code with their native camera app and the AR experience opens in the browser — no app download, no account creation required."
+      },
+      {
+        "q": "What devices support AR viewing?",
+        "a": "iOS: iPhone 6s+ in Safari using Apple Quick Look. Android: ARCore-supported devices using Google Scene Viewer. Desktop: Interactive 3D viewer (no AR). Most modern smartphones are supported."
+      },
+      {
+        "q": "Can I downgrade my plan?",
+        "a": "Yes, but only if your current product count is less than or equal to the new plan's scan quota. If you have more products than the new plan allows, you must delete products first."
+      },
+      {
+        "q": "Is the QR code permanent?",
+        "a": "Yes. Each QR code is permanently tied to its product. The link never changes. However, if you delete the product, the QR code link will no longer work."
+      },
+      {
+        "q": "Can I use SnapTap for a restaurant menu?",
+        "a": "Absolutely. Scan each dish, upload it, and print the generated QR codes on your physical menus or table cards. Customers scan the code and see the dish life-size before ordering."
+      },
+      {
+        "q": "How are AR views counted for billing?",
+        "a": "Each time a customer opens the AR viewer page for your product (via QR scan or direct link), it counts as one view. Views are tracked per product, per month, and contribute to the usage portion of your monthly bill."
+      }
+    ]
+  }
+}

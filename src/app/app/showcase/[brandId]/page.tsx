@@ -3,6 +3,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 import { Button, EmptyState, Spinner } from "@/app/app/components/ui";
 import { absoluteUrl } from "@/app/utils/site";
 import { cn } from "@/app/utils/cn";
@@ -29,7 +31,7 @@ const SEARCH_DEBOUNCE_MS = 350;
  */
 const AUTO_LOAD_LIMIT = 48;
 
-/** Products with no category, as a section. */
+/** Products with no category, as a section. Shown as `showcase.other`. */
 const OTHER = "Other";
 
 interface Section {
@@ -56,6 +58,8 @@ const toSections = (products: ShowcaseProduct[]): Section[] => {
 export default function ShowcasePage() {
   const params = useParams<{ brandId: string }>();
   const brandId = params?.brandId;
+  const t = useTranslations("showcase");
+  const fmt = useFormat();
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -161,31 +165,31 @@ export default function ShowcasePage() {
         {filtering && !firstLoad && (
           <div className="mb-6 flex items-center justify-between gap-3">
             <p className="text-sm text-content-muted" aria-live="polite">
-              {showcase.loading ? (
-                "Searching…"
-              ) : (
-                <>
-                  <span className="font-semibold text-content">{showcase.total}</span>{" "}
-                  {showcase.total === 1 ? "result" : "results"}
-                  {debouncedSearch && (
-                    <>
-                      {" "}for <span className="font-semibold text-content">“{debouncedSearch}”</span>
-                    </>
+              {showcase.loading
+                ? t("searching")
+                : t.rich(
+                    debouncedSearch && category
+                      ? "resultsForIn"
+                      : debouncedSearch
+                        ? "resultsFor"
+                        : category
+                          ? "resultsIn"
+                          : "results",
+                    {
+                      count: showcase.total,
+                      n: fmt.number(showcase.total),
+                      query: debouncedSearch,
+                      category: category ?? "",
+                      b: (chunks) => <span className="font-semibold text-content">{chunks}</span>,
+                    },
                   )}
-                  {category && (
-                    <>
-                      {" "}in <span className="font-semibold text-content">{category}</span>
-                    </>
-                  )}
-                </>
-              )}
             </p>
             <button
               type="button"
               onClick={clearFilters}
               className="shrink-0 text-sm font-semibold text-content underline underline-offset-4 hover:text-content-muted"
             >
-              Clear all
+              {t("clearAll")}
             </button>
           </div>
         )}
@@ -196,16 +200,18 @@ export default function ShowcasePage() {
           <EmptyState
             variant="bare"
             icon={filtering ? "solar:magnifer-linear" : "solar:box-minimalistic-linear"}
-            title={filtering ? "No matching products" : "Nothing here yet"}
+            title={filtering ? t("empty.noMatchTitle") : t("empty.noneTitle")}
             description={
               filtering
-                ? "Try a different word, or browse everything this brand has."
-                : `${showcase.brand?.name || "This brand"} hasn't published any products yet. Check back soon.`
+                ? t("empty.noMatchBody")
+                : showcase.brand?.name
+                  ? t("empty.noneBody", { brand: showcase.brand.name })
+                  : t("empty.noneBodyGeneric")
             }
             action={
               filtering ? (
                 <Button variant="secondary" size="md" onClick={clearFilters}>
-                  Show all products
+                  {t("showAll")}
                 </Button>
               ) : undefined
             }
@@ -230,11 +236,11 @@ export default function ShowcasePage() {
                         i > 0 && "mt-10",
                       )}
                     >
-                      {section.title}
+                      {section.title === OTHER ? t("other") : section.title}
                       {/* The whole category's size; during a search the
                           section holds only the matches, so it's left off. */}
                       {!debouncedSearch && count !== undefined && (
-                        <span className="text-sm font-medium text-content-subtle">{count}</span>
+                        <span className="text-sm font-medium text-content-subtle">{fmt.number(count)}</span>
                       )}
                     </h2>
                     <div className={SHOWCASE_GRID}>
@@ -259,22 +265,22 @@ export default function ShowcasePage() {
           {showcase.loadingMore ? (
             <span className="flex items-center gap-2 text-sm text-content-subtle">
               <Spinner size="sm" label={null} />
-              Loading more…
+              {t("loadingMore")}
             </span>
           ) : hasMore && !autoLoad && !showcase.loading ? (
             <>
               <p className="text-sm text-content-muted" aria-live="polite">
-                Showing {products.length} of {showcase.total}
+                {t("showingOf", { shown: fmt.number(products.length), total: fmt.number(showcase.total) })}
               </p>
               <Button variant="secondary" size="md" onClick={loadMore}>
-                Show more products
+                {t("showMore")}
               </Button>
             </>
           ) : null}
           {!hasMore && !firstLoad && products.length > 0 && !filtering && (
             <span className="flex items-center gap-2 text-sm text-content-subtle">
               <Icon icon="solar:check-circle-linear" width={16} />
-              You&apos;ve seen everything
+              {t("seenAll")}
             </span>
           )}
         </div>

@@ -1,0 +1,105 @@
+{
+  "closingCta": {
+    "title": "Put your first product in AR today.",
+    "subtitle": "7 days free. No card required.",
+    "startTrial": "Start free trial",
+    "seePricing": "See pricing"
+  },
+  "hero": {
+    "badge": "7-day free trial · no card required",
+    "title": "Let customers see your products in their own space.",
+    "body": "Scan a product with your iPhone and SnapTap turns it into a true-to-scale 3D model. Customers open it in AR from a QR code or a link, with nothing to install.",
+    "startTrial": "Start free trial",
+    "tryOnPhone": "Try it on your phone",
+    "proof": {
+      "noApp": "No app for your customers",
+      "platforms": "iPhone and Android",
+      "qrEveryProduct": "A QR code for every product"
+    },
+    "captionPointer": "Drag to turn it. This is the viewer your customers get.",
+    "captionTouch": "Tap the AR button to place it in your room."
+  },
+  "features": {
+    "eyebrow": "Features",
+    "title": "Everything you need to sell in AR",
+    "items": {
+      "scale": {
+        "title": "True to scale",
+        "text": "Models open at real size, so a customer sees exactly how much room it takes."
+      },
+      "noApp": {
+        "title": "No app to install",
+        "text": "AR opens straight from the phone's camera or browser, on iPhone and Android."
+      },
+      "qr": {
+        "title": "A QR code for every product",
+        "text": "Made for you with each upload, ready to print on tags, menus and packaging."
+      },
+      "share": {
+        "title": "Share or embed",
+        "text": "Every product has its own link for your site, social posts, email or WhatsApp."
+      },
+      "dashboard": {
+        "title": "One dashboard",
+        "text": "Edit products, hide them from customers or make them live again, in one place."
+      },
+      "insights": {
+        "title": "AR view insights",
+        "text": "See how often each product is opened in AR, and how that compares with the period before."
+      }
+    }
+  },
+  "steps": {
+    "eyebrow": "How it works",
+    "title": "From product to AR in three steps",
+    "subtitle": "Snap it, share it, and let customers place it in their own room.",
+    "items": {
+      "snap": {
+        "word": "Snap",
+        "title": "Scan the product",
+        "text": "Walk around it with the SnapTap iPhone app. Its LiDAR scan becomes a true-to-scale 3D model, processed for you.",
+        "alt": "A phone capturing a lounge chair, the recovered 3D mesh building up on its screen"
+      },
+      "tap": {
+        "word": "Tap",
+        "title": "Share it anywhere",
+        "text": "Every product gets a QR code and a link. Print the code on tags, menus and packaging, or put the link on your site.",
+        "alt": "A QR code on a product tag, and a phone showing the chair placed in the room it is pointed at"
+      },
+      "experience": {
+        "word": "Experience",
+        "title": "Customers see it in place",
+        "text": "One scan or tap opens it in AR at real size, on iPhone or Android. They walk around it before they buy.",
+        "alt": "The chair standing at true scale in a living room, with its footprint and height measured"
+      }
+    }
+  },
+  "try": {
+    "eyebrow": "Try it yourself",
+    "title": "Put it in your room, right now.",
+    "bodyPointer": "Point your phone's camera at the code. It opens the same 3D model in AR, the way your customers would see your products. No app, no sign-up.",
+    "bodyTouch": "On your phone already? Tap the AR button on the model below and place it in the room you're in. No app, no sign-up.",
+    "qrAlt": "QR code that opens a demo 3D model in AR"
+  },
+  "useCases": {
+    "eyebrow": "Who it's for",
+    "title": "Wherever size and look decide the sale",
+    "items": {
+      "stores": {
+        "title": "Online stores",
+        "text": "Add a “View in AR” link to your product pages, so shoppers check size and fit before they order.",
+        "alt": "A product page with a View in AR button, and the model stepping out of the page"
+      },
+      "restaurants": {
+        "title": "Restaurants and cafés",
+        "text": "Put a QR code on the menu. Guests see the dish on their table, at real size, before they order it.",
+        "alt": "A printed menu with a QR code, and the dish it links to rendered above the table"
+      },
+      "furniture": {
+        "title": "Furniture and showrooms",
+        "text": "Let customers place the piece in their own room, so they know it fits the space and suits the style.",
+        "alt": "An armchair placed at true scale on a living-room rug, its height measured against the room"
+      }
+    }
+  }
+}

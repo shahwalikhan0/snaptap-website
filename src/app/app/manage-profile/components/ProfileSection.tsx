@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/app/utils/toast";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 
 import { Avatar, Button, Input, Textarea } from "@/app/app/components/ui";
 import type { AdminDataType } from "@/app/app/types/admin-data";
@@ -18,14 +19,14 @@ const fromAdmin = (a: AdminDataType): ProfileDraft => ({
 
 /** Mirrors the server (utils/username.js): no spaces, and no "@" — login
  *  takes a username or an email, so an address-shaped username would
- *  collide with somebody's email. */
+ *  collide with somebody's email. Returns a key under `profile.profile.errors`. */
 const usernameError = (u: string) =>
   !u.trim()
-    ? "Choose a username."
+    ? "usernameRequired"
     : /\s/.test(u)
-      ? "Usernames can't contain spaces."
+      ? "usernameSpaces"
       : u.includes("@")
-        ? 'Usernames can\'t contain "@".'
+        ? "usernameAt"
         : undefined;
 
 const AVATAR_PX = 256;
@@ -76,6 +77,7 @@ export function ProfileSection({
   passwordSaving,
   onChangePassword,
 }: ProfileSectionProps) {
+  const t = useTranslations("profile");
   /* ── Profile ── */
   const [draft, setDraft] = useState<ProfileDraft>(() => fromAdmin(admin));
   const [submitted, setSubmitted] = useState(false);
@@ -97,8 +99,9 @@ export function ProfileSection({
     if (serverError.field === k) setServerError({});
   };
 
+  const uErrorKey = submitted ? usernameError(draft.username) : undefined;
   const uError =
-    (submitted ? usernameError(draft.username) : undefined) ??
+    (uErrorKey ? t(`profile.errors.${uErrorKey}`) : undefined) ??
     (serverError.field === "username" ? serverError.error : undefined);
 
   const saveProfile = async () => {
@@ -115,13 +118,13 @@ export function ProfileSection({
   const pickPhoto = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("That file isn't an image.");
+      toast.error(t("profile.notImage"));
       return;
     }
     try {
       set("image_url", await toAvatarDataUrl(file));
     } catch {
-      toast.error("Couldn't read that image. Try a JPG or PNG.");
+      toast.error(t("profile.imageReadFailed"));
     }
   };
 
@@ -129,10 +132,10 @@ export function ProfileSection({
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [pwSubmitted, setPwSubmitted] = useState(false);
   const pwErrors = {
-    current: pw.current ? undefined : "Enter your current password.",
+    current: pw.current ? undefined : t("password.errors.current"),
     next:
-      pw.next.length >= 6 ? undefined : "Use at least 6 characters.",
-    confirm: pw.confirm === pw.next ? undefined : "Doesn't match the new password.",
+      pw.next.length >= 6 ? undefined : t("password.errors.next"),
+    confirm: pw.confirm === pw.next ? undefined : t("password.errors.confirm"),
   };
   const pwDirty = !!(pw.current || pw.next || pw.confirm);
 
@@ -149,19 +152,19 @@ export function ProfileSection({
   return (
     <div className="space-y-6">
       <SettingsCard
-        title="Profile"
-        description="How you appear across SnapTap."
+        title={t("profile.title")}
+        description={t("profile.description")}
         onSubmit={saveProfile}
-        footerNote={dirty ? "You have unsaved changes." : "Usernames are saved in lowercase."}
+        footerNote={dirty ? t("unsaved") : t("profile.lowercaseNote")}
         footerAction={
           <>
             {dirty && (
               <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(original)}>
-                Discard
+                {t("discard")}
               </Button>
             )}
             <Button type="submit" size="sm" loading={saving} disabled={!dirty}>
-              Save profile
+              {t("profile.save")}
             </Button>
           </>
         }
@@ -172,16 +175,16 @@ export function ProfileSection({
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" variant="secondary" onClick={() => fileRef.current?.click()}>
                 <Icon icon="solar:upload-minimalistic-linear" width={15} />
-                {draft.image_url ? "Change photo" : "Upload photo"}
+                {draft.image_url ? t("profile.changePhoto") : t("profile.uploadPhoto")}
               </Button>
               {draft.image_url && (
                 <Button type="button" size="sm" variant="ghost" onClick={() => set("image_url", null)}>
-                  Remove
+                  {t("profile.removePhoto")}
                 </Button>
               )}
             </div>
             <p className="mt-1.5 text-xs text-content-subtle">
-              JPG or PNG. Cropped to a square.
+              {t("profile.photoHint")}
             </p>
           </div>
           <input
@@ -198,20 +201,21 @@ export function ProfileSection({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
-            label="Display name"
+            label={t("profile.displayName")}
             value={draft.name}
             onChange={(e) => set("name", e.target.value)}
             autoComplete="name"
             maxLength={80}
           />
           <Input
-            label="Username"
+            label={t("profile.username")}
+            dir="ltr"
             required
             value={draft.username}
             onChange={(e) => set("username", e.target.value)}
             leading={<span className="text-sm">@</span>}
             // "@" is narrower than the 17px icons the default inset is sized for.
-            className="pl-8"
+            className="ps-8"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
@@ -220,20 +224,21 @@ export function ProfileSection({
           />
           <div className="sm:col-span-2">
             <Input
-              label="Email"
+              label={t("profile.email")}
               type="email"
+              dir="ltr"
               value={admin.email ?? ""}
               disabled
-              hint="Your sign-in email can't be changed here."
+              hint={t("profile.emailHint")}
             />
           </div>
           <div className="sm:col-span-2">
             <Textarea
-              label="Bio"
+              label={t("profile.bio")}
               rows={4}
               value={draft.description}
               onChange={(e) => set("description", e.target.value)}
-              placeholder="A sentence or two about your business."
+              placeholder={t("profile.bioPlaceholder")}
               maxLength={500}
               hint={`${draft.description.length}/500`}
             />
@@ -242,13 +247,13 @@ export function ProfileSection({
       </SettingsCard>
 
       <SettingsCard
-        title="Password"
-        description="Use at least 6 characters."
+        title={t("password.title")}
+        description={t("password.description")}
         onSubmit={savePassword}
-        footerNote="Forgot it? Sign out and use “Forgot password” on the sign-in page."
+        footerNote={t("password.forgotNote")}
         footerAction={
           <Button type="submit" size="sm" loading={passwordSaving} disabled={!pwDirty}>
-            Update password
+            {t("password.update")}
           </Button>
         }
       >
@@ -258,7 +263,7 @@ export function ProfileSection({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2 sm:max-w-[calc(50%-0.5rem)]">
             <Input
-              label="Current password"
+              label={t("password.current")}
               type="password"
               autoComplete="current-password"
               value={pw.current}
@@ -267,7 +272,7 @@ export function ProfileSection({
             />
           </div>
           <Input
-            label="New password"
+            label={t("password.new")}
             type="password"
             autoComplete="new-password"
             value={pw.next}
@@ -275,7 +280,7 @@ export function ProfileSection({
             error={pwSubmitted ? pwErrors.next : undefined}
           />
           <Input
-            label="Confirm new password"
+            label={t("password.confirm")}
             type="password"
             autoComplete="new-password"
             value={pw.confirm}

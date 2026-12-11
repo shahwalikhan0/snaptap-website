@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { cn } from "@/app/utils/cn";
@@ -16,10 +18,10 @@ import { cn } from "@/app/utils/cn";
  * else in the bar.
  */
 const NAV = [
-  { name: "Product", href: "/app/product" },
-  { name: "Pricing", href: "/app/pricing" },
-  { name: "Docs", href: "/app/docs" },
-];
+  { key: "product", href: "/app/product" },
+  { key: "pricing", href: "/app/pricing" },
+  { key: "docs", href: "/app/docs" },
+] as const;
 
 const isCurrent = (pathname: string | null, href: string) =>
   pathname === href || !!pathname?.startsWith(`${href}/`);
@@ -59,6 +61,7 @@ const primaryCta = cn(
  * their own slim header (`auth/AuthLayout`).
  */
 const Navbar = () => {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const { isLoggedIn, isInitialized } = useAdmin();
   const [open, setOpen] = useState(false);
@@ -85,7 +88,7 @@ const Navbar = () => {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
       <nav
         ref={navRef}
-        aria-label="Main"
+        aria-label={t("mainLabel")}
         className="pointer-events-auto mx-auto max-w-7xl rounded-card border border-surface-line bg-surface-card/95 shadow-popover backdrop-blur-md supports-[backdrop-filter]:bg-surface-card/90"
       >
         {/* Flex on phones, where there is no centre column and two equal
@@ -125,7 +128,7 @@ const Navbar = () => {
                         : "text-content-muted hover:bg-surface-card-hover hover:text-content",
                     )}
                   >
-                    {item.name}
+                    {t(`links.${item.key}`)}
                   </Link>
                 </li>
               );
@@ -133,14 +136,15 @@ const Navbar = () => {
           </ul>
 
           <div className="flex items-center justify-end gap-1 sm:gap-2">
+            <LanguageSwitcher compact />
             {/* Held back until the session cookie has been read, so a
                 signed-in visitor doesn't see "Start free trial" flip to
                 "Dashboard" a frame later. */}
             {isInitialized &&
               (isLoggedIn ? (
                 <Link href="/app/inventory" className={primaryCta}>
-                  Dashboard
-                  <Icon icon="solar:arrow-right-linear" width={16} />
+                  {t("dashboard")}
+                  <Icon className="rtl:-scale-x-100" icon="solar:arrow-right-linear" width={16} />
                 </Link>
               ) : (
                 <>
@@ -151,10 +155,10 @@ const Navbar = () => {
                       focusRing,
                     )}
                   >
-                    Sign in
+                    {t("signIn")}
                   </Link>
                   <Link href="/app/sign-up" className={primaryCta}>
-                    Start free trial
+                    {t("startTrial")}
                   </Link>
                 </>
               ))}
@@ -164,9 +168,9 @@ const Navbar = () => {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls="site-menu"
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? t("closeMenu") : t("openMenu")}
               className={cn(
-                "-mr-1 flex size-10 items-center justify-center rounded-full text-content transition-colors hover:bg-surface-card-hover md:hidden",
+                "-me-1 flex size-10 items-center justify-center rounded-full text-content transition-colors hover:bg-surface-card-hover md:hidden",
                 focusRing,
               )}
             >
@@ -202,8 +206,8 @@ const Navbar = () => {
                             : "text-content-muted hover:bg-surface-card-hover hover:text-content",
                         )}
                       >
-                        {item.name}
-                        <Icon icon="solar:alt-arrow-right-linear" width={18} className="text-content-subtle" />
+                        {t(`links.${item.key}`)}
+                        <Icon icon="solar:alt-arrow-right-linear" width={18} className="rtl:-scale-x-100 text-content-subtle" />
                       </Link>
                     </li>
                   );
@@ -218,7 +222,7 @@ const Navbar = () => {
                     focusRing,
                   )}
                 >
-                  Sign in
+                  {t("signIn")}
                 </Link>
               )}
             </motion.div>

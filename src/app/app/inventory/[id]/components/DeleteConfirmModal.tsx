@@ -1,6 +1,7 @@
 "use client";
 
 import { Modal } from "antd";
+import { useTranslations } from "next-intl";
 
 interface DeleteConfirmModalProps {
   visible: boolean;
@@ -15,16 +16,18 @@ export function DeleteConfirmModal({
   onConfirm,
   deleting,
 }: DeleteConfirmModalProps) {
+  const t = useTranslations("inventory.delete");
   return (
     <Modal
       open={visible}
       onCancel={onCancel}
       onOk={onConfirm}
-      okText="Delete Product"
+      okText={t("confirm")}
+      cancelText={t("cancel")}
       okButtonProps={{ danger: true, loading: deleting }}
       title={
         <span className="text-lg font-bold text-content">
-          Delete this product?
+          {t("title")}
         </span>
       }
       centered
@@ -33,20 +36,20 @@ export function DeleteConfirmModal({
           browser closes the <p> early and React can hydrate it differently
           than it rendered on the server. */}
       <p className="text-sm text-content-muted leading-relaxed">
-        This cannot be undone. Deleting it permanently removes:
+        {t("intro")}
       </p>
       <ul className="mt-3 space-y-1.5 text-sm text-content-muted">
         <li className="flex gap-2">
           <span className="text-content-disabled">&bull;</span>
-          Product details and files (images, 3D model, QR code)
+          {t("files")}
         </li>
         <li className="flex gap-2">
           <span className="text-content-disabled">&bull;</span>
-          All analytics for it (views, hits, ratings)
+          {t("analytics")}
         </li>
         <li className="flex gap-2">
           <span className="text-content-disabled">&bull;</span>
-          Customer feedback and favourites
+          {t("feedback")}
         </li>
       </ul>
     </Modal>

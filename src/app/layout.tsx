@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { dirOf } from "@/i18n/config";
 import "./globals.css";
 import { AdminProvider } from "./hooks/useAdminContext";
 import { MotionProvider } from "./hooks/MotionProvider";
@@ -43,15 +46,21 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // From the NEXT_LOCALE cookie (src/i18n/request.ts). `dir` flips the whole
+  // layout for Arabic; components use logical classes (ms-/pe-/start-/end-)
+  // so they follow it without per-language code.
+  const locale = await getLocale();
+  const messages = await getMessages();
   return (
     <AdminProvider>
-      <html lang="en">
+      <html lang={locale} dir={dirOf(locale)}>
         <body className="antialiased">
+          <NextIntlClientProvider locale={locale} messages={messages}>
           {/* ThemeProvider wraps AntdProvider: antd's palette is computed
               from a seed at render time, so it has to re-render when the
               theme changes rather than reading a CSS variable. */}
@@ -62,6 +71,7 @@ export default function RootLayout({
               </MotionProvider>
             </AntdProvider>
           </ThemeProvider>
+          </NextIntlClientProvider>
         </body>
       </html>
     </AdminProvider>

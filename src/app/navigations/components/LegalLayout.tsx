@@ -5,6 +5,7 @@ import Navbar from "../../app/components/navbar";
 import Footer from "../../app/components/footer";
 import { pageContainer } from "../../app/components/marketing/SectionHeading";
 import { cn } from "@/app/utils/cn";
+import { useLocale, useTranslations } from "next-intl";
 
 interface TocItem {
   id: string;
@@ -44,6 +45,12 @@ export function LegalLayout({
   updated?: string;
   children: ReactNode;
 }) {
+  const t = useTranslations("nav.legal");
+  // The policies exist in English only, and the English text governs. In
+  // Arabic the chrome is translated, a notice says so, and the English
+  // body keeps its own language and direction so it still reads correctly.
+  const englishOnly = useLocale() !== "en";
+  const en = englishOnly ? ({ lang: "en", dir: "ltr" } as const) : {};
   const article = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<TocItem[]>([]);
   const [active, setActive] = useState<string | null>(null);
@@ -89,7 +96,7 @@ export function LegalLayout({
                 : "text-content-muted hover:text-content",
             )}
           >
-            {item.label}
+            <span {...en}>{item.label}</span>
           </a>
         </li>
       ))}
@@ -102,9 +109,18 @@ export function LegalLayout({
 
       <main className={`${pageContainer} pb-20 pt-28 sm:pt-36`}>
         <header className="max-w-3xl border-b border-surface-line pb-8">
-          <p className="mb-3 text-sm font-semibold text-brand-text">Legal</p>
-          <h1 className="text-4xl font-semibold tracking-tight text-content sm:text-5xl">{title}</h1>
-          {updated && <p className="mt-4 text-sm text-content-subtle">Last updated {updated}</p>}
+          <p className="mb-3 text-sm font-semibold text-brand-text">{t("eyebrow")}</p>
+          <h1 {...en} className="text-4xl font-semibold tracking-tight text-content sm:text-5xl">{title}</h1>
+          {updated && (
+            <p className="mt-4 text-sm text-content-subtle">
+              {t.rich("updated", { date: () => <span {...en}>{updated}</span> })}
+            </p>
+          )}
+          {englishOnly && (
+            <p className="mt-4 rounded-control border border-surface-line bg-surface-inset px-4 py-3 text-sm text-content-muted">
+              {t("englishOnly")}
+            </p>
+          )}
         </header>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
@@ -113,17 +129,17 @@ export function LegalLayout({
               <>
                 <details className="group rounded-card border border-surface-line lg:hidden">
                   <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-content [&::-webkit-details-marker]:hidden">
-                    On this page
+                    {t("onThisPage")}
                     <span aria-hidden className="text-content-subtle transition-transform group-open:rotate-180">
                       ▾
                     </span>
                   </summary>
-                  <nav aria-label="On this page" className="border-t border-surface-line p-2">
+                  <nav aria-label={t("onThisPage")} className="border-t border-surface-line p-2">
                     {toc}
                   </nav>
                 </details>
-                <nav aria-label="On this page" className="sticky top-28 hidden lg:block">
-                  <p className="mb-2 px-3 text-sm font-semibold text-content">On this page</p>
+                <nav aria-label={t("onThisPage")} className="sticky top-28 hidden lg:block">
+                  <p className="mb-2 px-3 text-sm font-semibold text-content">{t("onThisPage")}</p>
                   {toc}
                 </nav>
               </>
@@ -131,7 +147,7 @@ export function LegalLayout({
           </aside>
 
           {/* ~70 characters a line: the measure long-form text reads best at. */}
-          <div ref={article} className="max-w-[70ch] text-[15px] leading-relaxed sm:text-base">
+          <div ref={article} {...en} className="max-w-[70ch] text-[15px] leading-relaxed sm:text-base">
             {children}
           </div>
         </div>

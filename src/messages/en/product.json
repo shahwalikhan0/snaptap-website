@@ -1,0 +1,160 @@
+{
+  "hero": {
+    "eyebrow": "The product",
+    "title": "Everything it takes to put a product in AR.",
+    "body": "Scan it with the SnapTap iPhone app, manage it from your dashboard, and share it with a QR code or a link. Your customers open it on iPhone or Android with nothing to install.",
+    "startTrial": "Start free trial",
+    "seePricing": "See pricing",
+    "onThisPage": "On this page",
+    "tour": {
+      "capture": {
+        "label": "Capture",
+        "text": "Scan it with your iPhone"
+      },
+      "manage": {
+        "label": "Manage",
+        "text": "Run it from one dashboard"
+      },
+      "share": {
+        "label": "Share",
+        "text": "QR code, link or embed"
+      },
+      "customers": {
+        "label": "Your customers",
+        "text": "AR with nothing to install"
+      }
+    }
+  },
+  "capture": {
+    "eyebrow": "Capture",
+    "title": "Scan it with your iPhone.",
+    "intro": "No studio, no 3D artist. Walk around the product with the Go SnapTap app and it builds the model for you.",
+    "points": {
+      "guided": {
+        "title": "Guided capture",
+        "text": "The app tells you where to move and when it has seen enough, so the first scan is a usable one."
+      },
+      "scale": {
+        "title": "True to scale",
+        "text": "The iPhone's LiDAR scanner measures depth as you go, so the model is the product's real size, not a guess."
+      },
+      "review": {
+        "title": "Review, then upload",
+        "text": "Check the model on your phone before it goes up. SnapTap then prepares it for iPhone, Android and the web."
+      }
+    },
+    "visualAlt": "A phone scanning a chair, with the 3D model forming on screen"
+  },
+  "manage": {
+    "eyebrow": "Manage",
+    "title": "Every product, one dashboard.",
+    "intro": "Your catalog, its QR codes and how often customers open each product, in one place.",
+    "points": {
+      "inventory": {
+        "title": "Your inventory",
+        "text": "Each product with its image, category, QR code and AR link. Edit the details whenever they change."
+      },
+      "live": {
+        "title": "Live or hidden",
+        "text": "Take a product off sale and hide it: it leaves your showcase and its QR code stops opening it. Make it live again in one click."
+      },
+      "insights": {
+        "title": "Insights",
+        "text": "AR views for every product, compared with the period before, so you can see what customers actually open."
+      }
+    },
+    "sketch": {
+      "inventory": "Inventory",
+      "views": "AR views, this month",
+      "live": "Live",
+      "inactive": "Inactive",
+      "rows": {
+        "chair": "Lounge chair",
+        "lamp": "Table lamp",
+        "sideTable": "Side table",
+        "vase": "Floor vase"
+      },
+      "categories": {
+        "furniture": "Furniture",
+        "lighting": "Lighting",
+        "decor": "Decor"
+      }
+    }
+  },
+  "share": {
+    "eyebrow": "Share",
+    "title": "Put it wherever your customers are.",
+    "intro": "Print it, send it or build it into your site. Every route opens the same model, in AR, with nothing to install.",
+    "visualAlt": "A catalog of products in a browser, and one of them placed in a room on a phone",
+    "showcase": {
+      "title": "Your showcase page",
+      "text": "A public page with every live product, filterable by category, with its own QR code and link. One code on a restaurant table opens the whole menu; one link in your bio opens the whole catalog."
+    },
+    "ways": {
+      "qr": {
+        "title": "A QR code for every product",
+        "text": "Made for you when the model is uploaded. Print it on a menu, a price tag, packaging or a flyer."
+      },
+      "link": {
+        "title": "A link to send anywhere",
+        "text": "Paste it into WhatsApp, Instagram or an email. It opens the same viewer as the code."
+      },
+      "embed": {
+        "title": "Embed it on your site",
+        "text": "Put the viewer on your own product pages with an iframe. The <docs>docs</docs> show how."
+      }
+    }
+  },
+  "customers": {
+    "eyebrow": "Your customers",
+    "title": "No app. No account. Just the camera.",
+    "intro": "They scan the code, the model loads in the browser, and one tap puts it in the room at its real size. They can walk around it and move it before they decide.",
+    "platforms": {
+      "iphone": {
+        "name": "iPhone",
+        "text": "Opens in AR Quick Look, which is built into iOS."
+      },
+      "android": {
+        "name": "Android",
+        "text": "Opens in Google's Scene Viewer on phones with Google Play Services for AR."
+      },
+      "computer": {
+        "name": "Computer",
+        "text": "Shows the 3D model to turn and zoom. Placing it in a room needs a phone."
+      }
+    },
+    "captionPointer": "The same viewer your customers get. Drag to turn it.",
+    "captionTouch": "Tap the AR button to place it in your room."
+  },
+  "requirements": {
+    "eyebrow": "What you need",
+    "title": "One iPhone to start.",
+    "intro": "Scanning needs a recent Pro iPhone. Everything after that runs in a browser, yours and your customers'.",
+    "columns": {
+      "you": {
+        "title": "You",
+        "items": {
+          "iphone": "An iPhone with a LiDAR scanner: iPhone 12 Pro or any later Pro model",
+          "ios": "iOS 18 or later",
+          "app": "The Go SnapTap app and a SnapTap account"
+        }
+      },
+      "customers": {
+        "title": "Your customers",
+        "items": {
+          "camera": "A phone camera to scan the code (or just the link)",
+          "phone": "An iPhone, or an Android phone with Google Play Services for AR, to see it in their room",
+          "browser": "Any web browser to see it in 3D"
+        }
+      }
+    }
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "title": "Pay for the products you list and the views they get.",
+    "intro": "Each plan sets how many products you can keep live and includes a monthly allowance of AR views; views beyond it are billed per view. Every plan starts with a 7-day free trial, no card required.",
+    "popular": "Most popular",
+    "custom": "Need more? The Custom plan lets you set your own product limit ({min}+).",
+    "seeFull": "See full pricing"
+  }
+}

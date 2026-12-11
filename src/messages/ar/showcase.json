@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "معرض المنتجات | SnapTap",
+    "description": "تصفّح المنتجات واختبرها بتقنية الواقع المعزز مع SnapTap.",
+    "brandDescription": "تصفّح منتجات {brand} وشاهدها في مساحتك الخاصة بتقنية AR."
+  },
+  "other": "أخرى",
+  "searching": "جارٍ البحث…",
+  "results": "{count, plural, zero {<b>{n}</b> نتيجة} one {نتيجة واحدة} two {نتيجتان} few {<b>{n}</b> نتائج} many {<b>{n}</b> نتيجة} other {<b>{n}</b> نتيجة}}",
+  "resultsFor": "{count, plural, zero {<b>{n}</b> نتيجة لـ <b>“{query}”</b>} one {نتيجة واحدة لـ <b>“{query}”</b>} two {نتيجتان لـ <b>“{query}”</b>} few {<b>{n}</b> نتائج لـ <b>“{query}”</b>} many {<b>{n}</b> نتيجة لـ <b>“{query}”</b>} other {<b>{n}</b> نتيجة لـ <b>“{query}”</b>}}",
+  "resultsIn": "{count, plural, zero {<b>{n}</b> نتيجة في <b>{category}</b>} one {نتيجة واحدة في <b>{category}</b>} two {نتيجتان في <b>{category}</b>} few {<b>{n}</b> نتائج في <b>{category}</b>} many {<b>{n}</b> نتيجة في <b>{category}</b>} other {<b>{n}</b> نتيجة في <b>{category}</b>}}",
+  "resultsForIn": "{count, plural, zero {<b>{n}</b> نتيجة لـ <b>“{query}”</b> في <b>{category}</b>} one {نتيجة واحدة لـ <b>“{query}”</b> في <b>{category}</b>} two {نتيجتان لـ <b>“{query}”</b> في <b>{category}</b>} few {<b>{n}</b> نتائج لـ <b>“{query}”</b> في <b>{category}</b>} many {<b>{n}</b> نتيجة لـ <b>“{query}”</b> في <b>{category}</b>} other {<b>{n}</b> نتيجة لـ <b>“{query}”</b> في <b>{category}</b>}}",
+  "clearAll": "مسح الكل",
+  "empty": {
+    "noMatchTitle": "لا توجد منتجات مطابقة",
+    "noneTitle": "لا يوجد شيء هنا بعد",
+    "noMatchBody": "جرّب كلمة أخرى، أو تصفّح كل ما لدى هذه العلامة التجارية.",
+    "noneBody": "لم تنشر {brand} أي منتجات بعد. عُد قريبًا.",
+    "noneBodyGeneric": "لم تنشر هذه العلامة التجارية أي منتجات بعد. عُد قريبًا."
+  },
+  "showAll": "عرض كل المنتجات",
+  "loadingMore": "جارٍ تحميل المزيد…",
+  "showingOf": "عرض {shown} من {total}",
+  "showMore": "عرض المزيد من المنتجات",
+  "seenAll": "لقد شاهدت كل شيء",
+  "loadingProducts": "جارٍ تحميل المنتجات",
+  "logoAlt": "شعار {brand}",
+  "header": {
+    "search": "البحث في المنتجات",
+    "searchBrand": "البحث في {brand}",
+    "clearSearch": "مسح البحث",
+    "shareAria": "مشاركة هذا المعرض",
+    "share": "مشاركة"
+  },
+  "hero": {
+    "less": "أقل",
+    "more": "المزيد",
+    "productCount": "{count, plural, zero {{n} منتج} one {منتج واحد} two {منتجان} few {{n} منتجات} many {{n} منتجًا} other {{n} منتج}}",
+    "tapHint": "اضغط على منتج لتراه في مساحتك"
+  },
+  "chips": {
+    "all": "الكل",
+    "aria": "التصفية حسب الفئة"
+  },
+  "status": {
+    "unavailable": {
+      "title": "هذا المعرض متوقف مؤقتًا",
+      "body": "المعرض غير متاح حاليًا. عُد قريبًا."
+    },
+    "not-found": {
+      "title": "لم يُعثر على المعرض",
+      "body": "ربما كُتب الرابط بشكل خاطئ، أو ربما انتقلت العلامة التجارية."
+    },
+    "network": {
+      "title": "تعذّر تحميل هذا المعرض",
+      "body": "تحقّق من اتصالك وحاول مرة أخرى."
+    },
+    "tryAgain": "حاول مرة أخرى"
+  },
+  "footer": {
+    "poweredBy": "مدعوم من <b>SnapTap</b>",
+    "cta": "اعرض منتجاتك بتقنية AR"
+  },
+  "card": {
+    "viewAria": "عرض {name} بتقنية AR",
+    "preparingAria": "{name}، النموذج ثلاثي الأبعاد قيد التجهيز",
+    "viewInAR": "عرض بتقنية AR",
+    "preparing": "تجهيز 3D",
+    "qrAria": "عرض رمز QR لـ {name}",
+    "openOnPhone": "افتح على هاتفك"
+  },
+  "share": {
+    "nativeTitle": "{brand} على SnapTap",
+    "title": "مشاركة المعرض",
+    "body": "يمكن لأي شخص يمسح هذا الرمز تصفّح جميع منتجات {brand} بتقنية AR.",
+    "qrAlt": "رمز QR لمعرض {brand}",
+    "copied": "تم النسخ",
+    "copy": "نسخ",
+    "download": "تنزيل رمز QR",
+    "more": "خيارات أخرى"
+  },
+  "qr": {
+    "alt": "رمز QR لـ {name}",
+    "hint": "امسح الرمز بكاميرا هاتفك لتضعه في غرفتك."
+  }
+}

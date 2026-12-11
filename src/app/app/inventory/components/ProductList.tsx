@@ -3,13 +3,15 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 
 import { Badge, Skeleton } from "@/app/app/components/ui";
 import { ProductThumb } from "@/app/app/components/products/ProductThumb";
 import { cn } from "@/app/utils/cn";
-import { formatPrice } from "@/app/utils/currency";
+import { useMoney } from "@/app/hooks/useMoney";
 import type { Product } from "../types";
-import { formatShortDate, isModelReady } from "../utils";
+import { isModelReady } from "../utils";
 import { ProductActions } from "./ProductActions";
 
 /**
@@ -18,20 +20,22 @@ import { ProductActions } from "./ProductActions";
  */
 const COLUMNS = "md:grid-cols-[minmax(0,1fr)_104px_136px_96px_112px_32px]";
 
-const StatusBadge = ({ active }: { active: boolean }) => (
-  <Badge tone={active ? "success" : "neutral"}>{active ? "Live" : "Inactive"}</Badge>
-);
+function StatusBadge({ active }: { active: boolean }) {
+  const t = useTranslations("inventory.status");
+  return <Badge tone={active ? "success" : "neutral"}>{active ? t("live") : t("inactive")}</Badge>;
+}
 
 function ModelState({ ready }: { ready: boolean }) {
+  const t = useTranslations("inventory.model");
   return ready ? (
     <span className="inline-flex items-center gap-1.5 text-sm text-content-muted">
       <Icon icon="solar:check-circle-linear" width={16} className="text-success-text" />
-      Ready
+      {t("ready")}
     </span>
   ) : (
     <span className="inline-flex items-center gap-1.5 text-sm text-warning-text">
       <Icon icon="solar:refresh-circle-linear" width={16} />
-      Processing
+      {t("processing")}
     </span>
   );
 }
@@ -55,6 +59,9 @@ interface ProductListProps {
  * product (a stretched link over the row), which a table row can't be.
  */
 export function ProductList({ products, onToggleActive, busyId }: ProductListProps) {
+  const money = useMoney();
+  const fmt = useFormat();
+  const t = useTranslations("inventory");
   return (
     <div className="overflow-hidden rounded-card border border-surface-line bg-surface-card">
       <div
@@ -63,11 +70,11 @@ export function ProductList({ products, onToggleActive, busyId }: ProductListPro
           COLUMNS,
         )}
       >
-        <HeaderCell>Product</HeaderCell>
-        <HeaderCell>Status</HeaderCell>
-        <HeaderCell>3D model</HeaderCell>
-        <HeaderCell className="text-right">Price</HeaderCell>
-        <HeaderCell>Added</HeaderCell>
+        <HeaderCell>{t("list.product")}</HeaderCell>
+        <HeaderCell>{t("list.status")}</HeaderCell>
+        <HeaderCell>{t("list.model")}</HeaderCell>
+        <HeaderCell className="text-end">{t("list.price")}</HeaderCell>
+        <HeaderCell>{t("list.added")}</HeaderCell>
         <HeaderCell />
       </div>
 
@@ -98,12 +105,12 @@ export function ProductList({ products, onToggleActive, busyId }: ProductListPro
                     {p.category}
                     {/* Below md the columns are gone; carry the essentials here. */}
                     <span className="md:hidden">
-                      {hasPrice && <> · {formatPrice(p.price)}</>}
+                      {hasPrice && <> · {money.price(p.price, p.currency)}</>}
                       {" · "}
                       <span className={p.is_active ? "text-success-text" : undefined}>
-                        {p.is_active ? "Live" : "Inactive"}
+                        {p.is_active ? t("status.live") : t("status.inactive")}
                       </span>
-                      {!ready && <span className="text-warning-text"> · 3D processing</span>}
+                      {!ready && <span className="text-warning-text"> · {t("model.processing3d")}</span>}
                     </span>
                   </p>
                 </div>
@@ -115,11 +122,11 @@ export function ProductList({ products, onToggleActive, busyId }: ProductListPro
               <div className="hidden md:block">
                 <ModelState ready={ready} />
               </div>
-              <div className="hidden text-right text-sm font-semibold tabular-nums text-content md:block">
-                {hasPrice ? formatPrice(p.price) : <span className="text-content-disabled">—</span>}
+              <div className="hidden text-end text-sm font-semibold tabular-nums text-content md:block">
+                {hasPrice ? money.price(p.price, p.currency) : <span className="text-content-disabled">—</span>}
               </div>
               <div className="hidden text-sm text-content-muted md:block">
-                {formatShortDate(p.created_at)}
+                {fmt.date(p.created_at) || "—"}
               </div>
 
               <ProductActions

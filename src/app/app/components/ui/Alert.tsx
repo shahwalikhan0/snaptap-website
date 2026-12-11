@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/app/utils/cn";
 
 type Tone = "info" | "success" | "warning" | "danger" | "neutral";
@@ -63,6 +64,7 @@ export function Alert({
   icon,
   className,
 }: AlertProps) {
+  const t = useTranslations("dashboard.ui");
   const iconName = icon === null ? null : (icon ?? DEFAULT_ICONS[tone]);
 
   return (
@@ -108,8 +110,8 @@ export function Alert({
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Dismiss"
-            className="-mr-1 -mt-1 shrink-0 rounded-full p-1.5 text-content-subtle transition-colors hover:bg-surface-card-hover hover:text-content"
+            aria-label={t("dismiss")}
+            className="-me-1 -mt-1 shrink-0 rounded-full p-1.5 text-content-subtle transition-colors hover:bg-surface-card-hover hover:text-content"
           >
             <Icon icon="lucide:x" width={16} />
           </button>

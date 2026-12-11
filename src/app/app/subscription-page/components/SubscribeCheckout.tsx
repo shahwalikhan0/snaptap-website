@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import { toast } from "@/app/utils/toast";
 import { Button, Card, SegmentedControl } from "@/app/app/components/ui";
-import { formatCurrency } from "@/app/utils/currency";
+import { useMoney } from "@/app/hooks/useMoney";
+import { useFormat } from "@/app/hooks/useFormat";
+import { useTranslations } from "next-intl";
 import { PlanType } from "../../types/plan";
 import { PlanCard } from "@/app/app/components/plans/PlanCard";
 import { subscribe } from "../services/subscriptionApi";
@@ -33,6 +35,9 @@ export default function SubscribeCheckout({
   const [planId, setPlanId] = useState<number>(subscription.plan_id ?? plans[0]?.id ?? 1);
   const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
   const [busy, setBusy] = useState(false);
+  const money = useMoney();
+  const fmt = useFormat();
+  const t = useTranslations("billing.checkout");
 
   const selected = plans.find((p) => p.id === planId);
   const price = selected
@@ -55,7 +60,7 @@ export default function SubscribeCheckout({
       if (!url) throw new Error("no checkout url");
       window.location.href = url;
     } catch {
-      toast.error("Could not start card setup. Please try again.");
+      toast.error(t("setupFailed"));
       setBusy(false);
     }
   };
@@ -75,7 +80,7 @@ export default function SubscribeCheckout({
       // sending someone back to re-enter the card that just declined is the
       // one thing guaranteed not to work.
       if (error.needsCard) {
-        toast.info("Add a payment method first.");
+        toast.info(t("needCard"));
         return;
       }
       toast.error(error.message);
@@ -83,7 +88,11 @@ export default function SubscribeCheckout({
     }
 
     toast.success(
-      `You're on ${data?.plan}. Charged ${formatCurrency(data?.amount ?? 0)} through ${data?.period_end}.`,
+      t("subscribed", {
+        plan: data?.plan ?? "",
+        amount: money.currency(data?.amount ?? 0, data?.currency ?? selected?.currency),
+        date: fmt.date(data?.period_end) || (data?.period_end ?? ""),
+      }),
     );
     onSubscribed();
   };
@@ -91,28 +100,25 @@ export default function SubscribeCheckout({
   return (
     <Card variant="elevated" padding="lg" className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-content">Choose your plan</h2>
-        <p className="text-sm text-content-muted mt-1">
-          You&apos;re charged today for the month ahead. Views beyond your
-          plan&apos;s included allowance are added to your next charge.
-        </p>
+        <h2 className="text-xl font-bold text-content">{t("title")}</h2>
+        <p className="text-sm text-content-muted mt-1">{t("subtitle")}</p>
       </div>
 
       {/* Billing interval */}
       <SegmentedControl
         kind="options"
-        ariaLabel="Billing interval"
+        ariaLabel={t("interval")}
         value={interval}
         onChange={setInterval}
         items={[
-          { id: "monthly", label: "Monthly" },
+          { id: "monthly", label: t("monthly") },
           {
             id: "annual",
-            label: "Annual",
+            label: t("annual"),
             suffix:
               annualSaving > 0 ? (
                 <span className="text-xs text-success-text">
-                  save {formatCurrency(annualSaving)}
+                  {t("save", { amount: money.currency(annualSaving, selected?.currency) })}
                 </span>
               ) : undefined,
           },
@@ -135,27 +141,25 @@ export default function SubscribeCheckout({
       {/* Confirm */}
       <div className="border-t border-surface-line pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-sm text-content-muted">Due today</p>
-          <p className="text-2xl font-bold text-content">{formatCurrency(price)}</p>
+          <p className="text-sm text-content-muted">{t("dueToday")}</p>
+          <p className="text-2xl font-bold text-content">{money.currency(price, selected?.currency)}</p>
           <p className="text-xs text-content-subtle mt-0.5">
             {interval === "annual"
-              ? "Covers 12 months. Usage is still billed monthly."
-              : "Covers one month, renewing on the same day each month."}
+              ? t("coversYear")
+              : t("coversMonth")}
           </p>
         </div>
 
         {hasCard ? (
           <Button onClick={confirm} loading={busy} disabled={!selected}>
-            Subscribe &amp; pay {formatCurrency(price)}
+            {t("subscribePay", { amount: money.currency(price, selected?.currency) })}
           </Button>
         ) : (
-          <div className="text-right">
+          <div className="text-end">
             <Button onClick={addCard} loading={busy}>
-              Add a payment method
+              {t("addCard")}
             </Button>
-            <p className="text-xs text-content-subtle mt-2">
-              No card is on file yet — we&apos;ll bring you back here after.
-            </p>
+            <p className="text-xs text-content-subtle mt-2">{t("noCardHint")}</p>
           </div>
         )}
       </div>

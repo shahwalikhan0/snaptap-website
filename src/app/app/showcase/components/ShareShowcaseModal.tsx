@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Modal } from "antd";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { Button, Skeleton } from "@/app/app/components/ui";
 import { cn } from "@/app/utils/cn";
 
@@ -26,6 +27,7 @@ export function ShareShowcaseModal({
   url,
   brandName,
 }: ShareShowcaseModalProps) {
+  const t = useTranslations("showcase.share");
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const canNativeShare =
@@ -45,8 +47,8 @@ export function ShareShowcaseModal({
 
   useEffect(() => {
     if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
   }, [copied]);
 
   const copyLink = async () => {
@@ -61,7 +63,7 @@ export function ShareShowcaseModal({
 
   const nativeShare = () => {
     navigator
-      .share({ title: `${brandName} on SnapTap`, url })
+      .share({ title: t("nativeTitle", { brand: brandName }), url })
       .catch(() => {
         /* dismissed */
       });
@@ -70,29 +72,27 @@ export function ShareShowcaseModal({
   return (
     <Modal open={open} onCancel={onClose} footer={null} centered width={380}>
       <div className="flex flex-col items-center pt-2 text-center">
-        <h3 className="text-title font-bold text-content">Share showcase</h3>
-        <p className="mt-1 text-sm text-content-muted">
-          Anyone who scans this can browse every {brandName} product in AR.
-        </p>
+        <h3 className="text-title font-bold text-content">{t("title")}</h3>
+        <p className="mt-1 text-sm text-content-muted">{t("body", { brand: brandName })}</p>
 
         {/* The code stays on white in both themes: a scanner needs the
             contrast, and an inverted QR fails on many phone cameras. */}
         <div className="mt-6 flex aspect-square w-full max-w-[220px] items-center justify-center rounded-card border border-surface-line bg-white p-3">
           {qr ? (
             // eslint-disable-next-line @next/next/no-img-element -- data URL
-            <img src={qr} alt={`QR code for ${brandName}'s showcase`} className="size-full object-contain" />
+            <img src={qr} alt={t("qrAlt", { brand: brandName })} className="size-full object-contain" />
           ) : (
             <Skeleton className="size-full" />
           )}
         </div>
 
-        <div className="mt-6 flex w-full items-center gap-2 rounded-full border border-surface-line bg-surface-inset py-1 pl-4 pr-1">
-          <span className="min-w-0 flex-1 truncate text-left text-sm text-content-muted">
+        <div className="mt-6 flex w-full items-center gap-2 rounded-full border border-surface-line bg-surface-inset py-1 ps-4 pe-1">
+          <span dir="ltr" className="min-w-0 flex-1 truncate text-start text-sm text-content-muted">
             {url.replace(/^https?:\/\//, "")}
           </span>
           <Button size="sm" variant={copied ? "secondary" : "primary"} onClick={copyLink}>
             <Icon icon={copied ? "solar:check-circle-bold" : "solar:copy-linear"} width={16} />
-            {copied ? "Copied" : "Copy"}
+            {copied ? t("copied") : t("copy")}
           </Button>
         </div>
 
@@ -109,12 +109,12 @@ export function ShareShowcaseModal({
             className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-surface-line-strong text-sm font-semibold text-content transition-colors hover:bg-surface-card-hover aria-disabled:pointer-events-none aria-disabled:opacity-50"
           >
             <Icon icon="solar:download-minimalistic-linear" width={17} />
-            Download QR
+            {t("download")}
           </a>
           {canNativeShare && (
             <Button variant="secondary" size="md" onClick={nativeShare}>
               <Icon icon="solar:share-linear" width={17} />
-              More options
+              {t("more")}
             </Button>
           )}
         </div>

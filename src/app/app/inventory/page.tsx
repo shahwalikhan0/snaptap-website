@@ -9,6 +9,8 @@ import type { Product, SortKey, StatusFilter, ViewMode } from "./types";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { useRouter } from "next/navigation";
 import { toast } from "@/app/utils/toast";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 
 import { InventoryHeader } from "./components/InventoryHeader";
 import { EmptyState } from "./components/EmptyState";
@@ -25,6 +27,8 @@ const VIEW_KEY = "snaptap.inventory.view";
 export default function InventoryPage() {
   const router = useRouter();
   const { isLoggedIn, Admin, isInitialized } = useAdmin();
+  const t = useTranslations("inventory");
+  const fmt = useFormat();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,7 +93,12 @@ export default function InventoryPage() {
 
       const res = await fetchProductsApi(pageNum, PAGE_SIZE, currentSearch, currentStatus, currentSort);
       if (id !== requestId.current) return;
-      const newProducts: Product[] = res.data?.data || res.data || [];
+      // The list response carries the brand's product currency once; each
+      // product gets it so every price cell can label itself.
+      const listCurrency: string | undefined = res.data?.currency;
+      const newProducts: Product[] = (res.data?.data || res.data || []).map((p: Product) =>
+        listCurrency ? { ...p, currency: listCurrency } : p,
+      );
       const hasMoreData = res.data?.hasMore ?? newProducts.length === PAGE_SIZE;
 
       setProducts((prev) => (pageNum === 1 ? newProducts : [...prev, ...newProducts]));
@@ -100,9 +109,9 @@ export default function InventoryPage() {
       if (id !== requestId.current) return;
       console.error("Failed to load products:", err);
       if (axios.isAxiosError(err) && err.code === "ERR_NETWORK") {
-        toast.error("Server unreachable. Check your connection.");
+        toast.error(t("toast.unreachable"));
       } else {
-        toast.error("Failed to load products. Try again.");
+        toast.error(t("toast.loadFailed"));
       }
     } finally {
       if (id === requestId.current) {
@@ -134,7 +143,7 @@ export default function InventoryPage() {
     if (!isInitialized) return;
     if (!isLoggedIn) {
       if (!hasMounted.current) {
-        toast.error("Please log in to access your inventory.");
+        toast.error(t("toast.loginRequired"));
       }
       router.push(`/app/login?redirect=${encodeURIComponent(window.location.pathname)}`);
       return;
@@ -193,10 +202,10 @@ export default function InventoryPage() {
       );
       if (leavesTab) setTotal((t) => (t === null ? t : Math.max(0, t - 1)));
       fetchCounts();
-      toast.success(next ? `“${product.name}” is live.` : `“${product.name}” is hidden from customers.`);
+      toast.success(next ? t("toast.nowLive", { name: product.name }) : t("toast.nowHidden", { name: product.name }));
     } catch (err: unknown) {
       const message = axios.isAxiosError(err) ? err.response?.data?.error : undefined;
-      toast.error(message || "Couldn't update the product.");
+      toast.error(message || t("toast.updateFailed"));
     } finally {
       setBusyId(null);
     }
@@ -252,14 +261,18 @@ export default function InventoryPage() {
           away, this line sits right above the results. */}
       {query && total !== null && products.length > 0 && (
         <p className="-mt-2 mb-4 text-sm text-content-muted">
-          {total} result{total === 1 ? "" : "s"} for{" "}
-          <span className="font-medium text-content">“{query}”</span>
+          {t.rich("results", {
+            count: total,
+            n: fmt.number(total),
+            query,
+            q: (chunks) => <span className="font-medium text-content">{chunks}</span>,
+          })}
           <button
             type="button"
             onClick={() => setSearch("")}
-            className="ml-2 font-medium text-brand-text hover:underline"
+            className="ms-2 font-medium text-brand-text hover:underline"
           >
-            Clear
+            {t("clear")}
           </button>
         </p>
       )}
@@ -299,12 +312,12 @@ export default function InventoryPage() {
             {loadingMore && (
               <div className="flex items-center gap-2 text-content-subtle">
                 <Spinner size="sm" label={null} />
-                <span className="text-sm">Loading more…</span>
+                <span className="text-sm">{t("loadingMore")}</span>
               </div>
             )}
             {!hasMore && products.length > PAGE_SIZE && (
               <p className="text-sm text-content-subtle">
-                That&apos;s all {total ?? products.length} products.
+                {t("allLoaded", { n: fmt.number(total ?? products.length) })}
               </p>
             )}
           </div>

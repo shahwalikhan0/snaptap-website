@@ -20,8 +20,14 @@ export type PlanType = {
    * `planProductLimit()`, which takes whichever is present.
    */
   total_scans?: number;
-  /** USD per model view. Decimal from the API, so it may arrive as a string. */
+  /** Price per model view, in `currency`. Decimal from the API, so it may arrive as a string. */
   per_view_rate?: number | string;
+  /**
+   * The currency every price on this plan is in — the server prices plans for
+   * a country (or for the signed-in brand). Absent on very old API builds,
+   * which only ever sent USD.
+   */
+  currency?: string;
   /**
    * Views included in the base fee each calendar month; only the excess is
    * billed at per_view_rate. Resets monthly and never carries over — unlike

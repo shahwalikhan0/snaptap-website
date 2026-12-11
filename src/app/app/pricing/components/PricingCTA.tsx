@@ -1,4 +1,5 @@
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { ButtonLink } from "@/app/app/components/ui";
 import { pageContainer } from "@/app/app/components/marketing/SectionHeading";
 
@@ -9,22 +10,22 @@ import { pageContainer } from "@/app/app/components/marketing/SectionHeading";
  * the enterprise card stays, as one line with one action.
  */
 export function PricingCTA() {
+  const t = useTranslations("pricing.cta");
   return (
     <section className="pb-20 sm:pb-28">
       <div className={pageContainer}>
         <div className="flex flex-col items-start gap-6 rounded-card border border-surface-line bg-surface-inset p-8 sm:p-10 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-semibold tracking-tight text-content">
-              More than a plan can hold?
+              {t("title")}
             </h2>
             <p className="mt-2 text-content-muted">
-              For large catalogues, white-label setups or custom integrations,
-              we&apos;ll put together a plan with you.
+              {t("body")}
             </p>
           </div>
           <ButtonLink href="/navigations/contact" variant="secondary" className="shrink-0">
-            Talk to us
-            <Icon icon="solar:arrow-right-linear" width={18} />
+            {t("button")}
+            <Icon className="rtl:-scale-x-100" icon="solar:arrow-right-linear" width={18} />
           </ButtonLink>
         </div>
       </div>

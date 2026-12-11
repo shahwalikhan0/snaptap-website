@@ -1,62 +1,60 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import {
   SectionHeading,
   SubHeading,
   InfoBox,
   StepList,
   CheckList,
+  richTags,
 } from "../shared";
 
+type Step = { title: string; desc: string };
+
+const BOXES = [
+  {
+    key: "compatible",
+    icon: "mdi:check-circle",
+    color: "bg-green-50 border-green-200",
+    iconColor: "text-green-600",
+  },
+  {
+    key: "incompatible",
+    icon: "mdi:close-circle",
+    color: "bg-red-50 border-red-100",
+    iconColor: "text-red-400",
+  },
+] as const;
+
+const TIPS = [
+  { key: "lighting", icon: "mdi:weather-sunny" },
+  { key: "around", icon: "mdi:rotate-3d-variant" },
+  { key: "background", icon: "mdi:table-furniture" },
+  { key: "reflective", icon: "mdi:eye-off-outline" },
+  { key: "scale", icon: "mdi:ruler" },
+] as const;
+
 export function ScanningProducts() {
+  const t = useTranslations("docs.scanning");
   return (
     <section id="scanning" className="mb-16 scroll-mt-28">
-      <SectionHeading>Scanning Products</SectionHeading>
+      <SectionHeading>{t("title")}</SectionHeading>
       <p className="text-content-muted text-sm sm:text-base leading-relaxed mb-6">
-        The quality of your final AR product is determined by how you scan it.
-        Follow these guidelines to get accurate, photorealistic 3D models.
+        {t("intro")}
       </p>
 
-      <SubHeading id="scan-requirements">
-        Device Requirements for Scanning
-      </SubHeading>
+      <SubHeading id="scan-requirements">{t("requirements.title")}</SubHeading>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-        {[
-          {
-            icon: "mdi:check-circle",
-            title: "Compatible Devices",
-            color: "bg-green-50 border-green-200",
-            iconColor: "text-green-600",
-            items: [
-              "Any iPhone Pro / Pro Max with iOS 18 or later",
-              "iPhone 15 and onwards (Pro / Pro Max)",
-              "iPhone 14 Pro / Pro Max",
-              "iPhone 13 Pro / Pro Max",
-              "iPhone 12 Pro / Pro Max",
-            ],
-          },
-          {
-            icon: "mdi:close-circle",
-            title: "NOT Compatible",
-            color: "bg-red-50 border-red-100",
-            iconColor: "text-red-400",
-            items: [
-              "Standard iPhone models (no LiDAR)",
-              "iPhone 11 series and older",
-              "Any Android device",
-              "iPad (scanning not supported in app)",
-              "iOS 17 or older",
-            ],
-          },
-        ].map((box, i) => (
-          <div key={i} className={`${box.color} border rounded-brand p-4`}>
+        {BOXES.map((box) => (
+          <div key={box.key} className={`${box.color} border rounded-brand p-4`}>
             <div className="flex items-center gap-2 mb-3">
               <Icon icon={box.icon} className={box.iconColor} width={18} />
-              <p className="font-bold text-content text-sm">{box.title}</p>
+              <p className="font-bold text-content text-sm">{t(`requirements.${box.key}.title`)}</p>
             </div>
             <ul className="space-y-1">
-              {box.items.map((item, j) => (
+              {(t.raw(`requirements.${box.key}.items`) as string[]).map((item, j) => (
                 <li key={j} className="text-xs text-content-muted">
                   • {item}
                 </li>
@@ -66,37 +64,11 @@ export function ScanningProducts() {
         ))}
       </div>
 
-      <SubHeading id="scan-tips">Scanning Tips for Best Results</SubHeading>
+      <SubHeading id="scan-tips">{t("tips.title")}</SubHeading>
       <div className="space-y-4 mb-4">
-        {[
-          {
-            icon: "mdi:weather-sunny",
-            title: "Use Even, Diffused Lighting",
-            desc: "Avoid harsh direct sunlight or a single bright spotlight. Soft, even lighting from multiple directions (like overcast daylight or softboxes) gives the LiDAR sensor the most accurate depth data and produces clean textures.",
-          },
-          {
-            icon: "mdi:rotate-3d-variant",
-            title: "Walk Completely Around the Object",
-            desc: "Move slowly and capture the product from all angles — front, sides, back, top, and any recessed areas. Missing angles will result in holes or flat patches in the final 3D model.",
-          },
-          {
-            icon: "mdi:table-furniture",
-            title: "Use a Neutral Background",
-            desc: "Place the product on a plain matte surface. Avoid cluttered backgrounds or identical-looking surroundings — the LiDAR sensor needs to distinguish the product from its environment.",
-          },
-          {
-            icon: "mdi:eye-off-outline",
-            title: "Avoid Highly Reflective or Transparent Objects",
-            desc: "Mirrors, glass, and chrome surfaces confuse LiDAR depth sensors. For such products, consider using a matte spray coating temporarily, or contact support for specialized scanning advice.",
-          },
-          {
-            icon: "mdi:ruler",
-            title: "Capture Full Scale",
-            desc: "SnapTap renders your product at the exact scale it's scanned. Make sure you capture the entire product (including legs, handles, etc.) consistently, as customers will see it at 1:1 real-world size.",
-          },
-        ].map((tip, i) => (
+        {TIPS.map((tip) => (
           <div
-            key={i}
+            key={tip.key}
             className="flex gap-4 p-4 bg-surface-inset rounded-brand border border-surface-line"
           >
             <div className="w-9 h-9 rounded-brand bg-brand-subtle flex items-center justify-center shrink-0">
@@ -104,66 +76,29 @@ export function ScanningProducts() {
             </div>
             <div>
               <p className="font-bold text-content text-sm mb-1">
-                {tip.title}
+                {t(`tips.items.${tip.key}.title`)}
               </p>
               <p className="text-content-muted text-xs leading-relaxed">
-                {tip.desc}
+                {t(`tips.items.${tip.key}.desc`)}
               </p>
             </div>
           </div>
         ))}
       </div>
 
-      <SubHeading id="scan-upload">Uploading to SnapTap</SubHeading>
+      <SubHeading id="scan-upload">{t("upload.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        Once you finish scanning in the iOS app, you'll upload the model along
-        with a product image and details.
+        {t("upload.body")}
       </p>
-      <StepList
-        steps={[
-          {
-            title: "Enter Details",
-            desc: "Add the product name, description, price, and category. Upload a product thumbnail image (used in listings and your dashboard).",
-          },
-          {
-            title: "Choose Visibility",
-            desc: "Set the product as Active (visible to customers) or Inactive (draft, not yet visible). You can toggle this anytime from the dashboard.",
-          },
-          {
-            title: "Scan Product",
-            desc: "The SnapTap app captures the LiDAR data and generates a 3D model.",
-          },
-          {
-            title: "Submit",
-            desc: "The app sends the model file and image to the SnapTap server. You'll immediately receive a confirmation — background processing starts right away.",
-          },
-        ]}
-      />
-      <InfoBox type="info">
-        Uploading uses one scan from your monthly quota. If your quota reaches
-        zero, uploads are blocked until upgrade or free up space by deleting old
-        products.
-      </InfoBox>
+      <StepList steps={t.raw("upload.steps") as Step[]} />
+      <InfoBox type="info">{t("upload.info")}</InfoBox>
 
-      <SubHeading id="scan-area-mode">Area Mode Functionality (New)</SubHeading>
+      <SubHeading id="scan-area-mode">{t("areaMode.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        SnapTap now supports <strong>Area Mode</strong>, designed specifically
-        for scanning rooms, portions of rooms, and large objects (like furniture
-        or outdoor setups) that don't fit into a standard object scan.
+        {t.rich("areaMode.body", richTags)}
       </p>
-      <CheckList
-        items={[
-          "Optimized for large extents: Area Mode maps out wide geometry without restricting you to a single, small bounding box.",
-          "Pause and resume: You can pause scanning at any time to move to a better vantage point, then resume without losing progress.",
-          "Efficient memory usage: Scans large spaces effectively while ensuring stable performance on your device.",
-          "Best for large-scale items: Ideal for big furniture pieces, room layouts, and vehicles.",
-        ]}
-      />
-      <InfoBox type="tip">
-        When using Area Mode, ensure smooth movements and capture overlapping
-        areas when resuming after a pause. The same lighting recommendations
-        apply!
-      </InfoBox>
+      <CheckList items={t.raw("areaMode.items") as string[]} />
+      <InfoBox type="tip">{t("areaMode.tip")}</InfoBox>
     </section>
   );
 }

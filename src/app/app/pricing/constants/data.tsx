@@ -1,3 +1,6 @@
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
+
 export interface Plan {
   id: number;
   name: string;
@@ -41,3 +44,42 @@ export const featuresMap: Record<number, string[]> = {
     "Email support",
   ],
 };
+
+// ── Translated feature lists ──
+// The same lists as featuresMap, as message keys (pricing.features.*), so the
+// plan details read in the site language. featuresMap above stays for any
+// caller not yet translated.
+type FeatureKey =
+  | "modelGeneration"
+  | "qrCode"
+  | "shareLinks"
+  | "embeddableViewer"
+  | "inventoryDashboard"
+  | "inventoryManagement"
+  | "analytics"
+  | "emailSupport";
+
+const COMMON_TAIL: FeatureKey[] = ["modelGeneration", "qrCode", "shareLinks", "embeddableViewer"];
+const PLAN_FEATURES: Record<number, { products: number; keys: FeatureKey[] }> = {
+  1: { products: 20, keys: [...COMMON_TAIL, "inventoryDashboard", "analytics", "emailSupport"] },
+  2: { products: 50, keys: [...COMMON_TAIL, "inventoryManagement", "analytics", "emailSupport"] },
+  3: { products: 80, keys: [...COMMON_TAIL, "inventoryManagement", "analytics", "emailSupport"] },
+};
+
+/**
+ * `features(planId)` → the plan's feature list in the site language.
+ * `customProducts` sizes the Custom plan, which shares plan 3's list.
+ */
+export function usePlanFeatures() {
+  const t = useTranslations("pricing.features");
+  const fmt = useFormat();
+  return (planId: number, customProducts?: number): string[] => {
+    const plan = customProducts !== undefined ? PLAN_FEATURES[3] : PLAN_FEATURES[planId];
+    if (!plan) return [];
+    const products = customProducts ?? plan.products;
+    return [
+      t("productsInInventory", { n: products, count: fmt.number(products) }),
+      ...plan.keys.map((k) => t(k)),
+    ];
+  };
+}

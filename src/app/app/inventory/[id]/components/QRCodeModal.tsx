@@ -3,6 +3,7 @@
 import { Modal } from "antd";
 import { Button } from "@/app/app/components/ui";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 
 interface QRCodeModalProps {
   visible: boolean;
@@ -19,12 +20,13 @@ export function QRCodeModal({
   productName,
   qrCodeUrl,
 }: QRCodeModalProps) {
+  const t = useTranslations("inventory.qr");
   return (
     <Modal
       open={visible}
       onCancel={onCancel}
       title={
-        <span className="text-lg font-bold text-content">Product QR Code</span>
+        <span className="text-lg font-bold text-content">{t("title")}</span>
       }
       centered
       footer={[
@@ -35,7 +37,7 @@ export function QRCodeModal({
           onClick={onCancel}
           className="h-10 px-6"
         >
-          Close
+          {t("close")}
         </Button>,
         qrCodeUrl && (
           <Button
@@ -44,7 +46,7 @@ export function QRCodeModal({
             onClick={onDownload}
             className="h-10 px-8"
           >
-            Download QR
+            {t("download")}
           </Button>
         ),
       ]}
@@ -55,14 +57,14 @@ export function QRCodeModal({
           <div className="bg-white p-5 rounded-brand border border-surface-line mb-5">
             <img
               src={qrCodeUrl}
-              alt={`QR code for ${productName}`}
+              alt={t("alt", { name: productName })}
               className="w-48 h-48 sm:w-56 sm:h-56 object-contain"
             />
           </div>
 
           <h3 className="font-semibold text-content mb-1">{productName}</h3>
           <p className="text-sm text-content-muted text-center max-w-xs leading-relaxed">
-            Scan this code to open the AR viewer for this product.
+            {t("scanHint")}
           </p>
         </div>
       ) : (
@@ -75,10 +77,10 @@ export function QRCodeModal({
             />
           </div>
           <p className="text-sm font-semibold text-content-muted">
-            No QR code available
+            {t("noneTitle")}
           </p>
           <p className="text-sm text-content-subtle mt-1">
-            It is generated once the 3D model finishes processing.
+            {t("noneBody")}
           </p>
         </div>
       )}

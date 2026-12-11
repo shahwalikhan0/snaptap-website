@@ -23,23 +23,23 @@ export default function PrivacyPolicy() {
                             </p>
                             <ul className="space-y-3 text-content-muted">
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong>Account Information:</strong> Name, email address, business name, and login credentials when you register for an account.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong>Product Data:</strong> Images, 3D scans, and metadata of products you upload to generate AR models.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong>Usage &amp; Log Data:</strong> How you interact with our platform, including pages visited, features used, session duration, crash reports, diagnostic logs, and performance data. This log data helps us debug technical issues and improve stability.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong>Device &amp; Technical Data:</strong> IP address, browser type, operating system version, and device identifiers.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong>Payment Information:</strong> Billing details and transaction records processed through our secure payment providers.</span>
                                 </li>
                             </ul>
@@ -52,23 +52,23 @@ export default function PrivacyPolicy() {
                             </p>
                             <ul className="space-y-3 text-content-muted">
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>To provide and maintain our 3D scanning, AR model generation, and marketplace services.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>To process your transactions and manage your subscription.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>To improve, personalize, and expand our platform and services.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>To communicate with you about updates, support, and promotional offers.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>To detect, prevent, and address technical issues, app crashes, and security threats via log data.</span>
                                 </li>
                             </ul>
@@ -102,11 +102,11 @@ export default function PrivacyPolicy() {
                             </p>
                             <ul className="space-y-3 text-content-muted">
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong>Account Deletion:</strong> You can initiate account deletion within the mobile app or via our web portal. Upon request, your account will be scheduled for permanent deletion within 30 days. After this period, all your personal data, 3D models, and usage history will be permanently erased and cannot be recovered.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span><strong>Account Deactivation:</strong> You may also choose to deactivate your account. If deactivated, your data is hidden but retained for up to 6 months, after which it will be permanently deleted if not reactivated.</span>
                                 </li>
                             </ul>
@@ -133,19 +133,19 @@ export default function PrivacyPolicy() {
                             </p>
                             <ul className="space-y-3 text-content-muted">
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>The right to access, update, or delete your personal information.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>The right to object to or restrict the processing of your data.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>The right to data portability.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Icon icon="mdi:chevron-right" className="text-brand-text mt-1 shrink-0" width={18} />
+                                    <Icon icon="mdi:chevron-right" className="rtl:-scale-x-100 text-brand-text mt-1 shrink-0" width={18} />
                                     <span>The right to withdraw consent at any time.</span>
                                 </li>
                             </ul>

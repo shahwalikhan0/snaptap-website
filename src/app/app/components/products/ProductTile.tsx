@@ -6,13 +6,15 @@ import { Icon } from "@iconify/react";
 
 import { Skeleton, tileClasses } from "@/app/app/components/ui";
 import { cn } from "@/app/utils/cn";
-import { formatPrice } from "@/app/utils/currency";
+import { useMoney } from "@/app/hooks/useMoney";
 
 interface ProductTileProps {
   name: string;
   imageUrl: string | null | undefined;
   /** Omitted or `null`: no price line (a product without one set). */
   price?: number | string | null;
+  /** The currency `price` is in: the brand's product currency. Default USD. */
+  currency?: string;
   /** Pinned top-left over the image: a status. */
   badge?: ReactNode;
   /**
@@ -48,6 +50,7 @@ export function ProductTile({
   name,
   imageUrl,
   price,
+  currency,
   badge,
   action,
   nameTrailing,
@@ -56,6 +59,7 @@ export function ProductTile({
   external = false,
   ariaLabel,
 }: ProductTileProps) {
+  const money = useMoney();
   const [imgFailed, setImgFailed] = useState(false);
   const hasImage = !!imageUrl && !imgFailed;
   const hasPrice = price !== undefined && price !== null && price !== "";
@@ -82,7 +86,7 @@ export function ProductTile({
             <Icon icon="solar:gallery-linear" width={32} />
           </div>
         )}
-        {badge && <div className="absolute left-2 top-2">{badge}</div>}
+        {badge && <div className="absolute start-2 top-2">{badge}</div>}
       </div>
 
       <div className="mt-3 flex min-w-0 flex-1 flex-col px-1 pb-1">
@@ -91,7 +95,7 @@ export function ProductTile({
           {nameTrailing}
         </div>
         {hasPrice && (
-          <p className="mt-1 text-lg font-bold text-content">{formatPrice(price)}</p>
+          <p className="mt-1 text-lg font-bold text-content">{money.price(price, currency)}</p>
         )}
         {meta && <div className="mt-1 min-w-0 text-sm">{meta}</div>}
       </div>
@@ -124,7 +128,7 @@ export function ProductTile({
         </Link>
       )}
       {/* p-3 of the tile plus 2 inside the image well. */}
-      {action && <div className="absolute right-5 top-5">{action}</div>}
+      {action && <div className="absolute end-5 top-5">{action}</div>}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { toast } from "@/app/utils/toast";
+import { useTranslations } from "next-intl";
 
 import {
   fetchProductDetail,
@@ -23,6 +24,7 @@ export default function ProductDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
   const { isLoggedIn, Admin, isInitialized } = useAdmin();
+  const t = useTranslations("inventory.detail.toast");
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,7 @@ export default function ProductDetailsPage() {
     if (!isInitialized) return;
 
     if (!isLoggedIn) {
-      toast.error("Please log in to access the Product Details.");
+      toast.error(t("loginRequired"));
       router.push(
         `/app/login?redirect=${encodeURIComponent(window.location.pathname)}`,
       );
@@ -48,7 +50,7 @@ export default function ProductDetailsPage() {
 
         const row = res.data?.data;
         if (!row || Number(row.brand_id) !== Number(Admin?.id)) {
-          toast.error("Product not found.");
+          toast.error(t("notFound"));
           router.push("/app/inventory");
           return;
         }
@@ -62,19 +64,17 @@ export default function ProductDetailsPage() {
             err.code === "ERR_NETWORK" ||
             err.message?.includes("Network Error")
           ) {
-            toast.error(
-              "Server is not accessible. Please check your connection and try again.",
-            );
+            toast.error(t("serverDown"));
           } else if (!err.response) {
-            toast.error("Cannot reach the server. Please try again later.");
+            toast.error(t("unreachable"));
           } else if (err.response?.status === 404) {
-            toast.error("Product not found.");
+            toast.error(t("notFound"));
             router.push("/app/inventory");
           } else {
-            toast.error("Failed to load product details. Please try again.");
+            toast.error(t("loadFailed"));
           }
         } else {
-          toast.error("Failed to load product details. Please try again.");
+          toast.error(t("loadFailed"));
         }
       } finally {
         setLoading(false);
@@ -82,6 +82,7 @@ export default function ProductDetailsPage() {
     };
 
     fetchProduct();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t is stable per language
   }, [id, isInitialized, isLoggedIn, Admin, router]);
 
   /** Server error text if it sent one (e.g. a duplicate name), else ours. */
@@ -92,7 +93,7 @@ export default function ProductDetailsPage() {
 
   const handleUpdate = async (draft: ProductDraft) => {
     if (Number(Admin?.id) !== Number(product?.brand_id)) {
-      toast.error("You are not authorized to update this product.");
+      toast.error(t("notAuthorizedUpdate"));
       return;
     }
     setUpdating(true);
@@ -109,13 +110,17 @@ export default function ProductDetailsPage() {
       if (draft.image) formData.append("image", draft.image);
 
       const response = await updateProduct(id as string, formData);
-      if (response.data?.data) setProduct(response.data.data);
+      // The update response is the bare product row; keep the currency the
+      // detail response attached.
+      if (response.data?.data) {
+        setProduct((prev) => ({ ...response.data.data, currency: prev?.currency }));
+      }
       setEditing(false);
-      toast.success("Product updated.");
+      toast.success(t("updated"));
     } catch (err: unknown) {
       console.error("Product update failed", err);
       // This used to fail silently: the drawer just stayed open.
-      toast.error(errorMessage(err, "Couldn't save your changes. Please try again."));
+      toast.error(errorMessage(err, t("saveFailed")));
     } finally {
       setUpdating(false);
     }
@@ -125,15 +130,15 @@ export default function ProductDetailsPage() {
     setDeleting(true);
     try {
       if (Number(Admin?.id) !== Number(product?.brand_id)) {
-        toast.error("You are not authorized to delete this product.");
+        toast.error(t("notAuthorizedDelete"));
         return;
       }
       await deleteProduct(id as string);
-      toast.success("Product deleted.");
+      toast.success(t("deleted"));
       router.push("/app/inventory");
     } catch (err: unknown) {
       console.error("Product delete failed", err);
-      toast.error(errorMessage(err, "Couldn't delete the product. Please try again."));
+      toast.error(errorMessage(err, t("deleteFailed")));
     } finally {
       setDeleting(false);
     }
@@ -145,7 +150,7 @@ export default function ProductDetailsPage() {
 
   const handleDownloadQR = async () => {
     if (!product?.qr_code_url) {
-      toast.error("The QR code isn't ready yet.");
+      toast.error(t("qrNotReady"));
       return;
     }
 
@@ -162,7 +167,7 @@ export default function ProductDetailsPage() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Failed to download QR code", error);
-      toast.error("Couldn't download the QR code.");
+      toast.error(t("qrDownloadFailed"));
     }
   };
 
@@ -170,10 +175,10 @@ export default function ProductDetailsPage() {
     if (product?.model_url) {
       navigator.clipboard
         .writeText(product.model_url)
-        .then(() => toast.success("Model URL copied to clipboard!"))
-        .catch(() => toast.error("Failed to copy URL."));
+        .then(() => toast.success(t("urlCopied")))
+        .catch(() => toast.error(t("copyFailed")));
     } else {
-      toast.error("Model URL is not available.");
+      toast.error(t("urlUnavailable"));
     }
   };
 
@@ -219,7 +224,7 @@ export default function ProductDetailsPage() {
           visible={showQRModal}
           onCancel={() => setShowQRModal(false)}
           onDownload={handleDownloadQR}
-          productName={product?.name || "Product"}
+          productName={product?.name || ""}
           qrCodeUrl={product?.qr_code_url}
         />
     </AdminPage>

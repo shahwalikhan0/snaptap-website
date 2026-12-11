@@ -4,6 +4,7 @@ import { useState } from "react";
 import Navbar from "../../app/components/navbar";
 import Footer from "../../app/components/footer";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { pageContainer } from "../../app/components/marketing/SectionHeading";
 import {
   LEGAL_BUSINESS_NAME,
@@ -21,17 +22,23 @@ import {
   type SelectOption,
 } from "@/app/app/components/ui";
 
-const CONTACT_SUBJECTS: SelectOption[] = [
-  { value: "General Inquiry", label: "General Inquiry" },
-  { value: "Technical Support", label: "Technical Support" },
-  { value: "Bug Report", label: "Bug Report / Issue" },
-  { value: "Feature Request", label: "Feature Request" },
-  { value: "Partnership", label: "Partnership" },
-  { value: "Billing", label: "Billing & Subscription" },
-  { value: "Other", label: "Other" },
-];
+// Values stay English: they become the subject of the email support reads.
+const CONTACT_SUBJECTS = [
+  { value: "General Inquiry", key: "general" },
+  { value: "Technical Support", key: "support" },
+  { value: "Bug Report", key: "bug" },
+  { value: "Feature Request", key: "feature" },
+  { value: "Partnership", key: "partnership" },
+  { value: "Billing", key: "billing" },
+  { value: "Other", key: "other" },
+] as const;
 
 export default function ContactPage() {
+  const t = useTranslations("nav.contact");
+  const subjects: SelectOption[] = CONTACT_SUBJECTS.map((s) => ({
+    value: s.value,
+    label: t(`topics.${s.key}`),
+  }));
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -64,25 +71,25 @@ export default function ContactPage() {
   const details = [
     {
       icon: "solar:letter-linear",
-      label: "Email",
+      label: t("details.email"),
       value: SUPPORT_EMAIL,
       href: `mailto:${SUPPORT_EMAIL}`,
     },
     {
       icon: "solar:phone-linear",
-      label: "Phone, Pakistan",
+      label: t("details.phonePk"),
       value: SUPPORT_PHONE_PK.display,
       href: `tel:${SUPPORT_PHONE_PK.tel}`,
     },
     {
       icon: "solar:phone-linear",
-      label: "Phone, United States",
+      label: t("details.phoneUs"),
       value: SUPPORT_PHONE_US.display,
       href: `tel:${SUPPORT_PHONE_US.tel}`,
     },
     {
       icon: "mdi:instagram",
-      label: "Instagram",
+      label: t("details.instagram"),
       value: "@gosnaptap",
       href: "https://www.instagram.com/gosnaptap/",
     },
@@ -98,13 +105,12 @@ export default function ContactPage() {
       <main className={`${pageContainer} pb-20 pt-28 sm:pt-36`}>
         <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div>
-            <p className="mb-3 text-sm font-semibold text-brand-text">Contact</p>
+            <p className="mb-3 text-sm font-semibold text-brand-text">{t("eyebrow")}</p>
             <h1 className="text-4xl font-semibold tracking-tight text-content sm:text-5xl">
-              Talk to us.
+              {t("title")}
             </h1>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-content-muted">
-              Questions about a plan, help with scanning, or a bigger catalogue
-              in mind. Write, call, or use the form.
+              {t("intro")}
             </p>
 
             <ul className="mt-10 divide-y divide-surface-line border-y border-surface-line">
@@ -118,14 +124,14 @@ export default function ContactPage() {
                     <Icon icon={d.icon} width={20} className="shrink-0 text-content-subtle" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm text-content-muted">{d.label}</span>
-                      <span className="block font-medium text-content group-hover:text-brand-text">
+                      <span dir="ltr" className="block font-medium text-content group-hover:text-brand-text">
                         {d.value}
                       </span>
                     </span>
                     <Icon
                       icon="solar:arrow-right-linear"
                       width={18}
-                      className="text-content-subtle transition-transform group-hover:translate-x-0.5"
+                      className="rtl:-scale-x-100 text-content-subtle transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
                     />
                   </a>
                 </li>
@@ -135,7 +141,7 @@ export default function ContactPage() {
             <div className="mt-8 text-sm text-content-muted">
               <p className="font-medium text-content">{LEGAL_BUSINESS_NAME}</p>
               <p className="mt-1 leading-relaxed">{REGISTERED_ADDRESS}</p>
-              <p className="mt-3 text-content-subtle">Support hours: Mon–Sat, 10:00–19:00 PKT</p>
+              <p className="mt-3 text-content-subtle">{t("hours")}</p>
             </div>
           </div>
 
@@ -145,33 +151,34 @@ export default function ContactPage() {
                 <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full bg-success-subtle text-success">
                   <Icon icon="solar:check-circle-bold" width={28} />
                 </div>
-                <h2 className="text-xl font-semibold text-content">Your email app should be open</h2>
+                <h2 className="text-xl font-semibold text-content">{t("sent.title")}</h2>
                 <p className="mx-auto mt-2 max-w-sm text-content-muted">
-                  The message is filled in and ready to send. If nothing opened,
-                  write to us at{" "}
-                  <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-brand-text hover:underline">
-                    {SUPPORT_EMAIL}
-                  </a>
-                  .
+                  {t.rich("sent.body", {
+                    email: () => (
+                      <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-brand-text hover:underline">
+                        {SUPPORT_EMAIL}
+                      </a>
+                    ),
+                  })}
                 </p>
                 <Button variant="secondary" size="md" className="mt-6" onClick={() => setSubmitted(false)}>
-                  Write another message
+                  {t("sent.again")}
                 </Button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <h2 className="text-xl font-semibold text-content">Send a message</h2>
+                  <h2 className="text-xl font-semibold text-content">{t("form.title")}</h2>
                   {/* Honest about the mechanism: this is a mailto, so the
                       button used to say "Send Message" and then open a mail
                       app instead of sending anything. */}
                   <p className="mt-1 text-sm text-content-muted">
-                    This opens your email app with the message filled in.
+                    {t("form.hint")}
                   </p>
                 </div>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Input
-                    label="Name"
+                    label={t("form.name")}
                     type="text"
                     name="name"
                     autoComplete="name"
@@ -180,7 +187,7 @@ export default function ContactPage() {
                     onChange={handleChange}
                   />
                   <Input
-                    label="Email"
+                    label={t("form.email")}
                     type="email"
                     name="email"
                     autoComplete="email"
@@ -191,27 +198,27 @@ export default function ContactPage() {
                 </div>
 
                 <Select
-                  label="Topic"
+                  label={t("form.topic")}
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  placeholder="Choose a topic"
-                  options={CONTACT_SUBJECTS}
+                  placeholder={t("form.topicPlaceholder")}
+                  options={subjects}
                 />
 
                 <Textarea
-                  label="Message"
+                  label={t("form.message")}
                   name="message"
                   required
                   rows={5}
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="How can we help?"
+                  placeholder={t("form.messagePlaceholder")}
                 />
 
                 <Button type="submit" fullWidth>
                   <Icon icon="solar:letter-linear" width={18} />
-                  Open in email app
+                  {t("form.submit")}
                 </Button>
               </form>
             )}

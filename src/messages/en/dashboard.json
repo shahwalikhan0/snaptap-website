@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "workspace": "Workspace",
+    "inventory": "Inventory",
+    "insights": "Insights",
+    "account": "Account",
+    "billing": "Billing & Plan",
+    "profile": "Manage Profile",
+    "reference": "Reference",
+    "docs": "Docs"
+  },
+  "shell": {
+    "home": "SnapTap home",
+    "signOut": "Sign out",
+    "openNav": "Open navigation",
+    "adminNav": "Admin navigation",
+    "loadingPage": "Loading page",
+    "staySignedIn": "Stay signed in",
+    "signOutTitle": "Sign out of SnapTap?",
+    "signOutBody": "You will need to sign in again to manage your inventory."
+  },
+  "theme": {
+    "label": "Color theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "ui": {
+    "dismiss": "Dismiss"
+  }
+}

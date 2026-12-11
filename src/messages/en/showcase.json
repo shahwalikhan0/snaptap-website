@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "Product Showcase | SnapTap",
+    "description": "Browse and experience products in Augmented Reality with SnapTap.",
+    "brandDescription": "Browse {brand}'s products and see them in your own space in AR."
+  },
+  "other": "Other",
+  "searching": "Searching…",
+  "results": "{count, plural, one {<b>{n}</b> result} other {<b>{n}</b> results}}",
+  "resultsFor": "{count, plural, one {<b>{n}</b> result for <b>“{query}”</b>} other {<b>{n}</b> results for <b>“{query}”</b>}}",
+  "resultsIn": "{count, plural, one {<b>{n}</b> result in <b>{category}</b>} other {<b>{n}</b> results in <b>{category}</b>}}",
+  "resultsForIn": "{count, plural, one {<b>{n}</b> result for <b>“{query}”</b> in <b>{category}</b>} other {<b>{n}</b> results for <b>“{query}”</b> in <b>{category}</b>}}",
+  "clearAll": "Clear all",
+  "empty": {
+    "noMatchTitle": "No matching products",
+    "noneTitle": "Nothing here yet",
+    "noMatchBody": "Try a different word, or browse everything this brand has.",
+    "noneBody": "{brand} hasn't published any products yet. Check back soon.",
+    "noneBodyGeneric": "This brand hasn't published any products yet. Check back soon."
+  },
+  "showAll": "Show all products",
+  "loadingMore": "Loading more…",
+  "showingOf": "Showing {shown} of {total}",
+  "showMore": "Show more products",
+  "seenAll": "You've seen everything",
+  "loadingProducts": "Loading products",
+  "logoAlt": "{brand} logo",
+  "header": {
+    "search": "Search products",
+    "searchBrand": "Search {brand}",
+    "clearSearch": "Clear search",
+    "shareAria": "Share this showcase",
+    "share": "Share"
+  },
+  "hero": {
+    "less": "Less",
+    "more": "More",
+    "productCount": "{count, plural, one {{n} product} other {{n} products}}",
+    "tapHint": "Tap a product to see it in your space"
+  },
+  "chips": {
+    "all": "All",
+    "aria": "Filter by category"
+  },
+  "status": {
+    "unavailable": {
+      "title": "This showcase is taking a break",
+      "body": "It isn't available right now. Check back soon."
+    },
+    "not-found": {
+      "title": "Showcase not found",
+      "body": "The link may be mistyped, or the brand may have moved."
+    },
+    "network": {
+      "title": "Couldn't load this showcase",
+      "body": "Check your connection and try again."
+    },
+    "tryAgain": "Try again"
+  },
+  "footer": {
+    "poweredBy": "Powered by <b>SnapTap</b>",
+    "cta": "Put your products in AR"
+  },
+  "card": {
+    "viewAria": "View {name} in AR",
+    "preparingAria": "{name}, 3D model still being prepared",
+    "viewInAR": "View in AR",
+    "preparing": "Preparing 3D",
+    "qrAria": "Show QR code for {name}",
+    "openOnPhone": "Open on your phone"
+  },
+  "share": {
+    "nativeTitle": "{brand} on SnapTap",
+    "title": "Share showcase",
+    "body": "Anyone who scans this can browse every {brand} product in AR.",
+    "qrAlt": "QR code for {brand}'s showcase",
+    "copied": "Copied",
+    "copy": "Copy",
+    "download": "Download QR",
+    "more": "More options"
+  },
+  "qr": {
+    "alt": "QR code for {name}",
+    "hint": "Scan with your phone's camera to place it in your room."
+  }
+}

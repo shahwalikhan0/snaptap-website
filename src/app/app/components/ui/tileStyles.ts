@@ -22,7 +22,7 @@ export const tileClasses = ({
   interactive = false,
 }: { selected?: boolean; interactive?: boolean } = {}) =>
   cn(
-    "flex flex-col rounded-brand border bg-surface-card text-left transition-[border-color,box-shadow]",
+    "flex flex-col rounded-brand border bg-surface-card text-start transition-[border-color,box-shadow]",
     selected
       ? "border-transparent ring-2 ring-brand"
       : "border-surface-line",

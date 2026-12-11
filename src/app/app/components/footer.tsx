@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import {
   DUNS_NUMBER,
@@ -15,9 +16,9 @@ import { pageContainer } from "./marketing/SectionHeading";
 const APP_STORE_URL = "https://apps.apple.com/pk/app/snaptap-admin/id6759855355";
 
 const SOCIAL = [
-  { label: "Instagram", icon: "mdi:instagram", href: "https://www.instagram.com/gosnaptap/" },
-  { label: "LinkedIn", icon: "mdi:linkedin", href: "https://www.linkedin.com/company/gosnaptap" },
-  { label: "Email", icon: "solar:letter-linear", href: `mailto:${SUPPORT_EMAIL}` },
+  { key: "instagram", icon: "mdi:instagram", href: "https://www.instagram.com/gosnaptap/" },
+  { key: "linkedin", icon: "mdi:linkedin", href: "https://www.linkedin.com/company/gosnaptap" },
+  { key: "email", icon: "solar:letter-linear", href: `mailto:${SUPPORT_EMAIL}` },
 ];
 
 /**
@@ -36,35 +37,36 @@ const SOCIAL = [
  */
 export default function Footer() {
   const { isLoggedIn } = useAdmin();
+  const t = useTranslations("nav.footer");
 
   // The dashboard exists only behind auth; a signed-out visitor goes to sign
   // in rather than to a dead end.
   const columns = [
     {
-      title: "Product",
+      title: t("product"),
       links: [
-        { label: "How it works", href: "/app/product" },
-        { label: "Pricing", href: "/app/pricing" },
-        { label: "Docs", href: "/app/docs" },
+        { label: t("howItWorks"), href: "/app/product" },
+        { label: t("pricing"), href: "/app/pricing" },
+        { label: t("docs"), href: "/app/docs" },
         isLoggedIn
-          ? { label: "Dashboard", href: "/app/inventory" }
-          : { label: "Sign in", href: "/app/login" },
+          ? { label: t("dashboard"), href: "/app/inventory" }
+          : { label: t("signIn"), href: "/app/login" },
       ],
     },
     {
-      title: "Company",
+      title: t("company"),
       links: [
-        { label: "About", href: "/app/solara" },
-        { label: "Contact", href: "/navigations/contact" },
-        { label: "iPhone app", href: APP_STORE_URL, external: true },
+        { label: t("about"), href: "/app/solara" },
+        { label: t("contact"), href: "/navigations/contact" },
+        { label: t("iphoneApp"), href: APP_STORE_URL, external: true },
       ],
     },
     {
-      title: "Legal",
+      title: t("legal"),
       links: [
-        { label: "Terms & Conditions", href: "/navigations/terms" },
-        { label: "Privacy Policy", href: "/navigations/privacy" },
-        { label: "Refunds & Cancellation", href: "/navigations/refunds" },
+        { label: t("terms"), href: "/navigations/terms" },
+        { label: t("privacy"), href: "/navigations/privacy" },
+        { label: t("refunds"), href: "/navigations/refunds" },
       ],
     },
   ];
@@ -82,15 +84,14 @@ export default function Footer() {
               <span className="text-[17px] font-semibold tracking-tight text-content">SnapTap</span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed">
-              Scan a product with your iPhone. Your customers see it in their own
-              space, from a QR code or a link.
+              {t("tagline")}
             </p>
             <div className="mt-5 flex gap-2">
               {SOCIAL.map((s) => (
                 <a
-                  key={s.label}
+                  key={s.key}
                   href={s.href}
-                  aria-label={s.label}
+                  aria-label={t(`social.${s.key}`)}
                   {...(s.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
                   className="flex size-9 items-center justify-center rounded-full border border-surface-line bg-surface-card text-content-muted transition-colors hover:border-surface-line-strong hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
                 >
@@ -105,7 +106,7 @@ export default function Footer() {
               <h2 className="text-sm font-semibold text-content">{col.title}</h2>
               <ul className="mt-4 space-y-3 text-sm">
                 {col.links.map((l) => (
-                  <li key={l.label}>
+                  <li key={l.href}>
                     {"external" in l && l.external ? (
                       <a
                         href={l.href}
@@ -114,7 +115,7 @@ export default function Footer() {
                         className="inline-flex items-center gap-1 transition-colors hover:text-content"
                       >
                         {l.label}
-                        <Icon icon="solar:arrow-right-up-linear" width={14} aria-hidden />
+                        <Icon className="rtl:-scale-x-100" icon="solar:arrow-right-up-linear" width={14} aria-hidden />
                       </a>
                     ) : (
                       <Link href={l.href} className="transition-colors hover:text-content">
@@ -130,7 +131,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center gap-1.5 border-t border-surface-line pt-6 text-center text-xs text-content-subtle">
           <p>
-            © {new Date().getFullYear()} SnapTap, a product of {LEGAL_BUSINESS_NAME}.
+            {t("copyright", { year: String(new Date().getFullYear()), company: LEGAL_BUSINESS_NAME })}
           </p>
           <p>
             {/* Each part stays whole, so a phone breaks between them, not mid-address. */}

@@ -2,6 +2,13 @@
 
 import React from "react";
 import { ConfigProvider, theme as antdTheme } from "antd";
+import { useLocale } from "next-intl";
+import arEG from "antd/locale/ar_EG";
+import enUS from "antd/locale/en_US";
+import { dirOf } from "@/i18n/config";
+// Every icon the site uses, registered up front: no runtime fetches from the
+// Iconify API. (AntdProvider wraps every page, so this loads everywhere.)
+import "@/app/icons/offlineIcons";
 import { useTheme } from "@/app/hooks/ThemeProvider";
 import { RADIUS_CONTROL, RADIUS_CARD, FONT_SANS } from "@/app/utils/tokens";
 
@@ -30,9 +37,15 @@ export const AntdProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const { resolved, palette } = useTheme();
   const isDark = resolved === "dark";
+  // antd's own strings (Table "No data", DatePicker, Pagination) and its
+  // layout direction follow the site language. antd ships one Arabic locale,
+  // ar_EG, which is MSA text.
+  const locale = useLocale();
 
   return (
     <ConfigProvider
+      direction={dirOf(locale)}
+      locale={locale === "ar" ? arEG : enUS}
       theme={{
         algorithm: isDark
           ? antdTheme.darkAlgorithm

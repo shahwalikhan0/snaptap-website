@@ -5,6 +5,8 @@ export interface ShowcaseProduct {
   description: string | null;
   /** A Prisma Decimal, so it arrives as a string ("1200.00"). `null` if unset. */
   price: string | number | null;
+  /** The brand's product currency, attached from the page response. */
+  currency?: string;
   image_url: string | null;
   qr_code_url: string | null;
   /**
@@ -23,6 +25,8 @@ export interface ShowcaseBrand {
   name: string;
   logo_url: string | null;
   description: string | null;
+  /** The currency the brand labels its product prices in. */
+  currency?: string;
 }
 
 export interface ShowcaseCategory {
@@ -35,6 +39,8 @@ export interface ShowcasePage {
   /** Kept for older clients; `brand.name` is the same value. */
   brand_name: string;
   brand?: ShowcaseBrand;
+  /** The brand's product currency; absent from older servers (= USD). */
+  currency?: string;
   products: ShowcaseProduct[];
   total: number;
   hasMore: boolean;

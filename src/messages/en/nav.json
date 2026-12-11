@@ -1,0 +1,90 @@
+{
+  "mainLabel": "Main",
+  "links": {
+    "product": "Product",
+    "pricing": "Pricing",
+    "docs": "Docs"
+  },
+  "dashboard": "Dashboard",
+  "signIn": "Sign in",
+  "startTrial": "Start free trial",
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "footer": {
+    "product": "Product",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "docs": "Docs",
+    "dashboard": "Dashboard",
+    "signIn": "Sign in",
+    "company": "Company",
+    "about": "About",
+    "contact": "Contact",
+    "iphoneApp": "iPhone app",
+    "legal": "Legal",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "refunds": "Refunds & Cancellation",
+    "tagline": "Scan a product with your iPhone. Your customers see it in their own space, from a QR code or a link.",
+    "social": {
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "email": "Email"
+    },
+    "copyright": "© {year} SnapTap, a product of {company}."
+  },
+  "notFound": {
+    "title": "We couldn't find that page.",
+    "body": "The link may be mistyped, or the page may have moved.",
+    "home": "Go to the home page",
+    "places": {
+      "howItWorks": "How SnapTap works",
+      "pricing": "Pricing",
+      "docs": "Docs",
+      "contact": "Contact"
+    }
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "updated": "Last updated <date></date>",
+    "onThisPage": "On this page",
+    "englishOnly": "This page is available in English only. The English version is the one that applies."
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Talk to us.",
+    "intro": "Questions about a plan, help with scanning, or a bigger catalogue in mind. Write, call, or use the form.",
+    "details": {
+      "email": "Email",
+      "phonePk": "Phone, Pakistan",
+      "phoneUs": "Phone, United States",
+      "instagram": "Instagram"
+    },
+    "hours": "Support hours: Mon–Sat, 10:00–19:00 PKT",
+    "sent": {
+      "title": "Your email app should be open",
+      "body": "The message is filled in and ready to send. If nothing opened, write to us at <email></email>.",
+      "again": "Write another message"
+    },
+    "form": {
+      "title": "Send a message",
+      "hint": "This opens your email app with the message filled in.",
+      "name": "Name",
+      "email": "Email",
+      "topic": "Topic",
+      "topicPlaceholder": "Choose a topic",
+      "message": "Message",
+      "messagePlaceholder": "How can we help?",
+      "submit": "Open in email app"
+    },
+    "topics": {
+      "general": "General Inquiry",
+      "support": "Technical Support",
+      "bug": "Bug Report / Issue",
+      "feature": "Feature Request",
+      "partnership": "Partnership",
+      "billing": "Billing & Subscription",
+      "other": "Other"
+    }
+  }
+}

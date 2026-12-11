@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { Modal } from "antd";
+import { useLocale, useTranslations } from "next-intl";
 
 import { useAdmin } from "@/app/hooks/useAdminContext";
 import { useApplyTheme } from "@/app/hooks/ThemeProvider";
@@ -28,6 +29,8 @@ import { AdminSidebar } from "./AdminSidebar";
  * a 260px rail on a phone leaves nothing for the content.
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const drawerHidden = useLocale() === "ar" ? "100%" : "-100%";
+  const t = useTranslations("dashboard.shell");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const pathname = usePathname();
@@ -90,8 +93,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="admin-canvas min-h-screen bg-surface-page">
       {/* Desktop rail */}
       <aside
-        className="fixed inset-y-0 left-0 z-40 hidden w-[260px] border-r border-surface-line lg:block"
-        aria-label="Admin navigation"
+        className="fixed inset-y-0 start-0 z-40 hidden w-[260px] border-e border-surface-line lg:block"
+        aria-label={t("adminNav")}
       >
         <AdminSidebar
           navigate={navigate}
@@ -104,9 +107,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-surface-line bg-surface-card px-4 lg:hidden">
         <button
           onClick={() => setIsDrawerOpen(true)}
-          aria-label="Open navigation"
+          aria-label={t("openNav")}
           aria-expanded={isDrawerOpen}
-          className="-ml-2 rounded-full p-2 text-content-muted transition-colors hover:bg-surface-card-hover"
+          className="-ms-2 rounded-full p-2 text-content-muted transition-colors hover:bg-surface-card-hover"
         >
           <Icon icon="lucide:menu" width={22} />
         </button>
@@ -134,12 +137,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
             />
             <motion.aside
-              initial={{ x: "-100%" }}
+              // Slides in from the reading-start edge: the right in Arabic.
+              initial={{ x: drawerHidden }}
               animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
+              exit={{ x: drawerHidden }}
               transition={SPRING_DEFAULT}
-              className="fixed inset-y-0 left-0 z-50 w-[260px] border-r border-surface-line lg:hidden"
-              aria-label="Admin navigation"
+              className="fixed inset-y-0 start-0 z-50 w-[260px] border-e border-surface-line lg:hidden"
+              aria-label={t("adminNav")}
             >
               <AdminSidebar
                 navigate={navigate}
@@ -159,8 +163,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {isNavigating && (
         <div
           role="progressbar"
-          aria-label="Loading page"
-          className="fixed inset-x-0 top-14 z-30 h-0.5 overflow-hidden bg-brand-subtle lg:left-[260px] lg:top-0"
+          aria-label={t("loadingPage")}
+          className="fixed inset-x-0 top-14 z-30 h-0.5 overflow-hidden bg-brand-subtle lg:start-[260px] lg:top-0"
         >
           <div className="h-full w-1/3 animate-[nav-progress_1.1s_ease-in-out_infinite] rounded-full bg-brand" />
         </div>
@@ -169,7 +173,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <main
         aria-busy={isNavigating}
         className={cn(
-          "transition-opacity duration-200 lg:pl-[260px]",
+          "transition-opacity duration-200 lg:ps-[260px]",
           isNavigating && "pointer-events-none opacity-60",
         )}
       >
@@ -180,14 +184,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         open={showLogoutConfirm}
         onCancel={() => setShowLogoutConfirm(false)}
         onOk={confirmLogout}
-        okText="Sign out"
-        cancelText="Stay signed in"
+        okText={t("signOut")}
+        cancelText={t("staySignedIn")}
         okButtonProps={{ danger: true }}
-        title="Sign out of SnapTap?"
+        title={t("signOutTitle")}
         centered
       >
         <p className="text-content-muted">
-          You will need to sign in again to manage your inventory.
+          {t("signOutBody")}
         </p>
       </Modal>
     </div>

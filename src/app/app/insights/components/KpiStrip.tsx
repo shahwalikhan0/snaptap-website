@@ -3,14 +3,20 @@
 import type { ReactNode } from "react";
 import { Icon } from "@iconify/react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/app/utils/cn";
 import { usePalette } from "@/app/hooks/ThemeProvider";
 import type { BrandCounts, ViewsAnalytics } from "../types";
-import { delta, formatCount, rangeLong, type Delta } from "../utils";
+import { useFormatLocale } from "@/app/hooks/useFormatLocale";
+import { delta, formatCount, formatPct, type Delta } from "../utils";
 
 export function DeltaChip({ value, className }: { value: Delta | null; className?: string }) {
+  const t = useTranslations("insights.delta");
+  const locale = useFormatLocale();
   if (!value) return null;
+  const text =
+    value.kind === "new" ? t("new") : value.kind === "flat" ? t("flat") : formatPct(value.pct ?? 0, locale);
   const tone =
     value.direction === "up"
       ? "bg-success-subtle text-success-text"
@@ -31,8 +37,8 @@ export function DeltaChip({ value, className }: { value: Delta | null; className
         className,
       )}
     >
-      <Icon icon={icon} width={13} aria-hidden />
-      {value.text}
+      <Icon icon={icon} width={13} aria-hidden className="rtl:-scale-x-100" />
+      <span dir="ltr">{text}</span>
     </span>
   );
 }
@@ -76,7 +82,10 @@ export function KpiStrip({
   counts: BrandCounts | null;
 }) {
   const palette = usePalette();
-  const period = `vs previous ${rangeLong(data.range).replace("last ", "")}`;
+  const t = useTranslations("insights");
+  const locale = useFormatLocale();
+  const n = (v: number) => formatCount(v, locale);
+  const period = t(`range.${data.range}.vsPrevious`);
   const avg = data.products_viewed ? data.total / data.products_viewed : 0;
   const prevAvg = data.previous_products_viewed
     ? data.previous_total / data.previous_products_viewed
@@ -85,10 +94,10 @@ export function KpiStrip({
   const all = counts ? counts.active_products + counts.in_active_products : null;
 
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-card border border-surface-line bg-surface-card lg:grid-cols-4 [&>*]:border-surface-line max-lg:[&>*:nth-child(-n+2)]:border-b max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*:not(:last-child)]:border-r">
+    <div className="grid grid-cols-2 overflow-hidden rounded-card border border-surface-line bg-surface-card lg:grid-cols-4 [&>*]:border-surface-line max-lg:[&>*:nth-child(-n+2)]:border-b max-lg:[&>*:nth-child(odd)]:border-e lg:[&>*:not(:last-child)]:border-e">
       <Kpi
-        label="AR views"
-        value={formatCount(data.total)}
+        label={t("kpi.arViews")}
+        value={n(data.total)}
         change={delta(data.total, data.previous_total)}
         sub={period}
       >
@@ -115,21 +124,31 @@ export function KpiStrip({
         </div>
       </Kpi>
       <Kpi
-        label="Products viewed"
-        value={formatCount(data.products_viewed)}
+        label={t("kpi.productsViewed")}
+        value={n(data.products_viewed)}
         change={delta(data.products_viewed, data.previous_products_viewed)}
-        sub={live !== null ? `of ${formatCount(live)} live` : period}
+        sub={live !== null ? t("kpi.ofLive", { count: n(live) }) : period}
       />
       <Kpi
-        label="Views per product"
-        value={avg ? (avg >= 10 ? Math.round(avg).toLocaleString() : avg.toFixed(1)) : "0"}
+        label={t("kpi.viewsPerProduct")}
+        value={
+          avg
+            ? avg >= 10
+              ? Math.round(avg).toLocaleString(locale)
+              : avg.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+            : n(0)
+        }
         change={delta(Math.round(avg * 10), Math.round(prevAvg * 10))}
-        sub="among products viewed"
+        sub={t("kpi.amongViewed")}
       />
       <Kpi
-        label="Live products"
-        value={live === null ? "—" : formatCount(live)}
-        sub={all === null ? undefined : `${formatCount(all - (live ?? 0))} inactive · ${formatCount(all)} total`}
+        label={t("kpi.liveProducts")}
+        value={live === null ? "—" : n(live)}
+        sub={
+          all === null
+            ? undefined
+            : t("kpi.inactiveTotal", { inactive: n(all - (live ?? 0)), total: n(all) })
+        }
       />
     </div>
   );

@@ -48,7 +48,7 @@ export function Select({
       {label && (
         <label htmlFor={id} className={labelClasses}>
           {label}
-          {required && <span className="ml-0.5 text-danger">*</span>}
+          {required && <span className="ms-0.5 text-danger">*</span>}
         </label>
       )}
       <div className="relative">
@@ -59,7 +59,7 @@ export function Select({
           aria-describedby={describedBy}
           className={controlClasses(
             Boolean(error),
-            `cursor-pointer appearance-none pr-10 ${className ?? ""}`,
+            `cursor-pointer appearance-none pe-10 ${className ?? ""}`,
           )}
           {...rest}
         >
@@ -78,7 +78,7 @@ export function Select({
           icon="lucide:chevron-down"
           width={16}
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-content-subtle"
+          className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-content-subtle"
         />
       </div>
       {error ? (

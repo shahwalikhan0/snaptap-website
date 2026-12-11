@@ -2,11 +2,13 @@
 
 import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 
 import { Badge } from "@/app/app/components/ui";
 import { ProductTile } from "@/app/app/components/products/ProductTile";
 import type { Product } from "../types";
-import { formatShortDate, isModelReady } from "../utils";
+import { isModelReady } from "../utils";
 import { ProductActions } from "./ProductActions";
 
 interface ProductCardProps {
@@ -26,6 +28,8 @@ export const INVENTORY_GRID =
  */
 export function ProductCard({ product, onToggleActive, busy }: ProductCardProps) {
   const ready = isModelReady(product.model_url);
+  const t = useTranslations("inventory");
+  const fmt = useFormat();
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="h-full">
@@ -34,9 +38,10 @@ export function ProductCard({ product, onToggleActive, busy }: ProductCardProps)
         name={product.name}
         imageUrl={product.image_url}
         price={product.price}
+        currency={product.currency}
         badge={
           <Badge tone={product.is_active ? "success" : "neutral"}>
-            {product.is_active ? "Live" : "Inactive"}
+            {product.is_active ? t("status.live") : t("status.inactive")}
           </Badge>
         }
         action={
@@ -54,12 +59,12 @@ export function ProductCard({ product, onToggleActive, busy }: ProductCardProps)
           <>
             <p className="truncate text-content-muted">
               {product.category}
-              {product.created_at && <> · {formatShortDate(product.created_at)}</>}
+              {product.created_at && <> · {fmt.date(product.created_at)}</>}
             </p>
             {!ready && (
               <p className="mt-1 flex items-center gap-1.5 text-xs text-warning-text">
                 <Icon icon="solar:refresh-circle-linear" width={14} className="shrink-0" />
-                <span className="truncate">3D processing</span>
+                <span className="truncate">{t("model.processing3d")}</span>
               </p>
             )}
           </>

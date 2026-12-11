@@ -1,6 +1,8 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 import { cn } from "@/app/utils/cn";
 import { ProductTile } from "@/app/app/components/products/ProductTile";
 import { isModelReady, type ShowcaseProduct } from "../types";
@@ -32,6 +34,8 @@ export function ShowcaseProductCard({
   product,
   onShowQR,
 }: ShowcaseProductCardProps) {
+  const t = useTranslations("showcase.card");
+  const fmt = useFormat();
   const ready = isModelReady(product);
   const rated = (product.rating_count ?? 0) > 0 && product.rating !== null;
   const description = product.description?.trim();
@@ -41,12 +45,13 @@ export function ShowcaseProductCard({
       name={product.name}
       imageUrl={product.image_url}
       price={product.price}
+      currency={product.currency}
       href={ready ? product.model_url : undefined}
       external
       ariaLabel={
         ready
-          ? `View ${product.name} in AR`
-          : `${product.name}, 3D model still being prepared`
+          ? t("viewAria", { name: product.name })
+          : t("preparingAria", { name: product.name })
       }
       badge={
         <span
@@ -58,12 +63,12 @@ export function ShowcaseProductCard({
           {ready ? (
             <>
               <Icon icon="solar:box-bold" width={13} className="text-brand-text" />
-              View in AR
+              {t("viewInAR")}
             </>
           ) : (
             <>
               <span className="size-1.5 animate-pulse rounded-full bg-warning motion-reduce:animate-none" />
-              Preparing 3D
+              {t("preparing")}
             </>
           )}
         </span>
@@ -79,8 +84,8 @@ export function ShowcaseProductCard({
             {rated && (
               <p className="mt-1.5 flex items-center gap-1 text-content">
                 <Icon icon="solar:star-bold" width={13} />
-                {Number(product.rating).toFixed(1)}
-                <span className="text-content-muted">({product.rating_count})</span>
+                {fmt.number(product.rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                <span className="text-content-muted">({fmt.number(product.rating_count)})</span>
               </p>
             )}
           </>
@@ -92,8 +97,8 @@ export function ShowcaseProductCard({
           <button
             type="button"
             onClick={() => onShowQR(product)}
-            aria-label={`Show QR code for ${product.name}`}
-            title="Open on your phone"
+            aria-label={t("qrAria", { name: product.name })}
+            title={t("openOnPhone")}
             className="hidden size-8 items-center justify-center rounded-full bg-surface-card/95 text-content shadow-card backdrop-blur-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 md:flex"
           >
             <Icon icon="solar:qr-code-linear" width={17} />

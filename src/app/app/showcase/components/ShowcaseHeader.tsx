@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { Button, Input, Skeleton } from "@/app/app/components/ui";
 import type { ShowcaseBrand } from "../types";
 import { BrandMark } from "./BrandMark";
@@ -32,6 +33,7 @@ export function ShowcaseHeader({
   onSearchChange,
   onShare,
 }: ShowcaseHeaderProps) {
+  const t = useTranslations("showcase.header");
   return (
     <header className={`sticky top-0 z-40 ${SHOWCASE_HEADER_HEIGHT} border-b border-surface-line bg-surface-card/90 backdrop-blur-md`}>
       <div className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
@@ -55,15 +57,15 @@ export function ShowcaseHeader({
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={brand ? `Search ${brand.name}` : "Search products"}
-            aria-label="Search products"
+            placeholder={brand ? t("searchBrand", { brand: brand.name }) : t("search")}
+            aria-label={t("search")}
             leading={<Icon icon="solar:magnifer-linear" width={18} />}
             trailing={
               search ? (
                 <button
                   type="button"
                   onClick={() => onSearchChange("")}
-                  aria-label="Clear search"
+                  aria-label={t("clearSearch")}
                   className="pointer-events-auto flex size-6 items-center justify-center rounded-full bg-surface-line text-content-muted transition-colors hover:bg-surface-line-strong hover:text-content"
                 >
                   <Icon icon="lucide:x" width={12} />
@@ -83,11 +85,11 @@ export function ShowcaseHeader({
             variant="secondary"
             size="sm"
             onClick={onShare}
-            aria-label="Share this showcase"
+            aria-label={t("shareAria")}
             className="h-11 px-3 sm:h-9 sm:px-4"
           >
             <Icon icon="solar:share-linear" width={17} />
-            <span className="hidden sm:inline">Share</span>
+            <span className="hidden sm:inline">{t("share")}</span>
           </Button>
         </div>
       </div>

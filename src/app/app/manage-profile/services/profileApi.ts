@@ -22,9 +22,14 @@ export interface BrandUpdatePayload {
   website_url: string;
   category: string;
   phone: string;
-  /** ISO 3166-1 alpha-2. Drives billing and regional pricing. */
+  /**
+   * ISO 3166-1 alpha-2, from GET /country (the server rejects anything else).
+   * Decides the billing currency — there is no billing-currency field.
+   */
   country: string;
   location: string;
+  /** Any enabled currency; only relabels product prices. */
+  product_currency: string;
 }
 
 export interface ChangePasswordPayload {

@@ -2,6 +2,8 @@
 
 import React from "react";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/hooks/useFormat";
 import { Button } from "@/app/app/components/ui";
 import type { SubscriptionState } from "../services/subscriptionApi";
 
@@ -53,6 +55,10 @@ export default function SubscriptionStatusBanner({ subscription, onAction }: Pro
     pending_plan: pendingPlan,
   } = subscription;
 
+  const tr = useTranslations("billing.banner");
+  const fmt = useFormat();
+  const endDate = periodEnd ? fmt.date(periodEnd) : null;
+
   let tone: Tone = "info";
   let icon = "mdi:information-outline";
   let title = "";
@@ -65,59 +71,49 @@ export default function SubscriptionStatusBanner({ subscription, onAction }: Pro
     // customer who finds out by losing their AR viewer.
     tone = d <= 2 ? "warn" : "info";
     icon = "mdi:clock-outline";
-    title =
-      d === 0
-        ? "Your free trial ends today"
-        : `${d} day${d === 1 ? "" : "s"} left in your free trial`;
-    body =
-      "Choose a plan to keep your products live for customers. Nothing is charged until you do.";
-    cta = "Choose a plan";
+    title = d === 0 ? tr("trialEndsToday") : tr("trialDaysLeft", { count: d, n: fmt.number(d) });
+    body = tr("trialBody");
+    cta = tr("choosePlan");
   } else if (status === "trial_expired") {
     tone = "danger";
     icon = "mdi:alert-circle-outline";
-    title = "Your free trial has ended";
-    body =
-      "Your products are no longer visible to customers scanning your QR codes. Choose a plan to bring them back — your models are still here.";
-    cta = "Choose a plan";
+    title = tr("trialEndedTitle");
+    body = tr("trialEndedBody");
+    cta = tr("choosePlan");
   } else if (status === "pending_activation") {
     tone = "danger";
     icon = "mdi:credit-card-off-outline";
-    title = "Your card was declined";
-    body =
-      "We saved your card but the first charge did not go through, so your subscription has not started. Try a different card.";
-    cta = "Update payment method";
+    title = tr("declinedTitle");
+    body = tr("declinedBody");
+    cta = tr("updateCard");
   } else if (status === "delinquent") {
     tone = "danger";
     icon = "mdi:alert-circle-outline";
-    title = "Subscription suspended";
-    body =
-      "We could not collect payment after several attempts, so your products are temporarily unavailable. Update your card to restore service.";
-    cta = "Update payment method";
+    title = tr("suspendedTitle");
+    body = tr("suspendedBody");
+    cta = tr("updateCard");
   } else if (status === "past_due") {
     tone = "warn";
     icon = "mdi:refresh";
-    title = "Payment failed — we'll retry automatically";
-    body =
-      "Your last charge didn't go through. We'll retry in a couple of days, or you can update your card now.";
-    cta = "Update payment method";
+    title = tr("pastDueTitle");
+    body = tr("pastDueBody");
+    cta = tr("updateCard");
   } else if (status === "no_payment_method") {
     tone = "warn";
     icon = "mdi:credit-card-outline";
-    title = "Add a payment method";
-    body =
-      "Your plan is active but no card is on file, so your next renewal cannot be charged.";
-    cta = "Add a card";
+    title = tr("noCardTitle");
+    body = tr("noCardBody");
+    cta = tr("addCard");
   } else if (cancelling) {
     tone = "warn";
     icon = "mdi:calendar-remove-outline";
-    title = "Your subscription will not renew";
-    body = `You keep full access until ${periodEnd ?? "the end of your period"} — you've already paid for it. You can resume any time before then.`;
+    title = tr("cancellingTitle");
+    body = endDate ? tr("cancellingBody", { date: endDate }) : tr("cancellingBodyNoDate");
   } else if (pendingPlan) {
     tone = "info";
     icon = "mdi:calendar-arrow-right";
-    title = `Switching to ${pendingPlan.name} on ${periodEnd}`;
-    body =
-      "You keep your current plan until then, because you've already paid for this period.";
+    title = tr("switchingTitle", { plan: pendingPlan.name, date: endDate ?? "" });
+    body = tr("switchingBody");
   } else {
     return null;
   }

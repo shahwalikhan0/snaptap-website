@@ -1,126 +1,88 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   SectionHeading,
   SubHeading,
   StepList,
   InfoBox,
   CheckList,
+  richTags,
 } from "../shared";
 
+type Step = { title: string; desc: string };
+
+// Plan names are product names and stay as the pricing API sends them.
+const PLANS = [
+  { plan: "Starter", scans: "20", key: "starter" },
+  { plan: "Growth", scans: "50", key: "growth" },
+  { plan: "Enterprise", scans: "80", key: "enterprise" },
+  { plan: "Custom", scans: null, key: "custom" },
+] as const;
+
 export function GettingStarted() {
+  const t = useTranslations("docs.gettingStarted");
   return (
     <section id="getting-started" className="mb-16 scroll-mt-28">
-      <SectionHeading>Getting Started</SectionHeading>
+      <SectionHeading>{t("title")}</SectionHeading>
       <p className="text-content-muted text-sm sm:text-base leading-relaxed mb-6">
-        Follow these steps to go from a new account to your first live AR
-        product.
+        {t("intro")}
       </p>
 
-      <SubHeading id="gs-signup">1. Create a Seller Account</SubHeading>
+      <SubHeading id="gs-signup">{t("signup.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        Sellers register on the SnapTap website. You'll provide your brand name,
-        username, email, and password.
+        {t("signup.body")}
       </p>
-      <StepList
-        steps={[
-          {
-            title: "Go to Sign Up",
-            desc: 'Click "Start Free Trial" or "Sign Up" from the navigation bar.',
-          },
-          {
-            title: "Fill in Brand Details",
-            desc: "Enter your brand name (public-facing), a unique username (used for login), your email address, and a password.",
-          },
-          {
-            title: "Upload Brand Logo (Optional)",
-            desc: "Add a logo image for your brand. This appears on your public profile in the marketplace.",
-          },
-          {
-            title: "Submit and Wait for Verification",
-            desc: "SnapTap sends a verification link to your email. Your account is inactive until you click that link.",
-          },
-        ]}
-      />
-      <InfoBox type="warning">
-        The email verification link expires in <strong>15 minutes</strong>. If
-        it expires, you'll need to re-register.
-      </InfoBox>
+      <StepList steps={t.raw("signup.steps") as Step[]} />
+      <InfoBox type="warning">{t.rich("signup.warning", richTags)}</InfoBox>
 
-      <SubHeading id="gs-verify">2. Verify Your Email</SubHeading>
+      <SubHeading id="gs-verify">{t("verify.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        Check your inbox for an email from SnapTap with a verification link.
-        Click it to activate your account. After verification, you can log in
-        immediately.
+        {t("verify.body")}
       </p>
-      <InfoBox type="tip">
-        Check your spam/junk folder if the email doesn't arrive within a minute.
-      </InfoBox>
+      <InfoBox type="tip">{t("verify.tip")}</InfoBox>
 
-      <SubHeading id="gs-plan">3. Choose a Subscription Plan</SubHeading>
+      <SubHeading id="gs-plan">{t("plan.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        Each plan includes a monthly quota of <strong>AR product scans</strong>{" "}
-        — Products in Inventory. After choosing a plan, your quota is
-        immediately applied.
+        {t.rich("plan.body", richTags)}
       </p>
       <div className="overflow-x-auto rounded-brand border border-surface-line mb-4">
-        <table className="w-full text-sm text-left">
+        <table className="w-full text-sm text-start">
           <thead className="bg-surface-inset border-b border-surface-line">
             <tr>
-              {["Plan", "Scans / Month", "Best For"].map((h) => (
+              {(["plan", "scans", "bestFor"] as const).map((h) => (
                 <th
                   key={h}
                   className="px-4 py-3 font-bold text-content-muted text-xs uppercase tracking-wider"
                 >
-                  {h}
+                  {t(`plan.columns.${h}`)}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-line">
-            {[
-              ["Starter", "20", "Testing & small catalogs"],
-              ["Growth", "50", "Growing brands"],
-              ["Enterprise", "80", "Large product libraries"],
-              ["Custom", "> 80 (you choose)", "Agencies & unique requirements"],
-            ].map(([plan, scans, best]) => (
-              <tr key={plan} className="hover:bg-surface-card-hover transition-colors">
+            {PLANS.map((row) => (
+              <tr key={row.plan} className="hover:bg-surface-card-hover transition-colors">
                 <td className="px-4 py-3 font-semibold text-content">
-                  {plan}
+                  {row.plan}
                 </td>
-                <td className="px-4 py-3 text-brand-text font-bold">{scans}</td>
-                <td className="px-4 py-3 text-content-muted">{best}</td>
+                <td className="px-4 py-3 text-brand-text font-bold">
+                  {row.scans ?? t("plan.customScans")}
+                </td>
+                <td className="px-4 py-3 text-content-muted">{t(`plan.bestFor.${row.key}`)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <InfoBox type="info">
-        You can upgrade or downgrade at any time from your dashboard.
-        Downgrading to a smaller plan is blocked if you already have more
-        products than the new plan allows.
-      </InfoBox>
+      <InfoBox type="info">{t("plan.info")}</InfoBox>
 
-      <SubHeading id="gs-ios">4. Set Up the iOS App</SubHeading>
+      <SubHeading id="gs-ios">{t("ios.title")}</SubHeading>
       <p className="text-content-muted text-sm leading-relaxed mb-3">
-        All product scanning is done through the Go SnapTap app available on the
-        App Store. The web dashboard is used for management, analytics, and
-        settings only.
+        {t("ios.body")}
       </p>
-      <CheckList
-        items={[
-          "Download the Go SnapTap app from the App Store",
-          "Log in with the same username and password as your web account",
-          "The iOS app uses your iPhone's built-in LiDAR sensor to scan products",
-          "After scanning, you upload the generated model directly from the app",
-        ]}
-      />
-      <InfoBox type="warning">
-        Scanning requires an <strong>iPhone Pro or iPhone Pro Max</strong>{" "}
-        running <strong>iOS 18 or later</strong> (iPhone 12 Pro or newer).
-        Standard iPhone models do not have the LiDAR sensor required for 3D
-        scanning.
-      </InfoBox>
+      <CheckList items={t.raw("ios.items") as string[]} />
+      <InfoBox type="warning">{t.rich("ios.warning", richTags)}</InfoBox>
     </section>
   );
 }

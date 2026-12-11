@@ -7,20 +7,12 @@ import type { SortKey } from "./types";
 export const isModelReady = (url: string | null | undefined): url is string =>
   typeof url === "string" && /^https?:\/\//.test(url);
 
-export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: "newest", label: "Newest first" },
-  { key: "oldest", label: "Oldest first" },
-  { key: "name_asc", label: "Name, A–Z" },
-  { key: "name_desc", label: "Name, Z–A" },
-  { key: "price_desc", label: "Price, high to low" },
-  { key: "price_asc", label: "Price, low to high" },
+/** Sort orders; labels live in `inventory.sort.<key>`. */
+export const SORT_OPTIONS: SortKey[] = [
+  "newest",
+  "oldest",
+  "name_asc",
+  "name_desc",
+  "price_desc",
+  "price_asc",
 ];
-
-export const formatShortDate = (value?: string | null) =>
-  value
-    ? new Date(value).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-    : "—";

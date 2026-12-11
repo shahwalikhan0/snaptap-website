@@ -138,14 +138,32 @@ catch (err: unknown) {
 
 ### Money & Currency Rules
 
-SnapTap bills in **USD worldwide**. Regional discounts are applied server-side, so an amount arriving from the API is already the brand's final price — the UI formats, it never converts.
+A brand is **billed in the currency of its country** (USD, EUR, SAR…), and visitors see plan prices for their country. All pricing happens on the server (currency multiplier, regional and per-brand discounts), so an amount arriving from the API is final — the UI formats it, it never converts. See `snaptap-server/CURRENCY_AND_LANGUAGE_PLAN.md`.
 
-- **Never write a currency symbol into JSX or a template string.** No `` `Rs. ${x}` ``, no `` `$${x}` ``. Import from `src/app/utils/currency.ts`:
-  - `formatCurrency(amount)` → `$1,234.56` — invoices, totals, billed amounts.
-  - `formatPrice(amount)` → `$19` / `$19.50` — plan headline prices (drops trailing `.00`).
-  - `formatRate(amount)` → `$0.015` — per-model-view rates, which are sub-cent.
+- **Every amount is formatted with the currency the API sent alongside it** (`plan.currency`, `quote.currency`, `invoice.currency`, `subscription.currency`). Never a constant, never one cached elsewhere — invoices before and after a country change are in different currencies.
+- **Use `useMoney()`** (`src/app/hooks/useMoney.ts`), which binds the formatters in `src/app/utils/currency.ts` to the site language:
+  - `money.currency(amount, code)` → `$1,234.56` / `SAR 200.00` — invoices, totals, billed amounts.
+  - `money.price(amount, code)` → `$19` / `$19.50` — plan headline prices and product prices.
+  - `money.rate(amount, code)` → `$0.015` — per-model-view rates, which are sub-cent.
+  - `money.name(code)` → "Saudi riyal" in the current language.
+- **Never write a currency symbol into JSX or a template string.** No `` `Rs. ${x}` ``, no `` `$${x}` ``.
+- **Product prices are the brand's own**, labelled in `product_currency` (the list/detail/showcase responses send it as `currency`). They are never converted.
+- **Never pick a currency for the visitor.** Pricing pages ask for a COUNTRY (`PricesFor` / `useVisitorCountry`, cookie `st_country`) and the server prices for it; a signed-in brand is priced as itself (the authenticated `api` client sends the token).
+- **The country list comes only from `GET /country`** (`useCountries`, `CountrySelect`). There is no country constant in this repo; don't add one.
 - **Never re-implement a pricing formula on the client.** The custom-plan price comes from `GET /package/quote` (`fetchCustomPlanQuote`). A client-side copy silently drifts from what the server actually charges — this exact bug existed in three places before it was consolidated.
 - **Render rates from live plan data** (`plan.per_view_rate`), not from a hardcoded feature-list string, for the same reason.
+
+### Language & RTL Rules
+
+The site speaks **English (default) and Arabic** (Modern Standard Arabic). `next-intl`, no URL prefix: the language is the `NEXT_LOCALE` cookie (`src/i18n/request.ts`), set by `LanguageSwitcher` in the header.
+
+- **No user-visible English literal in a component.** Put it in `src/messages/en/<area>.json` AND `src/messages/ar/<area>.json` (same keys) and read it with `useTranslations("<area>")` (client) or `getTranslations` (server). A missing Arabic key falls back to English.
+- **Numbers inside a message are passed pre-formatted** (`t("views", { n: fmt.number(count) })`), never through ICU `#`. Arabic plurals use the CLDR categories (zero/one/two/few/many/other).
+- **Dates and numbers through `useFormat()`**, money through `useMoney()` — both pin Arabic to the Gregorian calendar and Western digits. Don't display dayjs `.format()` output (always English) or bare `.toLocaleString()` (browser locale, not site locale).
+- **Logical Tailwind classes only:** `ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/`text-start`/`text-end`/`border-s`/`border-e`/`rounded-s`/`rounded-e`. Never `ml-`/`mr-`/`pl-`/`pr-`/`left-`/`right-`/`text-left`/`text-right` (exception: `left-1/2 -translate-x-1/2` centring, which is direction-neutral). Arrows and chevrons that mean "forward/back" get `rtl:-scale-x-100`. Slide-in panels need an `rtl:` translate.
+- **Inputs whose content is always Latin** (email, password, URL, phone) get `dir="ltr"`.
+- **Legal pages stay English** and say so in Arabic; they need a human legal translation before they are offered in Arabic.
+- **jsPDF documents stay English** — its built-in fonts have no Arabic glyphs.
 
 ### URLs & Domain Rules
 

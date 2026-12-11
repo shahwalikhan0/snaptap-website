@@ -8,7 +8,8 @@
  */
 
 export interface AdminNavItem {
-  label: string;
+  /** Key under `dashboard.nav` in src/messages/<locale>/dashboard.json. */
+  labelKey: string;
   /** Matched against `pathname` with `startsWith`, so detail routes stay lit. */
   href: string;
   icon: string;
@@ -17,44 +18,44 @@ export interface AdminNavItem {
 }
 
 export interface AdminNavGroup {
-  /** Small caps header above the group; omitted for the first group. */
-  label?: string;
+  /** Key under `dashboard.nav` for the small caps header above the group. */
+  labelKey?: string;
   items: AdminNavItem[];
 }
 
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
-    label: "Workspace",
+    labelKey: "workspace",
     items: [
       {
-        label: "Inventory",
+        labelKey: "inventory",
         href: "/app/inventory",
         icon: "solar:box-minimalistic-linear",
       },
       {
-        label: "Insights",
+        labelKey: "insights",
         href: "/app/insights",
         icon: "solar:chart-square-linear",
       },
     ],
   },
   {
-    label: "Account",
+    labelKey: "account",
     items: [
       {
-        label: "Billing & Plan",
+        labelKey: "billing",
         href: "/app/subscription-page",
         icon: "solar:card-2-linear",
       },
       {
-        label: "Manage Profile",
+        labelKey: "profile",
         href: "/app/manage-profile",
         icon: "solar:settings-linear",
       },
     ],
   },
   {
-    label: "Reference",
+    labelKey: "reference",
     items: [
       // Opens in a new tab on purpose. /app/docs is a public route with its own
       // section sidebar, so navigating to it in place drops the rail and swaps
@@ -62,7 +63,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       // rails on screen. Documentation is also reference material you keep open
       // beside your work rather than a place you go instead of it.
       {
-        label: "Docs",
+        labelKey: "docs",
         href: "/app/docs",
         icon: "solar:book-2-linear",
         external: true,
