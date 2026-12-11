@@ -19,6 +19,94 @@
     "captionPointer": "Drag to turn it. This is the viewer your customers get.",
     "captionTouch": "Tap the AR button to place it in your room."
   },
+  "story": {
+    "skip": "Skip the walkthrough",
+    "railLabel": "Chapters",
+    "jumpTo": "Go to {step}",
+    "scrollHint": "Scroll",
+    "modelAlt": "A scanned running shoe",
+    "steps": {
+      "scan": "Scan",
+      "process": "Process",
+      "review": "Review",
+      "share": "Share",
+      "ar": "Experience",
+      "useCases": "Who it's for",
+      "features": "Features"
+    },
+    "chapters": {
+      "scan": {
+        "eyebrow": "01 · Scan",
+        "title": "Walk around it once.",
+        "body": "The SnapTap iPhone app guides you around the product and captures every angle — up to 120 photos, with LiDAR depth."
+      },
+      "process": {
+        "eyebrow": "02 · Process",
+        "title": "Photos in. A 3D model out.",
+        "body": "The photos are aligned into a point cloud, meshed, then textured. You get a USDZ for iPhones, and SnapTap converts it to GLB for Android and the web."
+      },
+      "review": {
+        "eyebrow": "03 · Review",
+        "title": "Your model, your call.",
+        "body": "Preview it in AR, upload it, rescan or discard. Nothing goes live until you say so."
+      },
+      "share": {
+        "eyebrow": "04 · Share",
+        "title": "One QR code. One link.",
+        "body": "Print it on a tag, a box or a menu, or share the link. There's nothing for customers to install."
+      },
+      "ar": {
+        "eyebrow": "05 · Experience",
+        "title": "Put it anywhere. See it everywhere.",
+        "body": "Customers scan the code and place the product on their own table or floor, walk around it and scale it to size. The real table stays empty: the product is only on the phone."
+      }
+    },
+    "processChips": {
+      "photos": "Photos",
+      "cloud": "Point cloud",
+      "mesh": "Mesh",
+      "texture": "Texture",
+      "export": "USDZ · GLB"
+    },
+    "phone": {
+      "cancel": "Cancel",
+      "next": "Next",
+      "moveHint": "Move slowly around your object.",
+      "keepHint": "Keep going — every angle counts.",
+      "doneHint": "All angles captured. Tap Next.",
+      "processing": "Processing",
+      "status": {
+        "photos": "Aligning images…",
+        "cloud": "Building point cloud…",
+        "mesh": "Generating mesh…",
+        "texture": "Applying textures…",
+        "export": "Exporting USDZ…"
+      },
+      "keepRunning": "Keep app running while processing.",
+      "eta": "Estimated time remaining: {time}",
+      "scanned": "Model Scanned!",
+      "scannedBody": "Review your 3D model before uploading.",
+      "preview": "Preview",
+      "previewSub": "View in AR",
+      "upload": "Upload",
+      "uploadSub": "Save model",
+      "rescan": "Rescan",
+      "rescanSub": "Try again",
+      "discard": "Cancel",
+      "discardSub": "Discard scan",
+      "uploading": "Uploading…",
+      "productName": "Runner Shoe",
+      "live": "Live",
+      "productMeta": "Footwear · 3D model ready",
+      "qrLabel": "QR code",
+      "copied": "Copied",
+      "qrDetected": "QR code detected",
+      "openInAr": "Open {product} in AR",
+      "place": "Place",
+      "move": "Move",
+      "scale": "Scale"
+    }
+  },
   "features": {
     "eyebrow": "Features",
     "title": "Everything you need to sell in AR",

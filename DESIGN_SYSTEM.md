@@ -929,13 +929,8 @@ once, in the order a visitor asks it:
 
 | Section | Answers | File |
 |---|---|---|
-| Hero | What is it, and what do I do? | `HeroSection` |
-| Three steps | How does it work? | `StepsSection` (`#how-it-works`) |
-| Use cases | Is it for me? | `UseCasesSection` |
-| Features | What exactly do I get? | `FeaturesSection` |
-| Try it | Can I see it working? | `TrySection` (`#try`) |
-| FAQ | What about…? | `FaqSection` |
-| Closing CTA | Start | `ClosingCtaSection` |
+| Hero, how it works, use cases, features | What is it? How does it work? Is it for me? What do I get? | `story/LifecycleStory` (`#how-it-works`), the page's opening: one sticky stage scrubbed by scroll. Its first frame is the hero (the page's `h1`, both actions, proof points); then one product from scan to a customer's AR view; then "Who it's for" and "Features" as cards, ending on both actions again. Text and visual swap halves per chapter, starting from the reader's side (so from the right in Arabic); the scenes themselves are never mirrored. Each side swap has its own ~80vh of scroll (`storyT` in `story/geometry.ts`) and the captions hand over around it. Reduced motion gets `HeroSection`, `StepsSection`, `UseCasesSection` and `FeaturesSection` instead. |
+| Try it | Can I see it working? | `TrySection` (`#try`): the QR code, or on a touch screen the one interactive model with its AR button. The page ends here. |
 
 Every section opens with `SectionHeading` (eyebrow, title, one sentence) and
 sits in `pageContainer` (`max-w-6xl`), so they read as one page. Both, and
