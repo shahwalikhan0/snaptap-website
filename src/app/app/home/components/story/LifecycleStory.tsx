@@ -178,6 +178,29 @@ const bucket = (pts: CloudPoint[], key: "c" | "g"): Buckets => {
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
+/**
+ * Where an element ends, in its stage's px. offset*, not getBoundingClientRect:
+ * the captions' fades add a translate that must not count.
+ */
+function bottomIn(stage: HTMLElement, el: HTMLElement): number {
+  let y = el.offsetHeight;
+  for (let e: HTMLElement | null = el; e && e !== stage; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+  return y;
+}
+
+/** The scan room's SVG: drawn with preserveAspectRatio slice, so its horizon
+ *  on screen follows from these and the room's box. */
+const WORLD_VB = { w: 160, h: 140, horizon: 66 };
+
+/**
+ * Safari on iPhone fails to repaint text it fades out when the text shares a
+ * paint layer with the stage's 3D layers: the hero and the use-case cards
+ * stayed on screen, in slices, under later chapters. Each caption and card
+ * gets its own compositing layer, so its fade is a compositor opacity change
+ * with nothing to repaint.
+ */
+const OWN_LAYER = "[will-change:opacity,transform]";
+
 /** The product's angle in the room, as the viewer sees it. */
 const WORLD_THETA = -30;
 
@@ -245,6 +268,8 @@ export function LifecycleStory() {
     rail: -1,
     /** Phones: where the AR caption ends, in stage px. Measured once per size. */
     arCapB: null as number | null,
+    /** Phones: where the hero copy (badge to CTA) ends, in stage px. */
+    heroB: null as number | null,
   });
   const renderRef = useRef<((p: number) => void) | null>(null);
 
@@ -374,16 +399,33 @@ export function LifecycleStory() {
         if (!el) return;
         const inn = ease(ss(tail, 0.1 + i * 0.05, 0.2 + i * 0.05));
         el.style.opacity = String(inn * (1 - ss(tail, 0.42, 0.48)));
-        el.style.transform = `translateY(${((1 - inn) * 24).toFixed(1)}px)`;
+        el.style.transform = `translate3d(0, ${((1 - inn) * 24).toFixed(1)}px, 0)`;
       });
       featureRefs.current.forEach((el, i) => {
         if (!el) return;
         const inn = ease(ss(tail, 0.55 + i * 0.035, 0.65 + i * 0.035));
         el.style.opacity = String(inn);
-        el.style.transform = `translateY(${((1 - inn) * 24).toFixed(1)}px)`;
+        el.style.transform = `translate3d(0, ${((1 - inn) * 24).toFixed(1)}px, 0)`;
       });
 
       const intro = ease(ss(p, 0, 0.07));
+      // Phones: under the hero the scan room stood behind the copy, its wall
+      // and the shoe running into the CTA. Hold it just below the hero copy,
+      // and let it rise into place as the scan begins. The phone's orbit
+      // rides with it, so it stays on the ring. Desktop has a half each.
+      let roomDy = 0;
+      if (!g.desktop) {
+        if (st.heroB == null) {
+          const cap = captionRefs.current[0];
+          const stage = stageRef.current;
+          if (cap && stage) st.heroB = bottomIn(stage, cap);
+        }
+        if (st.heroB != null) {
+          const k = Math.max(g.world.w / WORLD_VB.w, g.world.h / WORLD_VB.h);
+          const horizon = g.world.y + (g.world.h - WORLD_VB.h * k) / 2 + WORLD_VB.horizon * k;
+          roomDy = Math.max(0, st.heroB + 28 - horizon) * (1 - ease(ss(p, 0.01, 0.08)));
+        }
+      }
       const sScan = ss(p, 0.1, 0.34);
       const q = ss(p, T.process[0], T.process[1]);
       const inProcess = p >= T.process[0] - 0.005 && p < T.process[1];
@@ -413,7 +455,7 @@ export function LifecycleStory() {
       const os = o.scale * (1 + 0.16 * depth);
       const ox = o.cx + o.rx * Math.sin(theta) - g.pw / 2;
       // Held at chest height: the phone's centre rides above the product.
-      const oy = o.cy + o.ry * depth - g.ph * os * 0.12 - g.ph / 2 + (1 - intro) * g.vh * 0.25;
+      const oy = o.cy + o.ry * depth - g.ph * os * 0.12 - g.ph / 2 + (1 - intro) * g.vh * 0.25 + roomDy;
       px = mix(px, ox, orbitBlend);
       py = mix(py, oy, orbitBlend);
       ps = mix(ps, os, orbitBlend);
@@ -429,13 +471,7 @@ export function LifecycleStory() {
         if (st.arCapB == null) {
           const cap = captionRefs.current[CHAPTERS.indexOf("ar")];
           const stage = stageRef.current;
-          if (cap && stage) {
-            // offset*, not getBoundingClientRect: the caption's fade adds a
-            // translate that must not count.
-            let y = cap.offsetHeight;
-            for (let e: HTMLElement | null = cap; e && e !== stage; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
-            st.arCapB = y;
-          }
+          if (cap && stage) st.arCapB = bottomIn(stage, cap);
         }
         if (st.arCapB != null) {
           const top = st.arCapB + 14;
@@ -518,7 +554,7 @@ export function LifecycleStory() {
       ] as const) {
         if (!el) continue;
         el.style.opacity = String(worldO);
-        el.style.transform = `translate3d(${r0.x}px, ${r0.y}px, 0)`;
+        el.style.transform = `translate3d(${r0.x}px, ${(r0.y + roomDy).toFixed(1)}px, 0)`;
         el.style.width = `${r0.w}px`;
         el.style.height = `${r0.h}px`;
         el.style.visibility = worldO > 0.001 ? "visible" : "hidden";
@@ -855,7 +891,7 @@ export function LifecycleStory() {
         if (!el) return;
         const o = chapterOpacity(key, p, tail);
         el.style.opacity = String(o);
-        el.style.transform = `translateY(${(1 - o) * 14}px)`;
+        el.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
         el.style.pointerEvents = o > 0.5 ? "auto" : "none";
       });
       // The rail lights the chapter whose text is most on screen; before
@@ -919,6 +955,7 @@ export function LifecycleStory() {
       // A different box size means a different silhouette: resample.
       if (!prevProc || prevProc.w !== g.proc.w || prevProc.h !== g.proc.h) state.current.cloud = null;
       state.current.arCapB = null;
+      state.current.heroB = null;
       render(scrollYProgress.get());
     };
     measure();
@@ -1045,6 +1082,7 @@ export function LifecycleStory() {
                   }}
                   // The hero is the first paint, so it is visible in the HTML;
                   // every other chapter starts hidden and render() takes over.
+                  className={OWN_LAYER}
                   style={{ opacity: key === "intro" ? 1 : 0 }}
                 >
                   {key === "intro" ? (
@@ -1127,7 +1165,10 @@ export function LifecycleStory() {
                           ref={(el) => {
                             caseRefs.current[j] = el;
                           }}
-                          className="flex items-center gap-4 overflow-hidden rounded-card border border-surface-line bg-surface-card p-3 text-start"
+                          className={cn(
+                            "flex items-center gap-4 overflow-hidden rounded-card border border-surface-line bg-surface-card p-3 text-start",
+                            OWN_LAYER,
+                          )}
                           style={{ opacity: 0 }}
                         >
                           <div className="relative aspect-[2/1] w-28 shrink-0 overflow-hidden rounded-brand border border-surface-line sm:w-44">
@@ -1153,7 +1194,10 @@ export function LifecycleStory() {
                           // Phones: icon beside the title, to save a row per card;
                           // the one-line description shows only when the screen
                           // is tall enough for all six cards to keep it.
-                          className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 rounded-card border border-surface-line bg-surface-card p-3 text-start sm:p-4 lg:block"
+                          className={cn(
+                            "grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 rounded-card border border-surface-line bg-surface-card p-3 text-start sm:p-4 lg:block",
+                            OWN_LAYER,
+                          )}
                           style={{ opacity: 0 }}
                         >
                           <div className="flex size-8 items-center justify-center rounded-brand bg-brand-subtle text-brand-text sm:size-10">
@@ -1193,8 +1237,7 @@ export function LifecycleStory() {
             ...ROOM_MASK,
           }}
         >
-          {/* No wall art on phones: the caption sits over that part of the wall. */}
-          <RoomScene id="arroom" w={180} h={150} horizon={78} palette={ROOM_CUSTOMER} artClassName="max-lg:hidden" />
+          <RoomScene id="arroom" w={180} h={150} horizon={78} palette={ROOM_CUSTOMER} />
         </div>
 
         {/* The real table: BARE. The product is standing on it only inside the
@@ -1227,7 +1270,7 @@ export function LifecycleStory() {
             className="absolute inset-0"
             style={ROOM_MASK}
           >
-            <RoomScene id="world" w={160} h={140} horizon={66} />
+            <RoomScene id="world" w={WORLD_VB.w} h={WORLD_VB.h} horizon={WORLD_VB.horizon} />
           </div>
           {/* The path the phone walks around the product. borderRadius 50%,
               NOT rounded-full: on a box far wider than it is tall, a 9999px
@@ -1257,7 +1300,14 @@ export function LifecycleStory() {
             environment-image="neutral"
             shadow-intensity="1.2"
             shadow-softness="0.7"
-            style={{ ...mvFit(mvK), background: "transparent", "--poster-color": "transparent" }}
+            style={{
+              ...mvFit(mvK),
+              background: "transparent",
+              "--poster-color": "transparent",
+              // No loading bar: the stage stays hidden until the model is in.
+              // Safari kept painting it after load, as a grey line by the CTA.
+              "--progress-bar-height": "0px",
+            }}
           />
         </div>
 
@@ -1293,7 +1343,6 @@ export function LifecycleStory() {
                 w={SCREEN_VB.w}
                 h={SCREEN_VB.h}
                 horizon={44}
-                art={false}
                 floorRef={(el) => {
                   scanFloorRef.current = el;
                 }}
@@ -1422,7 +1471,14 @@ export function LifecycleStory() {
             environment-image="neutral"
             shadow-intensity="1.1"
             shadow-softness="0.8"
-            style={{ ...mvFit(mvK), background: "transparent", "--poster-color": "transparent" }}
+            style={{
+              ...mvFit(mvK),
+              background: "transparent",
+              "--poster-color": "transparent",
+              // No loading bar: the stage stays hidden until the model is in.
+              // Safari kept painting it after load, as a grey line by the CTA.
+              "--progress-bar-height": "0px",
+            }}
           />
           <canvas ref={cloudRef} className="absolute inset-0 size-full opacity-0" />
           <div

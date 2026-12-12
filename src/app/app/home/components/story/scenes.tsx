@@ -87,8 +87,6 @@ export type RoomPalette = {
   wall1: string;
   floor0: string;
   floor1: string;
-  art0: string;
-  art1: string;
   skirting: string;
 };
 
@@ -98,8 +96,6 @@ export const ROOM_STUDIO: RoomPalette = {
   wall1: K.wall1,
   floor0: K.floor0,
   floor1: K.floor1,
-  art0: "#9cc9d8",
-  art1: "#e6d7b8",
   skirting: "#f8f5f0",
   table0: "#d8b98d",
   table1: "#b5905f",
@@ -117,8 +113,6 @@ export const ROOM_CUSTOMER: RoomPalette = {
   wall1: "#d8dfe9",
   floor0: "#b3a99c",
   floor1: "#978c7e",
-  art0: "#c9b7d8",
-  art1: "#d8e2ea",
   skirting: "#f4f6fa",
   // Pale oak: light enough to read against the grey floor, so the empty top
   // is unmistakably empty.
@@ -183,8 +177,6 @@ export function RoomScene({
   w,
   h,
   horizon,
-  art = true,
-  artClassName,
   floorRef,
   palette = ROOM_STUDIO,
   table,
@@ -193,9 +185,6 @@ export function RoomScene({
   w: number;
   h: number;
   horizon: number;
-  art?: boolean;
-  /** Extra classes for the wall art, e.g. to drop it where captions sit over the wall. */
-  artClassName?: string;
   floorRef?: (el: SVGGElement | null) => void;
   palette?: RoomPalette;
   /** Draw a table: `y` is its top's front edge as a fraction of the room's
@@ -214,28 +203,12 @@ export function RoomScene({
           <stop offset="0" stopColor={palette.floor1} />
           <stop offset="1" stopColor={palette.floor0} />
         </linearGradient>
-        <linearGradient id={`${id}-art`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={palette.art0} />
-          <stop offset="1" stopColor={palette.art1} />
-        </linearGradient>
         <radialGradient id={`${id}-light`} cx="0.85" cy="0.15" r="0.7">
           <stop offset="0" stopColor="white" stopOpacity="0.5" />
           <stop offset="1" stopColor="white" stopOpacity="0" />
         </radialGradient>
       </defs>
       <rect width={w} height={horizon} fill={`url(#${id}-wall)`} />
-      {art && (
-        <rect
-          className={artClassName}
-          x={f2(w * 0.2)}
-          y={f2(horizon * 0.3)}
-          width={f2(w * 0.3)}
-          height={f2(horizon * 0.23)}
-          fill={`url(#${id}-art)`}
-          stroke="#3b3a36"
-          strokeWidth={f2(w * 0.014)}
-        />
-      )}
       <rect y={horizon} width={w} height={h - horizon} fill={`url(#${id}-floor)`} />
       <g ref={floorRef}>
         <PerspectiveFloor

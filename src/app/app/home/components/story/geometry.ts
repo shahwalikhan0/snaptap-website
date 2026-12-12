@@ -197,10 +197,15 @@ export const AR_TABLE_GAP = 0.05;
  * flat card, which is what the earlier -15deg looked like. These three are
  * applied as one spin (rotateZ rotateX rotateY) to the shell, to all four of
  * its faces and to the camera view, so the whole thing moves as one body.
+ *
+ * Kept gentle, and with no roll: the screen is what this chapter is about
+ * (the product is only on it), and people hold a phone upright in AR. The
+ * earlier -22/15/-7 leaned it like it was falling, slanted the floor line
+ * on its screen, and its taller outline crowded the caption on phones.
  */
-export const AR_PHONE_YAW = -22;
-export const AR_PHONE_PITCH = 15;
-export const AR_PHONE_ROLL = -7;
+export const AR_PHONE_YAW = -12;
+export const AR_PHONE_PITCH = 6;
+export const AR_PHONE_ROLL = 0;
 
 /**
  * The phone's thickness is built by stacking copies of the SHELL'S OWN OUTLINE

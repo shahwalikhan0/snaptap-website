@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   metadataBase: new URL(SITE_URL),
+  // iOS Safari links anything number-shaped (the footer's D-U-N-S number)
+  // before React loads, so the HTML no longer matches and hydration fails
+  // on every iPhone page view, rebuilding the whole page on the client.
+  formatDetection: { telephone: false, address: false, email: false },
   openGraph: {
     title: "SnapTap: your products, in your customers' space",
     description: DESCRIPTION,
