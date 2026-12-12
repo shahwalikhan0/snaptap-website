@@ -115,6 +115,18 @@ const FEATURES = [
 
 const HERO_PROOF = ["noApp", "platforms", "qrEveryProduct"] as const;
 
+/**
+ * The stage's soft brand glows, drawn as a radial gradient. They used to be
+ * blur-3xl circles: a 36rem blur filter is cheap to look at and expensive to
+ * composite on a phone GPU, under a scene that repaints every scroll frame.
+ */
+const GLOW = (pct: number) =>
+  `radial-gradient(closest-side, color-mix(in srgb, var(--color-brand) ${pct}%, transparent), transparent)`;
+
+/** Fewer cloud points on touch screens: the canvas is smaller and the CPU slower. */
+const CLOUD_SAMPLES = () =>
+  typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? 4500 : 9000;
+
 const PROCESS_PHASES = [
   { at: 0, key: "photos" },
   { at: 0.2, key: "cloud" },
@@ -127,13 +139,24 @@ type ModelViewerEl = HTMLElement & {
   cameraOrbit: string;
   jumpCameraToGoal: () => void;
   toDataURL: (type?: string, quality?: number) => string;
+  toBlob: (options?: { mimeType?: string; qualityArgument?: number }) => Promise<Blob>;
   loaded?: boolean;
 };
 
 type CloudPoint = { tx: number; ty: number; sx: number; sy: number; c: string; g: string; d: number };
+/** Points grouped by fill colour, so a frame sets fillStyle once per colour, not per point. */
+type Buckets = [string, CloudPoint[]][];
+const bucket = (pts: CloudPoint[], key: "c" | "g"): Buckets => {
+  const m = new Map<string, CloudPoint[]>();
+  for (const pt of pts) {
+    const list = m.get(pt[key]);
+    if (list) list.push(pt);
+    else m.set(pt[key], [pt]);
+  }
+  return [...m];
+};
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-
 
 /** The product's angle in the room, as the viewer sees it. */
 const WORLD_THETA = -30;
@@ -182,7 +205,9 @@ export function LifecycleStory() {
   const state = useRef({
     loaded: false,
     snaps: [] as (string | null)[],
-    cloud: null as { points: CloudPoint[]; w: number; h: number; mask: string } | null,
+    /** Slots whose snapshot is still encoding. */
+    snapPending: new Set<number>(),
+    cloud: null as { points: CloudPoint[]; byC: Buckets; byG: Buckets; w: number; h: number; mask: string } | null,
     cloudBusy: false,
     lastOrbit: "",
     lastBox: { w: 0, h: 0 },
@@ -192,6 +217,8 @@ export function LifecycleStory() {
     p: 0,
     /** The rail's lit chapter, held through side swaps. */
     rail: -1,
+    /** Phones: where the AR caption ends, in stage px. Measured once per size. */
+    arCapB: null as number | null,
   });
   const renderRef = useRef<((p: number) => void) | null>(null);
 
@@ -203,15 +230,24 @@ export function LifecycleStory() {
   const captureSnap = useCallback((slot: number) => {
     const st = state.current;
     const mv = mvRef.current;
-    if (!mv || st.snaps[slot]) return;
-    try {
-      const url = mv.toDataURL("image/png");
-      st.snaps[slot] = url;
-      const img = thumbImgRefs.current[slot];
-      if (img) img.src = url;
-    } catch {
-      /* a failed snapshot just leaves that photo out */
-    }
+    if (!mv || st.snaps[slot] || st.snapPending.has(slot)) return;
+    // toBlob, not toDataURL: both copy the frame synchronously, but
+    // toDataURL then PNG-encodes the full canvas on the main thread, inside
+    // the scroll handler — ~6ms on a laptop and several times that on a
+    // phone, eight times per scan, which is where a fast flick stuttered.
+    // toBlob encodes off the scroll path and hands back a small blob URL.
+    st.snapPending.add(slot);
+    mv.toBlob({ mimeType: "image/png" })
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        st.snaps[slot] = url;
+        const img = thumbImgRefs.current[slot];
+        if (img) img.src = url;
+      })
+      .catch(() => {
+        /* a failed snapshot just leaves that photo out */
+      })
+      .finally(() => st.snapPending.delete(slot));
   }, []);
 
   const buildCloud = useCallback(async () => {
@@ -238,14 +274,17 @@ export function LifecycleStory() {
       if (!ctx) return;
       ctx.drawImage(img, 0, 0, w, h);
       const data = ctx.getImageData(0, 0, w, h).data;
-      const step = Math.max(2, Math.round(Math.sqrt((w * h) / 9000)));
+      const step = Math.max(2, Math.round(Math.sqrt((w * h) / CLOUD_SAMPLES())));
       const points: CloudPoint[] = [];
       for (let y = 0; y < h; y += step) {
         for (let x = 0; x < w; x += step) {
           const i = (y * w + x) * 4;
           // High threshold: the soft contact shadow is not part of the object.
           if (data[i + 3] < 170) continue;
-          const [r, gg, b] = [data[i], data[i + 1], data[i + 2]];
+          // Quantised to 16 levels per channel: invisible at dot size, and it
+          // turns thousands of distinct colours into a few hundred buckets.
+          const q4 = (v: number) => (v & 0xf0) | 0x08;
+          const [r, gg, b] = [q4(data[i]), q4(data[i + 1]), q4(data[i + 2])];
           const ang = Math.random() * Math.PI * 2;
           const rad = (0.35 + Math.random() * 0.55) * Math.max(w, h);
           const grey = Math.round(0.3 * r + 0.59 * gg + 0.11 * b);
@@ -263,7 +302,7 @@ export function LifecycleStory() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
-      st.cloud = { points, w, h, mask: url };
+      st.cloud = { points, byC: bucket(points, "c"), byG: bucket(points, "g"), w, h, mask: url };
       if (meshRef.current) {
         meshRef.current.style.setProperty("mask-image", `url(${url})`);
         meshRef.current.style.setProperty("-webkit-mask-image", `url(${url})`);
@@ -357,6 +396,30 @@ export function LifecycleStory() {
       const arHold = ss(p, 0.78, 0.845) * (1 - ss(p, 0.935, 0.965));
       const arYaw = AR_PHONE_YAW * arHold;
       px = mix(px, g.arPhoneX, arHold);
+      if (!g.desktop && arHold > 0) {
+        // Phones: the AR caption is the longest of the journey, and the
+        // phone at full size ran up into its last lines. Fit the held phone
+        // to the band between that caption and the bottom of the screen.
+        if (st.arCapB == null) {
+          const cap = captionRefs.current[CHAPTERS.indexOf("ar")];
+          const stage = stageRef.current;
+          if (cap && stage) {
+            // offset*, not getBoundingClientRect: the caption's fade adds a
+            // translate that must not count.
+            let y = cap.offsetHeight;
+            for (let e: HTMLElement | null = cap; e && e !== stage; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+            st.arCapB = y;
+          }
+        }
+        if (st.arCapB != null) {
+          const top = st.arCapB + 14;
+          const bottom = g.vh - 18;
+          // 0.9: the tilt makes the phone's bounding box taller than ph.
+          const fit = clamp(((bottom - top) * 0.9) / g.ph, 0.6, 1);
+          ps = mix(ps, Math.min(ps, fit), arHold);
+          py = mix(py, (top + bottom) / 2 - g.ph / 2, arHold);
+        }
+      }
       // Turn to keep the camera on the product: screen towards us in front,
       // edge-on at the sides, its back to us when it's behind the product.
       // Never quite edge-on at the sides (it would vanish): ease the turn.
@@ -707,10 +770,12 @@ export function LifecycleStory() {
             const k = ss(q, 0.17, 0.4);
             const colour = ss(q, 0.36, 0.44);
             const size = Math.max(1.6, cloud.w / 200);
-            for (const pt of cloud.points) {
-              const tt = ease(clamp((k - pt.d * 0.4) / (1 - pt.d * 0.4)));
-              ctx.fillStyle = colour > 0.5 ? pt.c : pt.g;
-              ctx.fillRect(mix(pt.sx, pt.tx, tt), mix(pt.sy, pt.ty, tt), size, size);
+            for (const [style, pts] of colour > 0.5 ? cloud.byC : cloud.byG) {
+              ctx.fillStyle = style;
+              for (const pt of pts) {
+                const tt = ease(clamp((k - pt.d * 0.4) / (1 - pt.d * 0.4)));
+                ctx.fillRect(mix(pt.sx, pt.tx, tt), mix(pt.sy, pt.ty, tt), size, size);
+              }
             }
           }
         }
@@ -786,12 +851,21 @@ export function LifecycleStory() {
 
   // Geometry, and re-render on resize.
   useEffect(() => {
+    let last = "";
     const measure = () => {
       const stage = stageRef.current;
       // The stage's own box, not the window: innerWidth includes a classic
       // scrollbar, which put every scene ~15px right of where it was solved.
       const vw = stage?.clientWidth || window.innerWidth;
       const vh = stage?.clientHeight || window.innerHeight;
+      // Phones fire resize whenever the address bar shows or hides. The svh
+      // stage does not change size then, so there is nothing to re-solve —
+      // and re-solving meant throwing the point cloud away and rebuilding it
+      // (a full canvas capture plus a pixel read) in the middle of a scroll.
+      const size = `${vw}x${vh}`;
+      if (size === last) return;
+      last = size;
+      const prevProc = geo.current?.proc;
       const g = computeGeo(vw, vh, vw >= 640 ? NAV_INSET.sm : NAV_INSET.xs);
       geo.current = g;
       if (stage) {
@@ -810,7 +884,8 @@ export function LifecycleStory() {
         el.style.borderRadius = `${g.pw * SHELL_RADIUS}px`;
       }
       // A different box size means a different silhouette: resample.
-      state.current.cloud = null;
+      if (!prevProc || prevProc.w !== g.proc.w || prevProc.h !== g.proc.h) state.current.cloud = null;
+      state.current.arCapB = null;
       render(scrollYProgress.get());
     };
     measure();
@@ -872,11 +947,14 @@ export function LifecycleStory() {
       {/* Not hidden before hydration: the first frame is the page's hero, and
           its text must paint with the HTML. Only the picture layer waits for
           its geometry (render sets the scene's visibility). */}
-      <div ref={stageRef} className="sticky top-0 h-dvh w-full overflow-hidden">
+      {/* svh, not dvh: on phones the address bar shows and hides as you
+          scroll, and a dvh stage resized with it — a resize on every toggle,
+          each one re-solving the whole scene mid-scroll. svh never changes. */}
+      <div ref={stageRef} className="sticky top-0 h-svh w-full overflow-hidden">
         {/* Soft brand glows, as in the launch video. */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -start-32 top-1/4 size-[36rem] rounded-full bg-brand/15 blur-3xl" />
-          <div className="absolute -end-24 bottom-0 size-[30rem] rounded-full bg-brand/10 blur-3xl" />
+          <div className="absolute -start-32 top-1/4 size-[36rem]" style={{ background: GLOW(15) }} />
+          <div className="absolute -end-24 bottom-0 size-[30rem]" style={{ background: GLOW(10) }} />
         </div>
 
         {/* Progress rail, just below the site's floating navbar. Its chapters
@@ -916,10 +994,14 @@ export function LifecycleStory() {
         <div className="pointer-events-none absolute inset-x-5 bottom-5 top-30 z-20 lg:inset-x-0 lg:bottom-0 lg:top-20">
           {CHAPTERS.map((key, i) => {
             const atStart = TEXT_AT_START[key];
+            const closing = key === "useCases" || key === "features";
             const caption = (
               <div
                 className={cn(
-                  "absolute inset-x-0 top-0 text-center lg:inset-x-auto lg:top-1/2 lg:-translate-y-1/2 lg:text-start",
+                  // Closing chapters flow in a column with their cards on
+                  // phones (see below); the rest overlay the scene.
+                  closing ? "relative" : "absolute inset-x-0 top-0",
+                  "text-center lg:absolute lg:inset-x-auto lg:top-1/2 lg:-translate-y-1/2 lg:text-start",
                   key === "intro" ? "lg:w-[min(500px,34vw)]" : "lg:w-[min(440px,32vw)]",
                   atStart ? "lg:start-[6vw]" : "lg:end-[6vw]",
                 )}
@@ -987,16 +1069,21 @@ export function LifecycleStory() {
                 </div>
               </div>
             );
-            if (key !== "useCases" && key !== "features") return <Fragment key={key}>{caption}</Fragment>;
-            // The cards take the half the text doesn't. Phones: pinned to the
-            // bottom of the stage, under the text.
+            if (!closing) return <Fragment key={key}>{caption}</Fragment>;
+            // The cards take the half the text doesn't. Phones: in one column
+            // with the text, cards UNDER it. They used to be pinned to the
+            // stage's bottom with the text pinned to its top, and on a phone's
+            // real visible height (~550-670px with the browser bars) the six
+            // feature cards grew up over the heading and its buttons.
+            // `lg:contents` drops the column on desktop, where each child is
+            // positioned on its own half exactly as before.
             const panel = cn(
-              "absolute inset-x-0 bottom-0 lg:inset-x-auto lg:inset-y-0 lg:flex lg:items-center",
+              "relative w-full lg:absolute lg:inset-y-0 lg:flex lg:items-center",
               atStart ? "lg:end-[5vw]" : "lg:start-[5vw]",
               "lg:w-[min(600px,44vw)]",
             );
             return (
-              <Fragment key={key}>
+              <div key={key} className="absolute inset-0 flex flex-col gap-4 sm:gap-6 lg:contents">
                 {caption}
                 {key === "useCases" ? (
                   <div className={panel}>
@@ -1015,7 +1102,7 @@ export function LifecycleStory() {
                           </div>
                           <div className="min-w-0">
                             <h3 className="text-sm font-semibold text-content sm:text-base">{tu(`items.${c.key}.title`)}</h3>
-                            <p className="mt-1 text-xs leading-relaxed text-content-muted sm:text-sm">{tu(`items.${c.key}.text`)}</p>
+                            <p className="mt-1 text-xs leading-relaxed text-content-muted max-lg:[@media(max-height:620px)]:hidden sm:text-sm">{tu(`items.${c.key}.text`)}</p>
                           </div>
                         </li>
                       ))}
@@ -1030,20 +1117,23 @@ export function LifecycleStory() {
                           ref={(el) => {
                             featureRefs.current[j] = el;
                           }}
-                          className="rounded-card border border-surface-line bg-surface-card p-3 text-start sm:p-4"
+                          // Phones: icon beside the title, to save a row per card;
+                          // the one-line description shows only when the screen
+                          // is tall enough for all six cards to keep it.
+                          className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 rounded-card border border-surface-line bg-surface-card p-3 text-start sm:p-4 lg:block"
                           style={{ opacity: 0 }}
                         >
                           <div className="flex size-8 items-center justify-center rounded-brand bg-brand-subtle text-brand-text sm:size-10">
                             <Icon icon={f.icon} width={20} />
                           </div>
-                          <dt className="mt-2 text-sm font-semibold text-content sm:mt-3">{tf(`items.${f.key}.title`)}</dt>
-                          <dd className="mt-1 text-xs leading-relaxed text-content-muted sm:text-sm">{tf(`items.${f.key}.text`)}</dd>
+                          <dt className="text-sm font-semibold leading-snug text-content lg:mt-3">{tf(`items.${f.key}.title`)}</dt>
+                          <dd className="col-span-2 text-xs leading-relaxed text-content-muted max-lg:[@media(max-height:779px)]:hidden sm:text-sm lg:mt-1">{tf(`items.${f.key}.text`)}</dd>
                         </div>
                       ))}
                     </dl>
                   </div>
                 )}
-              </Fragment>
+              </div>
             );
           })}
         </div>
@@ -1070,7 +1160,8 @@ export function LifecycleStory() {
             ...ROOM_MASK,
           }}
         >
-          <RoomScene id="arroom" w={180} h={150} horizon={78} palette={ROOM_CUSTOMER} />
+          {/* No wall art on phones: the caption sits over that part of the wall. */}
+          <RoomScene id="arroom" w={180} h={150} horizon={78} palette={ROOM_CUSTOMER} artClassName="max-lg:hidden" />
         </div>
 
         {/* The real table: BARE. The product is standing on it only inside the
@@ -1369,8 +1460,8 @@ export function LifecycleStory() {
           {/* Scan HUD */}
           <div ref={setScreen("scanHud")} className="absolute overflow-hidden text-white" style={{ inset: u(4), borderRadius: u(12) }}>
             <div className="flex justify-between" style={{ padding: `${u(12)} ${u(5)} 0`, fontSize: u(3.2) }}>
-              <span className="rounded-full bg-black/40 backdrop-blur" style={{ padding: `${u(1.2)} ${u(3)}` }}>{tr("phone.cancel")}</span>
-              <span ref={setT("next")} className="rounded-full bg-black/40 opacity-0 backdrop-blur" style={{ padding: `${u(1.2)} ${u(3)}` }}>{tr("phone.next")}</span>
+              <span className="rounded-full bg-black/55" style={{ padding: `${u(1.2)} ${u(3)}` }}>{tr("phone.cancel")}</span>
+              <span ref={setT("next")} className="rounded-full bg-black/55 opacity-0" style={{ padding: `${u(1.2)} ${u(3)}` }}>{tr("phone.next")}</span>
             </div>
             <div className="absolute inset-x-0 text-center font-medium" style={{ top: "30%", fontSize: u(3.4) }}>
               <p ref={setT("moveHint")}>{tr("phone.moveHint")}</p>
@@ -1406,7 +1497,7 @@ export function LifecycleStory() {
               </svg>
             </div>
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between" style={{ padding: `0 ${u(6)} ${u(9)}` }}>
-              <span className="flex items-center rounded-full bg-black/40 backdrop-blur" style={{ gap: u(1.5), padding: `${u(1.2)} ${u(3)}`, fontSize: u(3) }}>
+              <span className="flex items-center rounded-full bg-black/55" style={{ gap: u(1.5), padding: `${u(1.2)} ${u(3)}`, fontSize: u(3) }}>
                 <Icon icon="solar:gallery-linear" style={{ width: u(3.6), height: u(3.6) }} />
                 <span ref={setT("count")} className="tabular-nums" dir="ltr">0/{TOTAL_PHOTOS}</span>
               </span>
@@ -1438,7 +1529,7 @@ export function LifecycleStory() {
           <div ref={setScreen("arHud")} className="absolute overflow-hidden opacity-0" style={{ inset: u(4), borderRadius: u(12) }}>
             <div
               ref={setT("banner")}
-              className="absolute flex items-center bg-white/95 text-slate-900 shadow-popover backdrop-blur"
+              className="absolute flex items-center bg-white text-slate-900 shadow-popover"
               style={{ top: u(13), left: u(4), right: u(4), borderRadius: u(4), padding: u(3), gap: u(2.5) }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1462,7 +1553,7 @@ export function LifecycleStory() {
                   key={k}
                   ref={setT(`chip-${k}`)}
                   data-on="0"
-                  className="rounded-full bg-black/45 text-white backdrop-blur transition-colors data-[on=1]:bg-white data-[on=1]:text-slate-900"
+                  className="rounded-full bg-black/60 text-white transition-colors data-[on=1]:bg-white data-[on=1]:text-slate-900"
                   style={{ fontSize: u(3), padding: `${u(1.2)} ${u(3)}` }}
                 >
                   {tr(`phone.${k}`)}

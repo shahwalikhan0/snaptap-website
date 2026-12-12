@@ -124,20 +124,17 @@ export function computeGeo(vw: number, vh: number, top = 0): Geo {
   // keeps the gap between them honest at any size — pw follows vh while the
   // room follows vw, so anything room-relative drifts out of step with the
   // phone standing in front of it.
-  const arPhoneCx = desktop
-    ? Math.max(cx + pw * AR_PHONE_SHIFT, arRoom.x + arW * 0.05 + pw / 2)
-    : cx;
+  // Phones too: the phone held left, the table clear to its right. It used
+  // to stand centred over the table on phones, which hid all but the table's
+  // edges; there IS room for both side by side once the phone moves left.
+  const arPhoneCx = Math.max(cx + pw * AR_PHONE_SHIFT, arRoom.x + arW * 0.05 + pw / 2);
   const tblGap = arW * AR_TABLE_GAP;
   // Stop short of the room's edge fade, or the table dissolves at one end.
   const roomSolidRight = arRoom.x + arW * 0.84;
-  const tblTop = desktop
-    ? clamp(roomSolidRight - (arPhoneCx + pw / 2) - tblGap, pw * 0.52, pw * 0.8)
-    : Math.min(pw * 1.2, vw * 0.9 * TABLE_TOP_SPAN);
+  const tblTop = clamp(roomSolidRight - (arPhoneCx + pw / 2) - tblGap, pw * 0.52, pw * 0.8);
   const tblW = tblTop / TABLE_TOP_SPAN;
   const tblH = tblW * (TABLE_VB.h / TABLE_VB.w);
-  // Mobile keeps the table centred and the phone over it: there is no room to
-  // stand them side by side, so its bare top peeks out on BOTH sides instead.
-  const tblCentre = desktop ? arPhoneCx + pw / 2 + tblGap + tblTop / 2 : cx;
+  const tblCentre = arPhoneCx + pw / 2 + tblGap + tblTop / 2;
   const arTable: Rect = {
     x: tblCentre - tblW / 2,
     y: tableLine - tblH * TABLE_FRONT_EDGE,

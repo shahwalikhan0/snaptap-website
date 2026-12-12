@@ -184,6 +184,7 @@ export function RoomScene({
   h,
   horizon,
   art = true,
+  artClassName,
   floorRef,
   palette = ROOM_STUDIO,
   table,
@@ -193,6 +194,8 @@ export function RoomScene({
   h: number;
   horizon: number;
   art?: boolean;
+  /** Extra classes for the wall art, e.g. to drop it where captions sit over the wall. */
+  artClassName?: string;
   floorRef?: (el: SVGGElement | null) => void;
   palette?: RoomPalette;
   /** Draw a table: `y` is its top's front edge as a fraction of the room's
@@ -223,6 +226,7 @@ export function RoomScene({
       <rect width={w} height={horizon} fill={`url(#${id}-wall)`} />
       {art && (
         <rect
+          className={artClassName}
           x={f2(w * 0.2)}
           y={f2(horizon * 0.3)}
           width={f2(w * 0.3)}
