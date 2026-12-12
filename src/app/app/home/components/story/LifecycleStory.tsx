@@ -30,7 +30,7 @@
  * - Visitors who ask for reduced motion get StepsSection instead (main-screen).
  */
 
-import { Fragment, useCallback, useEffect, useRef } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useScroll } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { useLocale, useTranslations } from "next-intl";
@@ -135,6 +135,26 @@ const PROCESS_PHASES = [
   { at: 0.92, key: "export" },
 ] as const;
 
+/**
+ * The highest pixel density the story's 3D viewers render at. model-viewer
+ * always renders at the screen's full devicePixelRatio — 2.6-3.5 on most
+ * phones — and re-renders on every scroll frame of the scan and AR beats,
+ * which made it the heaviest thing left on a phone. The shoe is small on
+ * screen; above ~1.75x the extra pixels are not visible, only paid for.
+ */
+const MV_MAX_DPR = 1.75;
+
+/**
+ * Lays a viewer out at `k` of its box and scales it back up, so it renders
+ * k² as many pixels while filling the same space. model-viewer sizes its
+ * render from the element's layout size, which a CSS transform doesn't
+ * change. k = 1 (no change) on screens at or under MV_MAX_DPR.
+ */
+const mvFit = (k: number) =>
+  k < 1
+    ? { width: `${k * 100}%`, height: `${k * 100}%`, transform: `scale(${1 / k})`, transformOrigin: "0 0" }
+    : { width: "100%", height: "100%" };
+
 type ModelViewerEl = HTMLElement & {
   cameraOrbit: string;
   jumpCameraToGoal: () => void;
@@ -178,6 +198,12 @@ export function LifecycleStory() {
   const phoneFrontRef = useRef<HTMLDivElement>(null);
   const modelBoxRef = useRef<HTMLDivElement>(null);
   const mvRef = useRef<ModelViewerEl>(null);
+  // 1 on the server and the first client render (no hydration mismatch);
+  // the real scale is applied once mounted.
+  const [mvK, setMvK] = useState(1);
+  useEffect(() => {
+    setMvK(Math.min(1, MV_MAX_DPR / (window.devicePixelRatio || 1)));
+  }, []);
   const worldBgRef = useRef<HTMLDivElement>(null);
   const arRoomRef = useRef<HTMLDivElement>(null);
   const arTableRef = useRef<HTMLDivElement>(null);
@@ -705,9 +731,16 @@ export function LifecycleStory() {
         if (orbit !== st.lastOrbit) {
           st.lastOrbit = orbit;
           mv.cameraOrbit = orbit;
+          // Snap, don't ease. Everything else on the stage is set straight
+          // from the scroll position; an easing camera lagged behind the
+          // phone it is meant to be inside, and kept re-rendering the model
+          // for several frames after each scroll step to catch up.
+          // (Before model-viewer's script has loaded the element is not yet
+          // upgraded and has no such method; its load re-renders anyway.)
+          if (typeof mv.jumpCameraToGoal === "function") mv.jumpCameraToGoal();
         }
         if (inProcess && !st.wasInProcess) {
-          mv.jumpCameraToGoal();
+          if (typeof mv.jumpCameraToGoal === "function") mv.jumpCameraToGoal();
           // A fast scroll can skip angles; fill any empty photo from its
           // nearest captured neighbour so the stage always has its photos.
           const have = st.snaps.map((u, i) => (u ? i : -1)).filter((i) => i >= 0);
@@ -1224,7 +1257,7 @@ export function LifecycleStory() {
             environment-image="neutral"
             shadow-intensity="1.2"
             shadow-softness="0.7"
-            style={{ width: "100%", height: "100%", background: "transparent", "--poster-color": "transparent" }}
+            style={{ ...mvFit(mvK), background: "transparent", "--poster-color": "transparent" }}
           />
         </div>
 
@@ -1386,11 +1419,10 @@ export function LifecycleStory() {
             interaction-prompt="none"
             disable-zoom
             disable-pan
-            interpolation-decay="60"
             environment-image="neutral"
             shadow-intensity="1.1"
             shadow-softness="0.8"
-            style={{ width: "100%", height: "100%", background: "transparent", "--poster-color": "transparent" }}
+            style={{ ...mvFit(mvK), background: "transparent", "--poster-color": "transparent" }}
           />
           <canvas ref={cloudRef} className="absolute inset-0 size-full opacity-0" />
           <div
