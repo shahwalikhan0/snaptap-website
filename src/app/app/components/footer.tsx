@@ -13,7 +13,9 @@ import {
 } from "@/app/utils/site";
 import { pageContainer } from "./marketing/SectionHeading";
 
-const APP_STORE_URL = "https://apps.apple.com/pk/app/snaptap-admin/id6759855355";
+// Go SnapTap. Storefront-neutral: Apple opens it in each visitor's own country
+// store (it was pinned to /pk/). Same link the server sends in /app/config.
+const APP_STORE_URL = "https://apps.apple.com/app/id6759855355";
 
 const SOCIAL = [
   { key: "instagram", icon: "mdi:instagram", href: "https://www.instagram.com/gosnaptap/" },
